@@ -1,0 +1,377 @@
+// Firmware du bras 6DOF, ESP32 principal : moteurs J1 a J3 (CAN) et
+// encodeurs d'articulation (I2C).
+//
+// REGLE DE TENUE (decidee avec Jibs le 2026-11-18, FIRMWARE_PLAN.md
+// section 23) : un moteur alimente est toujours tenu. Les cartes
+// verrouillent les moteurs a la mise sous 24 V ; ce firmware ne les libere
+// JAMAIS de lui-meme, ni au demarrage, ni en cas d'erreur. En cas de
+// probleme la reaction est "arreter et tenir". Liberer un axe demande
+// l'ordre explicite "libre <axe>". Rien ne bouge sans ordre.
+//
+// Mouvements possibles : le pas a pas d'un axe (seance "jog"), pour
+// apprendre les limites, et le mouvement coordonne "bouge", dans les
+// limites apprises, avec rattrapage du jeu d'apres les encodeurs.
+//
+// Commandes (une par ligne) :
+//   qui                   identite du firmware
+//   diag                  relance l'autodiagnostic
+//   etat                  une ligne par axe : moteur, encodeur, angle
+//   libre <axe>           libere UN moteur (l'axe peut tomber)
+//   tiens [axe]           verrouille un moteur, ou tous
+//   zeros                 affiche le zero enregistre de chaque articulation
+//   zero                  la pose actuelle devient le zero de TOUS les axes
+//   zero <axe>            idem pour un seul axe, ex. "zero J2"
+//   zero <axe> <valeur>   remet un zero note auparavant, ex. "zero J2 1511"
+//   limites               affiche les limites d'angle apprises
+//   limites <axe> <min> <max>   remet des limites notees, ex. "limites J1 -97.5 106.1"
+//   bouge <j1> <j2> <j3>  va a ces angles (degres), les axes arrivent
+//                         ensemble ; "=" laisse un axe en place,
+//                         ex. "bouge 30 = -45". Option "t=<secondes>"
+//                         en dernier : duree du trajet, ex. "bouge 30 0 0 t=8"
+//   duree <j1> <j2> <j3>  ne bouge pas : verifie l'ordre et donne la duree
+//                         minimale du trajet
+//   jog <axe>             debut de seance pas a pas sur cet axe
+//   pas <degres>          un pas de l'articulation
+//   va <degres>           va a cet angle d'articulation
+//   limite min|max        la position actuelle devient la limite
+//   fin                   fin de seance ; l'axe reste tenu sur place
+// Pendant un mouvement, tout caractere recu arrete le moteur.
+// Outil PC pour piloter aux fleches : tools/jog.py.
+// Remise a zero : amener le bras tout droit aux fleches (moteurs tenus),
+// attendre qu'il soit immobile, puis envoyer "zero".
+
+#include <Arduino.h>
+#include "autodiag.h"
+#include "config.h"
+#include "encodeurs.h"
+#include "jog.h"
+#include "mks_can.h"
+#include "mouvement.h"
+#include "zero.h"
+
+static const char *IDENTITE = "bras6dof-principal 0.1 (CAN J1-J3 + encodeurs)";
+
+// Vrai si le dernier autodiagnostic n'a trouve aucune erreur. Servira a
+// refuser les mouvements quand ils existeront.
+static bool diagOk = false;
+// Carte vue au dernier passage de la surveillance.
+static bool presente[NB_AXES];
+
+// --- Coherence moteur / encodeur au repos ---
+// Reference prise apres chaque commande : position du moteur (en degres
+// d'articulation) et angle lu par l'encodeur.
+static bool refValide[NB_AXES];
+static float refMoteurDeg[NB_AXES], refAngleDeg[NB_AXES];
+static bool incoherent[NB_AXES];
+
+static bool lireCoherence(size_t i, float &moteurDeg, float &angleDeg) {
+  const Axe &a = AXES[i];
+  int64_t pos;
+  LectureEncodeur l;
+  if (!mksLirePosition(a.idCan, pos)) return false;
+  if (!encodeurLire(a.canalEncodeur, l) || l.aimant == Aimant::NonDetecte) return false;
+  if (!angleArticulation(i, l.brut, angleDeg)) return false;
+  moteurDeg = (float)(pos * a.signeLecture) / 16384.0f / a.reduction * 360.0f;
+  return true;
+}
+
+static void coherenceReference() {
+  for (size_t i = 0; i < NB_AXES; i++)
+    refValide[i] = lireCoherence(i, refMoteurDeg[i], refAngleDeg[i]);
+}
+
+// Au repos, l'articulation doit suivre son moteur. Sinon : transmission qui
+// glisse, carte qui a perdu son compteur, ou encodeur defaillant.
+static void coherenceVerifier() {
+  for (size_t i = 0; i < NB_AXES; i++) {
+    float moteur, angle;
+    if (!refValide[i] || incoherent[i] || !lireCoherence(i, moteur, angle)) continue;
+    float dMoteur = moteur - refMoteurDeg[i];
+    float dAngle = angle - refAngleDeg[i];
+    if (dAngle > 180) dAngle -= 360;
+    if (dAngle < -180) dAngle += 360;
+    if (fabsf(dAngle - dMoteur) <= COHERENCE_ECART_MAX_DEG) continue;
+    incoherent[i] = true;
+    diagOk = false;
+    Serial.printf("EVT;%s;INCOHERENCE : l'articulation a bouge de %.2f deg, le moteur de %.2f deg."
+                  " Mouvements bloques jusqu'a \"diag\".\n",
+                  AXES[i].nom, dAngle, dMoteur);
+  }
+}
+
+static void lancerDiag() {
+  BilanDiag b = autodiagnostic();
+  diagOk = b.erreurs == 0;
+  for (size_t i = 0; i < NB_AXES; i++) incoherent[i] = false;
+  coherenceReference();
+}
+
+// Surveille la presence des cartes. Ne libere jamais un moteur.
+static void surveiller() {
+  bool retour = false;
+  for (size_t i = 0; i < NB_AXES; i++) {
+    bool active;
+    bool vue = mksLireActive(AXES[i].idCan, active);
+    if (vue && !presente[i]) {
+      Serial.printf("EVT;%s;carte ID %d presente, moteur %s\n", AXES[i].nom, AXES[i].idCan,
+                    active ? "tenu" : "LIBRE");
+      retour = true;
+      refValide[i] = false;  // le compteur de la carte repart de zero
+    }
+    if (!vue && presente[i]) {
+      Serial.printf("EVT;%s;carte ID %d ne repond plus\n", AXES[i].nom, AXES[i].idCan);
+      diagOk = false;
+      if (jogAxe() == (int)i) jogAbandonner();
+    }
+    presente[i] = vue;
+  }
+  coherenceVerifier();
+  canEntretenir();
+  // Des cartes viennent d'apparaitre (mise sous 24 V) : refaire le point
+  // une fois qu'elles sont toutes la.
+  if (retour) {
+    bool toutes = true;
+    for (size_t i = 0; i < NB_AXES; i++) toutes = toutes && presente[i];
+    if (toutes) lancerDiag();
+  }
+}
+
+static void afficherEtat() {
+  for (size_t i = 0; i < NB_AXES; i++) {
+    const Axe &a = AXES[i];
+    int64_t pos;
+    bool active;
+    LectureEncodeur l;
+    String s = String("ETAT;") + a.nom + ";";
+    if (mksLirePosition(a.idCan, pos) && mksLireActive(a.idCan, active))
+      s += "moteur " + String((long)(pos * a.signeLecture)) + " points, " +
+           (active ? "TENU" : "LIBRE");
+    else
+      s += "carte muette";
+    s += ";";
+    if (incoherent[i]) s += " INCOHERENT (envoyer diag)";
+    if (encodeurLire(a.canalEncodeur, l))
+    {
+      float deg;
+      s += "encodeur " + String(l.brut) + ", " + aimantTexte(l.aimant) + ";articulation ";
+      if (l.aimant == Aimant::NonDetecte) s += "inconnue (aimant)";
+      else if (angleArticulation(i, l.brut, deg)) s += String(deg, 2) + " deg";
+      else s += "inconnue (zero non defini)";
+    }
+    else
+      s += "encodeur muet";
+    Serial.println(s);
+  }
+  Serial.printf("ETAT;fin;diag %s;lectures encodeur ratees %lu sur %lu\n", diagOk ? "OK" : "PAS OK",
+                (unsigned long)encodeursNbEchecs(), (unsigned long)encodeursNbLectures());
+}
+
+static void afficherZeros() {
+  for (size_t i = 0; i < NB_AXES; i++) {
+    if (zeroDefini(i)) Serial.printf("ZERO;%s;%d\n", AXES[i].nom, zeroValeur(i));
+    else Serial.printf("ZERO;%s;non defini\n", AXES[i].nom);
+  }
+  Serial.println("ZERO;fin");
+}
+
+// Prend la pose actuelle comme zero d'un axe. Refuse si l'encodeur n'est
+// pas fiable ou si l'articulation bouge pendant la mesure.
+static void prendreZero(size_t i) {
+  const Axe &a = AXES[i];
+  LectureEncodeur l;
+  if (!encodeurLire(a.canalEncodeur, l) || l.aimant == Aimant::NonDetecte) {
+    Serial.printf("ZERO;%s;REFUS : encodeur illisible ou aimant non detecte\n", a.nom);
+    return;
+  }
+  // Moyenne sur une serie de lectures, autour de la premiere.
+  int32_t somme = 0;
+  int16_t mini = 0, maxi = 0;
+  for (uint8_t n = 0; n < DIAG_NB_LECTURES; n++) {
+    LectureEncodeur m;
+    if (!encodeurLire(a.canalEncodeur, m) || m.aimant == Aimant::NonDetecte) {
+      Serial.printf("ZERO;%s;REFUS : lecture ratee pendant la mesure\n", a.nom);
+      return;
+    }
+    int16_t d = (int16_t)m.brut - (int16_t)l.brut;
+    if (d > 2048) d -= 4096;
+    if (d < -2048) d += 4096;
+    if (d < mini) mini = d;
+    if (d > maxi) maxi = d;
+    somme += d;
+    delay(5);
+  }
+  if (maxi - mini > DIAG_ECART_MAX) {
+    Serial.printf("ZERO;%s;REFUS : l'articulation bouge (ecart %d points)\n", a.nom, maxi - mini);
+    return;
+  }
+  int32_t moyenne = (int32_t)l.brut + (int32_t)lroundf((float)somme / DIAG_NB_LECTURES);
+  uint16_t brut = (uint16_t)((moyenne + 4096) % 4096);
+  bool avait = zeroDefini(i);
+  uint16_t ancien = zeroValeur(i);
+  if (!zeroEnregistrer(i, brut)) {
+    Serial.printf("ZERO;%s;ERREUR : ecriture en memoire refusee\n", a.nom);
+    return;
+  }
+  if (avait) Serial.printf("ZERO;%s;%d (ancien : %d)\n", a.nom, brut, ancien);
+  else Serial.printf("ZERO;%s;%d (premier enregistrement)\n", a.nom, brut);
+}
+
+static void commandeZero(const String &ligne) {
+  char nom[8] = "";
+  long v = -1;
+  int n = sscanf(ligne.c_str(), "zero %7s %ld", nom, &v);
+  if (n < 1) {  // "zero" seul : tous les axes
+    for (size_t i = 0; i < NB_AXES; i++) prendreZero(i);
+    Serial.println("ZERO;fin");
+    return;
+  }
+  for (size_t i = 0; i < NB_AXES; i++) {
+    if (strcasecmp(nom, AXES[i].nom) != 0) continue;
+    if (n == 1) prendreZero(i);
+    else if (v < 0 || v > 4095) Serial.printf("ZERO;%s;REFUS : valeur hors 0..4095\n", AXES[i].nom);
+    else if (zeroEnregistrer(i, (uint16_t)v)) Serial.printf("ZERO;%s;%ld (remis a la main)\n", AXES[i].nom, v);
+    else Serial.printf("ZERO;%s;ERREUR : ecriture en memoire refusee\n", AXES[i].nom);
+    Serial.println("ZERO;fin");
+    return;
+  }
+  Serial.println("ZERO;REFUS : axe inconnu (J1, J2 ou J3)");
+}
+
+static void traiter(String ligne) {
+  ligne.trim();
+  if (ligne == "qui") {
+    Serial.printf("QUI;%s\n", IDENTITE);
+  } else if (ligne == "diag") {
+    lancerDiag();
+  } else if (ligne == "etat") {
+    afficherEtat();
+  } else if (ligne == "limites") {
+    limitesAfficher();
+  } else if (ligne.startsWith("limites ")) {
+    char nom[8] = "";
+    float mini = 0, maxi = 0;
+    bool fait = false;
+    if (sscanf(ligne.c_str(), "limites %7s %f %f", nom, &mini, &maxi) == 3) {
+      for (size_t i = 0; i < NB_AXES; i++) {
+        if (strcasecmp(nom, AXES[i].nom) != 0) continue;
+        fait = true;
+        if (mini >= 0 || maxi <= 0 || mini < -AXES[i].plafondDeg || maxi > AXES[i].plafondDeg)
+          Serial.printf("LIMITE;%s;REFUS : il faut min < 0 < max, dans le plafond de +/-%.0f\n",
+                        AXES[i].nom, AXES[i].plafondDeg);
+        else if (!limiteEnregistrer(i, 0, mini) || !limiteEnregistrer(i, 1, maxi))
+          Serial.printf("LIMITE;%s;ERREUR : ecriture en memoire refusee\n", AXES[i].nom);
+      }
+    }
+    if (!fait) Serial.println("LIMITE;REFUS : usage limites <axe> <min> <max>");
+    limitesAfficher();
+  } else if (ligne.startsWith("bouge ") || ligne.startsWith("duree ")) {
+    bool verifier = ligne.startsWith("duree ");
+    if (!verifier && jogAxe() >= 0) {
+      Serial.println("REP;refus;;seance pas a pas en cours : envoyer fin");
+      return;
+    }
+    float cible[NB_AXES] = {};
+    bool bouge[NB_AXES] = {};
+    char mots[NB_AXES][12] = {};
+    char option[16] = "";
+    float duree = 0;
+    int n = sscanf(ligne.c_str() + 6, "%11s %11s %11s %15s", mots[0], mots[1], mots[2], option);
+    if (n < (int)NB_AXES || (n == 4 && sscanf(option, "t=%f", &duree) != 1)) {
+      Serial.println("REP;refus;;usage : bouge <j1> <j2> <j3> [t=<secondes>], = pour ne pas bouger un axe");
+      return;
+    }
+    for (size_t i = 0; i < NB_AXES; i++) {
+      if (strcmp(mots[i], "=") == 0) continue;
+      char *finMot;
+      cible[i] = strtof(mots[i], &finMot);
+      if (*finMot != 0) {
+        Serial.println("REP;refus;;angle illisible");
+        return;
+      }
+      bouge[i] = true;
+    }
+    mouvementAller(cible, bouge, diagOk, duree, verifier);
+  } else if (ligne.startsWith("jog ")) {
+    jogDebut(ligne.substring(4), diagOk);
+  } else if (ligne.startsWith("pas ")) {
+    jogPas(ligne.substring(4).toFloat());
+  } else if (ligne.startsWith("va ")) {
+    jogAller(ligne.substring(3).toFloat());
+  } else if (ligne == "limite min") {
+    jogLimite(0);
+  } else if (ligne == "limite max") {
+    jogLimite(1);
+  } else if (ligne == "fin") {
+    jogFin();
+  } else if (ligne.startsWith("libre ") || ligne == "libre") {
+    // Un seul axe a la fois, nomme explicitement.
+    String nom = ligne.substring(5);
+    nom.trim();
+    bool trouve = false;
+    for (size_t i = 0; i < NB_AXES; i++) {
+      if (!nom.equalsIgnoreCase(AXES[i].nom)) continue;
+      trouve = true;
+      if (jogAxe() == (int)i) jogAbandonner();
+      Serial.printf("LIBRE;%s;%s\n", AXES[i].nom,
+                    mksActiver(AXES[i].idCan, false) ? "libere" : "pas de reponse");
+    }
+    if (!trouve) Serial.println("LIBRE;REFUS : nommer l'axe, ex. libre J1");
+    Serial.println("LIBRE;fin");
+  } else if (ligne.startsWith("tiens")) {
+    String nom = ligne.substring(5);
+    nom.trim();
+    for (size_t i = 0; i < NB_AXES; i++) {
+      if (nom.length() > 0 && !nom.equalsIgnoreCase(AXES[i].nom)) continue;
+      Serial.printf("TIENS;%s;%s\n", AXES[i].nom,
+                    mksActiver(AXES[i].idCan, true) ? "tenu" : "pas de reponse");
+    }
+    Serial.println("TIENS;fin");
+  } else if (ligne == "zeros") {
+    afficherZeros();
+  } else if (ligne == "zero" || ligne.startsWith("zero ")) {
+    commandeZero(ligne);
+  } else if (ligne.length() > 0) {
+    Serial.println("commandes : qui | diag | etat | libre <axe> | tiens [axe] | zeros | zero [axe [valeur]] | limites [axe min max] | bouge <j1> <j2> <j3> [t=s] | duree <j1> <j2> <j3> | jog <axe> | pas <deg> | va <deg> | limite min|max | fin");
+  }
+}
+
+void setup() {
+  Serial.begin(DEBIT_SERIE);
+  delay(500);
+  Serial.println();
+  Serial.printf("QUI;%s\n", IDENTITE);
+  encodeursDemarrer();
+  zerosCharger();
+  if (!canDemarrer()) Serial.println("EVT;bus CAN;le controleur CAN de l'ESP32 n'a pas demarre");
+
+  // Aucun ordre aux moteurs ici : ils restent dans l'etat ou les cartes
+  // les tiennent (regle de tenue).
+  for (size_t i = 0; i < NB_AXES; i++) {
+    bool active;
+    presente[i] = mksLireActive(AXES[i].idCan, active);
+  }
+  lancerDiag();
+  Serial.println("commandes : qui | diag | etat | libre <axe> | tiens [axe] | zeros | zero [axe [valeur]] | limites [axe min max] | bouge <j1> <j2> <j3> [t=s] | duree <j1> <j2> <j3> | jog <axe> | pas <deg> | va <deg> | limite min|max | fin");
+}
+
+void loop() {
+  static String ligne;
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == '\n' || c == '\r') {
+      if (ligne.length() > 0) {
+        traiter(ligne);
+        coherenceReference();  // la commande a pu faire bouger un axe
+      }
+      ligne = "";
+    } else if (ligne.length() < 80) {
+      ligne += c;
+    }
+  }
+  static uint32_t prochain = 0;
+  if ((int32_t)(millis() - prochain) >= 0) {
+    prochain = millis() + SURVEILLANCE_MS;
+    surveiller();
+  }
+  delay(5);
+}

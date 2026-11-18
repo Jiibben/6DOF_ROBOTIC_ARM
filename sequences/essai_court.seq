@@ -1,0 +1,9 @@
+# Essai court : cinq mouvements tires de la demonstration, dont les grands
+# trajets de J3 (-50 -> +45 et 0 -> -60) qui servent a comparer le moteur
+# et l'encodeur. Environ une minute.
+allure 1.2
+pose tete_haute
+pose salut
+pose reverence
+angles 20 30 -60 90 -30 90
+pose droit

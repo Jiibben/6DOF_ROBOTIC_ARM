@@ -1,0 +1,46 @@
+// Cartes Makerbase MKS SERVO42D / 57D sur le bus CAN.
+// Protocole : software/research/mks_can.md, corrige par les essais
+// (FIRMWARE_PLAN.md, section 16).
+#pragma once
+
+#include <Arduino.h>
+#include "driver/twai.h"
+
+struct EtatBusCan {
+  bool actif;
+  uint32_t erreursEmission;
+  uint32_t erreursReception;
+  uint32_t erreursBus;
+};
+
+struct InfosCarte {
+  bool calibree;
+  uint8_t type;         // 2 = 42D, 4 = 57D
+  uint8_t version[3];   // micrologiciel, ex. 1.0.9
+};
+
+bool canDemarrer();
+EtatBusCan canEtat();
+// Relance le bus s'il s'est coupe (cartes hors tension, arret d'urgence).
+void canEntretenir();
+
+bool mksLireInfos(uint8_t id, InfosCarte &infos);
+bool mksLirePosition(uint8_t id, int64_t &points);   // 16384 par tour moteur
+bool mksLireActive(uint8_t id, bool &active);
+bool mksLireBlocage(uint8_t id, bool &bloque);
+bool mksLireMode(uint8_t id, uint8_t &mode);         // 5 = SR_vFOC
+bool mksLireCourant(uint8_t id, uint16_t &mA);       // plafond regle (Ma)
+// Active (arbre verrouille) ou libere le moteur. true si la carte confirme.
+bool mksActiver(uint8_t id, bool actif);
+
+// --- Ordres de mouvement ---
+// Deplacement relatif en points du capteur de la carte (16384 par tour
+// moteur, signe = sens). true si la carte a accepte l'ordre.
+bool mksDeplacerRelatif(uint8_t id, int32_t points, uint16_t trMin, uint8_t acc);
+// Attend que la carte signale la fin du deplacement relatif en cours.
+// code : 2 = termine, 3 = arrete par une fin de course, 0 = echec.
+// Renvoie false si le delai expire ou si un caractere arrive sur le port
+// serie (demande d'arret) ; interrompu dit lequel des deux.
+bool mksAttendreFin(uint8_t id, uint32_t delaiMs, uint8_t &code, bool &interrompu);
+// Arret immediat ; le moteur reste active et tient sa position.
+bool mksArreter(uint8_t id);

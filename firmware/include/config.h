@@ -1,0 +1,141 @@
+// Configuration unique du firmware. Toute valeur reglable est ici.
+// Origine des valeurs : essais du 2026-11-17, FIRMWARE_PLAN.md sections
+// 16 a 19. "A AFFINER" = mesure, mais avec une precision limitee.
+#pragma once
+
+#include <Arduino.h>
+#include "driver/twai.h"
+
+// --- Broches de l'ESP32 (cablage reel, valide) ---
+static const gpio_num_t PIN_CAN_TX = GPIO_NUM_4;  // D4 vers TX du SN65HVD230
+static const gpio_num_t PIN_CAN_RX = GPIO_NUM_5;  // D5 vers RX du SN65HVD230
+static const int PIN_SDA = 21;                    // D21 vers SDA du TCA9548A
+static const int PIN_SCL = 22;                    // D22 vers SCL du TCA9548A
+
+// --- Bus ---
+#define CAN_TIMING TWAI_TIMING_CONFIG_500KBITS()  // = CanRate des cartes
+static const uint32_t CAN_ATTENTE_MS = 30;        // delai d'une reponse
+static const uint32_t I2C_HZ = 100000;
+static const uint16_t I2C_DELAI_MS = 50;
+static const uint8_t ADR_MUX = 0x70;              // TCA9548A, A0 A1 A2 a GND
+static const uint8_t ADR_AS5600 = 0x36;
+static const uint32_t DEBIT_SERIE = 115200;
+
+// --- Axes commandes par cet ESP32 ---
+struct Axe {
+  const char *nom;
+  uint8_t idCan;           // CanID regle au menu de la carte Makerbase
+  uint8_t typeCarte;       // 2 = MKS SERVO42D, 4 = MKS SERVO57D
+  uint8_t canalEncodeur;   // canal du TCA9548A
+  float reduction;         // tours moteur pour 1 tour d'articulation
+  int8_t signeLecture;     // +1 ou -1 : lecture 31H par rapport aux ordres
+  int8_t signeEncodeur;    // +1 ou -1 : AS5600 par rapport a un ordre positif
+  float plafondDeg;        // course maximale absolue, de part et d'autre du zero
+};
+
+static const Axe AXES[] = {
+    // nom  id  type canal reduction lecture encodeur plafond
+    // Plafonds : J1 decide par Jibs (2026-11-18), J2 et J3 = courses du
+    // modele 3D (FIRMWARE_PLAN.md, section 12).
+    // Reductions : valeurs de CONCEPTION (reducteur x poulies), exactes par
+    // construction, retenues le 2026-11-18 a la place des valeurs mesurees a
+    // l'encodeur (37,2 / 87,2 / 37,8), dont l'ecart vient surtout de la
+    // justesse des AS5600 (aimants trop loin).
+    //   J1 : 10 x 145 / 40 = 36,25  (mechanics/ASSEMBLY_GUIDE.md)
+    //   J2 : 50 x 53 / 30  = 88,33  (FIRMWARE_PLAN.md section 12 ; la mesure
+    //        donne 87 a 89. Le guide de montage dit 42 dents, soit 70 : ancien)
+    //   J3 : 10 x 72 / 20  = 36     (mechanics/ASSEMBLY_GUIDE.md, confirme par Jibs)
+    {"J1", 1, 2, 5, 36.25f, +1, -1, 180.0f},
+    {"J2", 2, 4, 6, 88.33f, +1, +1, 100.0f},
+    {"J3", 3, 4, 7, 36.0f, -1, -1, 130.0f},
+};
+static const size_t NB_AXES = sizeof(AXES) / sizeof(AXES[0]);
+
+// Mode attendu sur les cartes : 5 = SR_vFOC (bus CAN, boucle fermee).
+static const uint8_t MODE_ATTENDU = 5;
+
+// --- Autodiagnostic ---
+// Stabilite d'un encodeur au repos : ecart maximal tolere sur une serie de
+// lectures, en points (4096 par tour d'articulation).
+static const uint8_t DIAG_NB_LECTURES = 20;
+static const uint16_t DIAG_ECART_MAX = 6;         // environ 0,5 degre
+// Compteurs d'erreurs du bus CAN au-dela desquels on avertit.
+static const uint32_t DIAG_ERREURS_CAN_MAX = 95;
+
+// --- Surveillance ---
+// Verification periodique de la presence des cartes. Elle ne libere jamais
+// un moteur (regle de tenue).
+static const uint32_t SURVEILLANCE_MS = 500;
+// Coherence moteur / encodeur au repos. Apres chaque commande, le firmware
+// note la position du moteur et l'angle de l'articulation de chaque axe.
+// Ensuite, tant qu'aucune commande n'arrive, les deux doivent evoluer
+// ensemble : si l'articulation s'ecarte de ce que le moteur a fait de plus
+// que ce seuil, l'axe est declare incoherent et les mouvements sont
+// bloques jusqu'au prochain "diag". Le seuil depasse le jeu de J2 (2 deg).
+static const float COHERENCE_ECART_MAX_DEG = 3.5f;
+
+// --- Mouvement pas a pas (reglage des limites aux fleches) ---
+// Un seul axe a la fois, par petits deplacements qui se terminent seuls.
+static const float PAS_MAX_DEG = 45.0f;           // plus grand pas accepte (demande de Jibs)
+// Vitesse de l'arbre moteur. Une vitesse plus haute pour les pas de plus
+// de PAS_LENT_MAX_DEG a ete essayee a 150 tr/min le 2026-11-18 : dans les
+// positions ou le bras est tres charge, J2 ne tenait plus pendant un pas
+// de 45 deg et le bras tombait (constate par Jibs, cause non etablie),
+// alors que les petits pas a 60 tr/min passaient. Les deux vitesses sont
+// donc egales pour l'instant : 60 tr/min = environ 10 deg/s sur J1 et J3,
+// 4 deg/s sur J2. Ne remonter la seconde qu'apres un essai, bras peu charge.
+static const float PAS_LENT_MAX_DEG = 5.0f;
+static const uint16_t JOG_VITESSE_TR_MIN = 60;
+static const uint16_t JOG_VITESSE_RAPIDE_TR_MIN = 60;
+static const uint8_t JOG_ACCELERATION = 2;        // rampe la plus douce
+// L'encodeur ne distingue pas +180 de -180 deg : aucun mouvement au-dela.
+static const float ZONE_MORTE_DEG = 178.0f;
+// Une limite apprise est enregistree en retrait de la position montree.
+static const float MARGE_LIMITE_DEG = 5.0f;
+// Detection de butee, apres chaque pas. Deux controles :
+// 1. cote moteur (insensible au jeu mecanique) : le moteur cesse d'avancer
+//    avant d'atteindre sa cible, ou a parcouru moins que BUTEE_FRACTION
+//    de ce qui etait demande ;
+// 2. cote articulation : l'encodeur a mesure moins que BUTEE_FRACTION du
+//    pas, une fois retire le jeu mecanique. JEU_MAX_DEG est le jeu maximal
+//    tolere a une inversion de sens (A MESURER par axe ; J1 : environ 0,2).
+//    Ce controle ne s'applique donc qu'aux pas nettement plus grands que
+//    le jeu.
+static const float BUTEE_FRACTION = 0.5f;
+static const float JEU_MAX_DEG = 2.5f;  // J2 : environ 2 deg constates
+// Suivi d'un pas par la position du moteur (points, 16384 par tour moteur).
+// On ne compte pas sur le message de fin de la carte : celle de J2 ne
+// l'envoie plus (constate le 2026-11-18, cause non trouvee).
+static const int32_t ARRIVEE_TOLERANCE = 200;     // ecart a la cible accepte
+static const int32_t ARRET_TOLERANCE = 20;        // variation = moteur a l'arret
+static const uint32_t BLOCAGE_MS = 1500;          // sans avancer -> butee
+static const uint32_t SUIVI_PERIODE_MS = 50;
+
+// --- Mouvement coordonne (commande "bouge") ---
+// Vitesse maximale de l'arbre moteur. 60 tr/min est la vitesse a laquelle
+// J2 tient dans toutes les positions essayees ; 150 ne tenait pas.
+static const uint16_t MVT_VITESSE_MAX_TR_MIN = 60;
+static const uint8_t MVT_ACCELERATION = 2;
+// Rampe correspondant a MVT_ACCELERATION, en tr/min par seconde. Manuel
+// Makerbase : la vitesse change de 1 tr/min toutes les (256 - acc) x 50 us,
+// soit 20000 / (256 - acc). Sert a calculer la duree d'un trajet.
+static const float MVT_RAMPE_TR_MIN_PAR_S = 20000.0f / (256 - MVT_ACCELERATION);
+// Pendant un mouvement, arret si une articulation depasse une limite
+// apprise de plus de cette tolerance.
+static const float LIMITE_TOLERANCE_DEG = 2.0f;
+// Rattrapage du jeu : apres le mouvement, l'angle mesure par l'encodeur de
+// l'articulation est compare a la cible ; au-dela du seuil, un petit
+// deplacement de correction est fait, au plus MVT_CORRECTION_PASSES fois.
+// Ecart maximal corrige : MVT_CORRECTION_MAX_DEG, plus MVT_CORRECTION_PART du
+// trajet parcouru. Au-dela, l'erreur est signalee et non corrigee.
+// La part proportionnelle a ete ajoutee le 2026-11-18 : sur un trajet de
+// 95 deg de J3, l'encodeur de l'articulation et le moteur divergeaient de
+// 7 deg (6 a 8 % du trajet, dans les deux sens). Causes probables, non
+// departagees : justesse de l'AS5600 degradee par l'aimant trop loin, et
+// reduction de J3 mal connue. A REVOIR apres rapprochement des aimants et
+// mesure des reductions sur toute la course.
+static const float MVT_CORRECTION_SEUIL_DEG = 0.2f;
+static const float MVT_CORRECTION_MAX_DEG = 5.0f;
+static const float MVT_CORRECTION_PART = 0.10f;
+static const uint8_t MVT_CORRECTION_PASSES = 2;
+static const uint16_t MVT_VITESSE_CORRECTION_TR_MIN = 20;

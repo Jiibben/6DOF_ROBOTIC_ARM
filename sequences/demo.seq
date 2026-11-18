@@ -1,0 +1,42 @@
+# Demonstration : le reveil du bras.
+#
+#   uvx --from pyserial python3 tools/bras.py joue sequences/demo.seq --verifie
+#   uvx --from pyserial python3 tools/bras.py joue sequences/demo.seq
+#
+# Angles en degres, dans l'ordre J1 J2 J3 J4 J5 J6 ; "=" laisse un axe ou il
+# est. Toutes les poses restent moderees : J2 entre -30 et +35, J3 entre -60
+# et +60, poignet entre -90 et +90. Duree totale : environ 3 minutes.
+# Format des sequences : GUIDE_UTILISATION.md, section "Sequences".
+
+allure 1.2          # un peu plus lent que le maximum, pour un mouvement pose
+
+# 1. Reveil : le bras se redresse et regarde autour de lui
+pose droit
+pose tete_haute
+angles  45 = = 60 = =      # regarde d'un cote, le poignet accompagne
+angles -45 = = -60 = =     # puis de l'autre
+pose tete_haute
+
+# 2. Salut : le bras se penche et fait coucou du poignet
+pose salut
+allure 1
+repete 3
+  angles = = = = 25 45
+  angles = = = = -25 -45
+fin
+angles = = = = 0 0
+allure 1.2
+
+# 3. Reverence
+pose reverence
+attends 1
+pose droit
+
+# 4. Le serpent : epaule et coude en opposition, le poignet vrille
+repete 2
+  angles  20  30 -60  90 -30  90
+  angles -20 -30  60 -90  30 -90
+fin
+
+# 5. Retour au repos
+pose droit

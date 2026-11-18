@@ -1,0 +1,1202 @@
+02:31:43.011 principal > qui
+02:31:43.061 principal < QUI;bras6dof-principal 0.1 (CAN J1-J3 + encodeurs)
+02:31:43.061 servos    > qui
+02:31:43.112 servos    < QUI;bras6dof-servos 0.1 (ST3215 J4-J6)
+02:31:43.112 principal > diag
+02:31:43.163 principal < DIAG;debut
+02:31:43.163 principal < DIAG;multiplexeur;OK;repond a 0x70
+02:31:43.314 principal < DIAG;J1 encodeur;AVERT;articulation 0.00 deg, brut 1166, gain 128, ecart au repos 1 points, aimant trop loin
+02:31:43.414 principal < DIAG;J2 encodeur;AVERT;articulation 0.00 deg, brut 1486, gain 128, ecart au repos 0 points, aimant trop loin
+02:31:43.565 principal < DIAG;J3 encodeur;AVERT;articulation 0.18 deg, brut 1094, gain 128, ecart au repos 0 points, aimant trop loin
+02:31:43.565 principal < DIAG;J1 carte ID 1;OK;42D V1.0.9, plafond 1600 mA, position -117969, moteur tenu
+02:31:43.615 principal < DIAG;J2 carte ID 2;OK;57D V1.0.9, plafond 5200 mA, position -1435, moteur tenu
+02:31:43.615 principal < DIAG;J3 carte ID 3;OK;57D V1.0.9, plafond 3200 mA, position -4103, moteur tenu
+02:31:43.615 principal < DIAG;bus CAN;OK;err emission 0, err reception 0
+02:31:43.615 principal < DIAG;coherence encodeur-moteur;AVERT;non verifiee : mise a zero pas encore ecrite
+02:31:43.615 principal < DIAG;fin;AVERT;0 erreur(s), 4 avertissement(s)
+02:31:43.615 servos    > diag
+02:31:43.665 servos    < DIAG;debut
+02:31:43.665 servos    < DIAG;J4 servo ID 4;OK;axe -0.09 deg, brut 2659, 12.2 V, 34 C, tenu
+02:31:43.665 servos    < DIAG;J5 servo ID 6;OK;axe 0.00 deg, brut 1216, 12.1 V, 33 C, tenu
+02:31:43.665 servos    < DIAG;J6 servo ID 5;OK;axe 0.09 deg, brut 1117, 12.2 V, 34 C, tenu
+02:31:43.665 servos    < DIAG;fin;OK;0 erreur(s), 0 avertissement(s)
+02:31:43.666 principal > etat
+02:31:43.716 principal < ETAT;J1;moteur -117970 points, TENU;encodeur 1166, aimant trop loin;articulation 0.00 deg
+02:31:43.716 principal < ETAT;J2;moteur -1434 points, TENU;encodeur 1486, aimant trop loin;articulation 0.00 deg
+02:31:43.716 principal < ETAT;J3;moteur -4103 points, TENU;encodeur 1094, aimant trop loin;articulation 0.18 deg
+02:31:43.716 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 148
+02:31:43.716 servos    > etat
+02:31:43.766 servos    < ETAT;J4;servo 2659, TENU;charge 56, 12.2 V, 34 C;articulation -0.09 deg
+02:31:43.766 servos    < ETAT;J5;servo 1216, TENU;charge 0, 12.1 V, 33 C;articulation 0.00 deg
+02:31:43.766 servos    < ETAT;J6;servo 1117, TENU;charge 0, 12.2 V, 34 C;articulation 0.09 deg
+02:31:43.766 servos    < ETAT;fin;diag OK
+02:31:43.766 principal > duree 0 0 0
+02:31:43.817 principal < REP;ok;J1 0.09, J2 0.00, J3 0.18;duree 0.24
+02:31:43.817 servos    > duree 0 0 0
+02:31:43.867 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 0.00
+02:31:43.867 principal > duree 0 15 -30
+02:31:43.917 principal < REP;ok;J1 0.09, J2 0.00, J3 0.18;duree 4.40
+02:31:43.917 servos    > duree 0 30 0
+02:31:43.968 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 1.05
+02:31:43.968 principal > duree 45 = =
+02:31:44.018 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 5.41
+02:31:44.018 servos    > duree 60 = =
+02:31:44.068 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 1.91
+02:31:44.068 principal > duree -45 = =
+02:31:44.119 principal < REP;ok;J1 0.09, J2 0.00, J3 0.18;duree 5.41
+02:31:44.119 servos    > duree -60 = =
+02:31:44.169 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 1.91
+02:31:44.169 principal > duree 0 15 -30
+02:31:44.219 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 4.40
+02:31:44.219 servos    > duree 0 30 0
+02:31:44.269 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 1.05
+02:31:44.270 principal > duree 30 25 -50
+02:31:44.320 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 6.82
+02:31:44.320 servos    > duree 0 0 0
+02:31:44.370 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 0.00
+02:31:44.370 servos    > duree = 25 45
+02:31:44.421 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 1.48
+02:31:44.421 servos    > duree = -25 -45
+02:31:44.471 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 1.48
+02:31:44.471 servos    > duree = 25 45
+02:31:44.521 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 1.48
+02:31:44.521 servos    > duree = -25 -45
+02:31:44.571 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 1.48
+02:31:44.572 servos    > duree = 25 45
+02:31:44.622 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 1.48
+02:31:44.622 servos    > duree = -25 -45
+02:31:44.672 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 1.48
+02:31:44.672 servos    > duree = 0 0
+02:31:44.722 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 0.00
+02:31:44.723 principal > duree 0 35 45
+02:31:44.773 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 9.24
+02:31:44.773 servos    > duree 0 40 0
+02:31:44.823 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 1.34
+02:31:44.823 principal > duree 0 0 0
+02:31:44.873 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 0.24
+02:31:44.874 servos    > duree 0 0 0
+02:31:44.924 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 0.00
+02:31:44.924 principal > duree 20 30 -60
+02:31:44.974 principal < REP;ok;J1 0.09, J2 0.00, J3 0.18;duree 8.03
+02:31:44.974 servos    > duree 90 -30 90
+02:31:45.024 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 2.76
+02:31:45.024 principal > duree -20 -30 60
+02:31:45.075 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 8.03
+02:31:45.075 servos    > duree -90 30 -90
+02:31:45.125 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 2.76
+02:31:45.125 principal > duree 20 30 -60
+02:31:45.176 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 8.03
+02:31:45.176 servos    > duree 90 -30 90
+02:31:45.226 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 2.76
+02:31:45.226 principal > duree -20 -30 60
+02:31:45.276 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 8.03
+02:31:45.277 servos    > duree -90 30 -90
+02:31:45.327 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 2.76
+02:31:45.327 principal > duree 0 0 0
+02:31:45.378 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 0.24
+02:31:45.378 servos    > duree 0 0 0
+02:31:45.428 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 0.00
+02:31:49.514 principal > qui
+02:31:49.564 principal < QUI;bras6dof-principal 0.1 (CAN J1-J3 + encodeurs)
+02:31:49.564 servos    > qui
+02:31:49.614 servos    < QUI;bras6dof-servos 0.1 (ST3215 J4-J6)
+02:31:49.615 principal > diag
+02:31:49.665 principal < DIAG;debut
+02:31:49.665 principal < DIAG;multiplexeur;OK;repond a 0x70
+02:31:49.816 principal < DIAG;J1 encodeur;AVERT;articulation 0.00 deg, brut 1166, gain 128, ecart au repos 1 points, aimant trop loin
+02:31:49.916 principal < DIAG;J2 encodeur;AVERT;articulation 0.00 deg, brut 1486, gain 128, ecart au repos 0 points, aimant trop loin
+02:31:50.067 principal < DIAG;J3 encodeur;AVERT;articulation 0.18 deg, brut 1094, gain 128, ecart au repos 0 points, aimant trop loin
+02:31:50.067 principal < DIAG;J1 carte ID 1;OK;42D V1.0.9, plafond 1600 mA, position -117970, moteur tenu
+02:31:50.117 principal < DIAG;J2 carte ID 2;OK;57D V1.0.9, plafond 5200 mA, position -1435, moteur tenu
+02:31:50.117 principal < DIAG;J3 carte ID 3;OK;57D V1.0.9, plafond 3200 mA, position -4103, moteur tenu
+02:31:50.117 principal < DIAG;bus CAN;OK;err emission 0, err reception 0
+02:31:50.117 principal < DIAG;coherence encodeur-moteur;AVERT;non verifiee : mise a zero pas encore ecrite
+02:31:50.117 principal < DIAG;fin;AVERT;0 erreur(s), 4 avertissement(s)
+02:31:50.117 servos    > diag
+02:31:50.167 servos    < DIAG;debut
+02:31:50.167 servos    < DIAG;J4 servo ID 4;OK;axe -0.09 deg, brut 2659, 12.2 V, 34 C, tenu
+02:31:50.167 servos    < DIAG;J5 servo ID 6;OK;axe 0.00 deg, brut 1216, 12.1 V, 33 C, tenu
+02:31:50.167 servos    < DIAG;J6 servo ID 5;OK;axe 0.09 deg, brut 1117, 12.2 V, 34 C, tenu
+02:31:50.167 servos    < DIAG;fin;OK;0 erreur(s), 0 avertissement(s)
+02:31:50.167 principal > etat
+02:31:50.218 principal < ETAT;J1;moteur -117969 points, TENU;encodeur 1165, aimant trop loin;articulation 0.09 deg
+02:31:50.218 principal < ETAT;J2;moteur -1435 points, TENU;encodeur 1486, aimant trop loin;articulation 0.00 deg
+02:31:50.218 principal < ETAT;J3;moteur -4103 points, TENU;encodeur 1094, aimant trop loin;articulation 0.18 deg
+02:31:50.218 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 288
+02:31:50.218 servos    > etat
+02:31:50.268 servos    < ETAT;J4;servo 2659, TENU;charge 56, 12.2 V, 34 C;articulation -0.09 deg
+02:31:50.268 servos    < ETAT;J5;servo 1216, TENU;charge 0, 12.1 V, 33 C;articulation 0.00 deg
+02:31:50.268 servos    < ETAT;J6;servo 1117, TENU;charge 0, 12.2 V, 34 C;articulation 0.09 deg
+02:31:50.268 servos    < ETAT;fin;diag OK
+02:32:15.023 principal > qui
+02:32:15.074 principal < QUI;bras6dof-principal 0.1 (CAN J1-J3 + encodeurs)
+02:32:15.074 servos    > qui
+02:32:15.125 servos    < QUI;bras6dof-servos 0.1 (ST3215 J4-J6)
+02:32:15.125 principal > diag
+02:32:15.175 principal < DIAG;debut
+02:32:15.175 principal < DIAG;multiplexeur;OK;repond a 0x70
+02:32:15.326 principal < DIAG;J1 encodeur;AVERT;articulation 0.00 deg, brut 1166, gain 128, ecart au repos 1 points, aimant trop loin
+02:32:15.426 principal < DIAG;J2 encodeur;AVERT;articulation 0.00 deg, brut 1486, gain 128, ecart au repos 0 points, aimant trop loin
+02:32:15.577 principal < DIAG;J3 encodeur;AVERT;articulation 0.18 deg, brut 1094, gain 128, ecart au repos 0 points, aimant trop loin
+02:32:15.577 principal < DIAG;J1 carte ID 1;OK;42D V1.0.9, plafond 1600 mA, position -117969, moteur tenu
+02:32:15.627 principal < DIAG;J2 carte ID 2;OK;57D V1.0.9, plafond 5200 mA, position -1435, moteur tenu
+02:32:15.627 principal < DIAG;J3 carte ID 3;OK;57D V1.0.9, plafond 3200 mA, position -4103, moteur tenu
+02:32:15.627 principal < DIAG;bus CAN;OK;err emission 0, err reception 0
+02:32:15.627 principal < DIAG;coherence encodeur-moteur;AVERT;non verifiee : mise a zero pas encore ecrite
+02:32:15.627 principal < DIAG;fin;AVERT;0 erreur(s), 4 avertissement(s)
+02:32:15.627 servos    > diag
+02:32:15.678 servos    < DIAG;debut
+02:32:15.678 servos    < DIAG;J4 servo ID 4;OK;axe -0.09 deg, brut 2659, 12.2 V, 34 C, tenu
+02:32:15.678 servos    < DIAG;J5 servo ID 6;OK;axe 0.00 deg, brut 1216, 12.1 V, 33 C, tenu
+02:32:15.678 servos    < DIAG;J6 servo ID 5;OK;axe 0.09 deg, brut 1117, 12.2 V, 34 C, tenu
+02:32:15.678 servos    < DIAG;fin;OK;0 erreur(s), 0 avertissement(s)
+02:32:15.678 principal > etat
+02:32:15.728 principal < ETAT;J1;moteur -117970 points, TENU;encodeur 1166, aimant trop loin;articulation 0.00 deg
+02:32:15.728 principal < ETAT;J2;moteur -1434 points, TENU;encodeur 1486, aimant trop loin;articulation 0.00 deg
+02:32:15.728 principal < ETAT;J3;moteur -4103 points, TENU;encodeur 1094, aimant trop loin;articulation 0.18 deg
+02:32:15.728 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 354
+02:32:15.728 servos    > etat
+02:32:15.779 servos    < ETAT;J4;servo 2659, TENU;charge 56, 12.2 V, 34 C;articulation -0.09 deg
+02:32:15.779 servos    < ETAT;J5;servo 1216, TENU;charge 0, 12.1 V, 33 C;articulation 0.00 deg
+02:32:15.779 servos    < ETAT;J6;servo 1117, TENU;charge 0, 12.2 V, 34 C;articulation 0.09 deg
+02:32:15.779 servos    < ETAT;fin;diag OK
+02:32:15.779 principal > duree 15 15 20
+02:32:15.829 principal < REP;ok;J1 0.09, J2 0.00, J3 0.18;duree 4.40
+02:32:15.830 servos    > duree 30 30 30
+02:32:15.880 servos    < REP;ok;J4 -0.09, J5 0.00, J6 0.09;duree 1.06
+02:32:15.880 principal > bouge 15 15 20 t=4.40
+02:32:15.880 servos    > bouge 30 30 30 t=4.40
+02:32:21.310 servos    < REP;ok;J4 29.97, J5 29.71, J6 29.71;erreurs finales : J4 0.03 J5 0.29 J6 0.29 deg
+02:32:21.562 principal < REP;ok;J1 15.03, J2 14.94, J3 19.86;erreurs finales : J1 -0.03 J2 0.06 J3 0.14 deg ; corrections : 1
+02:32:21.612 principal > etat
+02:32:21.662 principal < ETAT;J1;moteur -92571 points, TENU;encodeur 995, aimant trop loin;articulation 15.03 deg
+02:32:21.663 principal < ETAT;J2;moteur 56590 points, TENU;encodeur 1656, aimant trop loin;articulation 14.94 deg
+02:32:21.663 principal < ETAT;J3;moteur 26784 points, TENU;encodeur 870, aimant trop loin;articulation 19.86 deg
+02:32:21.663 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 622
+02:32:21.663 servos    > etat
+02:32:21.713 servos    < ETAT;J4;servo 3001, TENU;charge -48, 12.2 V, 34 C;articulation 29.97 deg
+02:32:21.713 servos    < ETAT;J5;servo 1554, TENU;charge -32, 12.1 V, 33 C;articulation 29.71 deg
+02:32:21.713 servos    < ETAT;J6;servo 1454, TENU;charge -32, 12.2 V, 34 C;articulation 29.71 deg
+02:32:21.713 servos    < ETAT;fin;diag OK
+02:32:25.798 principal > qui
+02:32:25.849 principal < QUI;bras6dof-principal 0.1 (CAN J1-J3 + encodeurs)
+02:32:25.849 servos    > qui
+02:32:25.899 servos    < QUI;bras6dof-servos 0.1 (ST3215 J4-J6)
+02:32:25.900 principal > diag
+02:32:25.950 principal < DIAG;debut
+02:32:25.950 principal < DIAG;multiplexeur;OK;repond a 0x70
+02:32:26.101 principal < DIAG;J1 encodeur;AVERT;articulation 15.03 deg, brut 995, gain 128, ecart au repos 0 points, aimant trop loin
+02:32:26.201 principal < DIAG;J2 encodeur;AVERT;articulation 14.94 deg, brut 1656, gain 128, ecart au repos 0 points, aimant trop loin
+02:32:26.352 principal < DIAG;J3 encodeur;AVERT;articulation 19.86 deg, brut 870, gain 128, ecart au repos 0 points, aimant trop loin
+02:32:26.352 principal < DIAG;J1 carte ID 1;OK;42D V1.0.9, plafond 1600 mA, position -92571, moteur tenu
+02:32:26.402 principal < DIAG;J2 carte ID 2;OK;57D V1.0.9, plafond 5200 mA, position 56589, moteur tenu
+02:32:26.402 principal < DIAG;J3 carte ID 3;OK;57D V1.0.9, plafond 3200 mA, position 26784, moteur tenu
+02:32:26.402 principal < DIAG;bus CAN;OK;err emission 0, err reception 0
+02:32:26.402 principal < DIAG;coherence encodeur-moteur;AVERT;non verifiee : mise a zero pas encore ecrite
+02:32:26.402 principal < DIAG;fin;AVERT;0 erreur(s), 4 avertissement(s)
+02:32:26.402 servos    > diag
+02:32:26.453 servos    < DIAG;debut
+02:32:26.453 servos    < DIAG;J4 servo ID 4;OK;axe 29.97 deg, brut 3001, 12.2 V, 34 C, tenu
+02:32:26.453 servos    < DIAG;J5 servo ID 6;OK;axe 29.71 deg, brut 1554, 12.1 V, 33 C, tenu
+02:32:26.453 servos    < DIAG;J6 servo ID 5;OK;axe 29.71 deg, brut 1454, 12.2 V, 34 C, tenu
+02:32:26.453 servos    < DIAG;fin;OK;0 erreur(s), 0 avertissement(s)
+02:32:26.453 principal > etat
+02:32:26.503 principal < ETAT;J1;moteur -92571 points, TENU;encodeur 995, aimant trop loin;articulation 15.03 deg
+02:32:26.503 principal < ETAT;J2;moteur 56589 points, TENU;encodeur 1656, aimant trop loin;articulation 14.94 deg
+02:32:26.503 principal < ETAT;J3;moteur 26784 points, TENU;encodeur 870, aimant trop loin;articulation 19.86 deg
+02:32:26.504 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 688
+02:32:26.504 servos    > etat
+02:32:26.554 servos    < ETAT;J4;servo 3001, TENU;charge -48, 12.2 V, 34 C;articulation 29.97 deg
+02:32:26.554 servos    < ETAT;J5;servo 1554, TENU;charge -32, 12.1 V, 33 C;articulation 29.71 deg
+02:32:26.554 servos    < ETAT;J6;servo 1454, TENU;charge -32, 12.2 V, 34 C;articulation 29.71 deg
+02:32:26.554 servos    < ETAT;fin;diag OK
+02:32:26.554 principal > duree 0 0 0
+02:32:26.605 principal < REP;ok;J1 15.03, J2 14.94, J3 19.86;duree 4.38
+02:32:26.605 servos    > duree 0 0 0
+02:32:26.655 servos    < REP;ok;J4 29.97, J5 29.71, J6 29.71;duree 1.05
+02:32:26.655 principal > bouge 0 0 0 t=4.38
+02:32:26.655 servos    > bouge 0 0 0 t=4.38
+02:32:32.233 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;erreurs finales : J1 0.00 J2 0.00 J3 -0.18 deg ; corrections : 1
+02:32:32.283 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;erreurs finales : J4 0.09 J5 -0.09 J6 -0.18 deg
+02:32:32.283 principal > etat
+02:32:32.334 principal < ETAT;J1;moteur -118021 points, TENU;encodeur 1166, aimant trop loin;articulation 0.00 deg
+02:32:32.334 principal < ETAT;J2;moteur -1312 points, TENU;encodeur 1486, aimant trop loin;articulation 0.00 deg
+02:32:32.334 principal < ETAT;J3;moteur -4084 points, TENU;encodeur 1094, aimant trop loin;articulation 0.18 deg
+02:32:32.334 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 953
+02:32:32.334 servos    > etat
+02:32:32.384 servos    < ETAT;J4;servo 2659, TENU;charge 56, 12.2 V, 34 C;articulation -0.09 deg
+02:32:32.384 servos    < ETAT;J5;servo 1217, TENU;charge 0, 12.1 V, 33 C;articulation 0.09 deg
+02:32:32.384 servos    < ETAT;J6;servo 1118, TENU;charge 24, 12.2 V, 34 C;articulation 0.18 deg
+02:32:32.384 servos    < ETAT;fin;diag OK
+02:32:40.711 principal > qui
+02:32:40.761 principal < QUI;bras6dof-principal 0.1 (CAN J1-J3 + encodeurs)
+02:32:40.761 servos    > qui
+02:32:40.811 servos    < QUI;bras6dof-servos 0.1 (ST3215 J4-J6)
+02:32:40.812 principal > diag
+02:32:40.862 principal < DIAG;debut
+02:32:40.862 principal < DIAG;multiplexeur;OK;repond a 0x70
+02:32:41.013 principal < DIAG;J1 encodeur;AVERT;articulation 0.00 deg, brut 1166, gain 128, ecart au repos 0 points, aimant trop loin
+02:32:41.114 principal < DIAG;J2 encodeur;AVERT;articulation 0.00 deg, brut 1486, gain 128, ecart au repos 1 points, aimant trop loin
+02:32:41.265 principal < DIAG;J3 encodeur;AVERT;articulation 0.18 deg, brut 1094, gain 128, ecart au repos 1 points, aimant trop loin
+02:32:41.265 principal < DIAG;J1 carte ID 1;OK;42D V1.0.9, plafond 1600 mA, position -118021, moteur tenu
+02:32:41.265 principal < DIAG;J2 carte ID 2;OK;57D V1.0.9, plafond 5200 mA, position -1313, moteur tenu
+02:32:41.316 principal < DIAG;J3 carte ID 3;OK;57D V1.0.9, plafond 3200 mA, position -4083, moteur tenu
+02:32:41.316 principal < DIAG;bus CAN;OK;err emission 0, err reception 0
+02:32:41.316 principal < DIAG;coherence encodeur-moteur;AVERT;non verifiee : mise a zero pas encore ecrite
+02:32:41.316 principal < DIAG;fin;AVERT;0 erreur(s), 4 avertissement(s)
+02:32:41.316 servos    > diag
+02:32:41.366 servos    < DIAG;debut
+02:32:41.367 servos    < DIAG;J4 servo ID 4;OK;axe -0.09 deg, brut 2659, 12.2 V, 34 C, tenu
+02:32:41.367 servos    < DIAG;J5 servo ID 6;OK;axe 0.09 deg, brut 1217, 12.1 V, 33 C, tenu
+02:32:41.367 servos    < DIAG;J6 servo ID 5;OK;axe 0.18 deg, brut 1118, 12.2 V, 34 C, tenu
+02:32:41.367 servos    < DIAG;fin;OK;0 erreur(s), 0 avertissement(s)
+02:32:41.367 principal > etat
+02:32:41.417 principal < ETAT;J1;moteur -118021 points, TENU;encodeur 1166, aimant trop loin;articulation 0.00 deg
+02:32:41.417 principal < ETAT;J2;moteur -1314 points, TENU;encodeur 1486, aimant trop loin;articulation 0.00 deg
+02:32:41.417 principal < ETAT;J3;moteur -4082 points, TENU;encodeur 1094, aimant trop loin;articulation 0.18 deg
+02:32:41.417 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 1019
+02:32:41.418 servos    > etat
+02:32:41.468 servos    < ETAT;J4;servo 2659, TENU;charge 56, 12.2 V, 34 C;articulation -0.09 deg
+02:32:41.468 servos    < ETAT;J5;servo 1217, TENU;charge 0, 12.1 V, 33 C;articulation 0.09 deg
+02:32:41.468 servos    < ETAT;J6;servo 1118, TENU;charge 24, 12.2 V, 34 C;articulation 0.18 deg
+02:32:41.468 servos    < ETAT;fin;diag OK
+02:32:41.468 principal > duree 0 0 0
+02:32:41.519 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 0.24
+02:32:41.519 servos    > duree 0 0 0
+02:32:41.569 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 0.00
+02:32:41.569 principal > duree 0 15 -30
+02:32:41.619 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 4.40
+02:32:41.620 servos    > duree 0 30 0
+02:32:41.670 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 1.05
+02:32:41.670 principal > duree 45 = =
+02:32:41.720 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 5.41
+02:32:41.720 servos    > duree 60 = =
+02:32:41.771 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 1.91
+02:32:41.771 principal > duree -45 = =
+02:32:41.821 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 5.41
+02:32:41.821 servos    > duree -60 = =
+02:32:41.872 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 1.91
+02:32:41.872 principal > duree 0 15 -30
+02:32:41.922 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 4.40
+02:32:41.922 servos    > duree 0 30 0
+02:32:41.973 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 1.05
+02:32:41.973 principal > duree 30 25 -50
+02:32:42.023 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 6.82
+02:32:42.024 servos    > duree 0 0 0
+02:32:42.074 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 0.00
+02:32:42.074 servos    > duree = 25 45
+02:32:42.124 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 1.48
+02:32:42.125 servos    > duree = -25 -45
+02:32:42.175 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 1.49
+02:32:42.175 servos    > duree = 25 45
+02:32:42.225 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 1.48
+02:32:42.225 servos    > duree = -25 -45
+02:32:42.276 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 1.49
+02:32:42.276 servos    > duree = 25 45
+02:32:42.326 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 1.48
+02:32:42.326 servos    > duree = -25 -45
+02:32:42.376 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 1.49
+02:32:42.377 servos    > duree = 0 0
+02:32:42.427 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 0.00
+02:32:42.427 principal > duree 0 35 45
+02:32:42.477 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 9.24
+02:32:42.477 servos    > duree 0 40 0
+02:32:42.527 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 1.34
+02:32:42.528 principal > duree 0 0 0
+02:32:42.578 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 0.24
+02:32:42.578 servos    > duree 0 0 0
+02:32:42.628 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 0.00
+02:32:42.628 principal > duree 20 30 -60
+02:32:42.678 principal < REP;ok;J1 0.00, J2 0.09, J3 0.18;duree 8.03
+02:32:42.678 servos    > duree 90 -30 90
+02:32:42.729 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 2.76
+02:32:42.729 principal > duree -20 -30 60
+02:32:42.779 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 8.03
+02:32:42.779 servos    > duree -90 30 -90
+02:32:42.829 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 2.77
+02:32:42.829 principal > duree 20 30 -60
+02:32:42.880 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 8.03
+02:32:42.880 servos    > duree 90 -30 90
+02:32:42.930 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 2.76
+02:32:42.930 principal > duree -20 -30 60
+02:32:42.980 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 8.03
+02:32:42.980 servos    > duree -90 30 -90
+02:32:43.030 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 2.77
+02:32:43.031 principal > duree 0 0 0
+02:32:43.081 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 0.24
+02:32:43.081 servos    > duree 0 0 0
+02:32:43.131 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 0.00
+02:32:43.132 principal > etat
+02:32:43.182 principal < ETAT;J1;moteur -118021 points, TENU;encodeur 1166, aimant trop loin;articulation 0.00 deg
+02:32:43.182 principal < ETAT;J2;moteur -1313 points, TENU;encodeur 1486, aimant trop loin;articulation 0.00 deg
+02:32:43.182 principal < ETAT;J3;moteur -4083 points, TENU;encodeur 1094, aimant trop loin;articulation 0.18 deg
+02:32:43.182 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 1096
+02:32:43.182 servos    > etat
+02:32:43.232 servos    < ETAT;J4;servo 2659, TENU;charge 56, 12.2 V, 34 C;articulation -0.09 deg
+02:32:43.232 servos    < ETAT;J5;servo 1217, TENU;charge 0, 12.1 V, 33 C;articulation 0.09 deg
+02:32:43.232 servos    < ETAT;J6;servo 1118, TENU;charge 24, 12.2 V, 34 C;articulation 0.18 deg
+02:32:43.232 servos    < ETAT;fin;diag OK
+02:32:43.232 principal > duree 0 0 0
+02:32:43.282 principal < REP;ok;J1 0.00, J2 0.00, J3 0.18;duree 0.25
+02:32:43.283 servos    > duree 0 0 0
+02:32:43.333 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 0.00
+02:32:43.333 principal > bouge 0 0 0 t=0.30
+02:32:43.333 servos    > bouge 0 0 0 t=0.30
+02:32:43.434 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;deja en place
+02:32:44.088 principal < REP;ok;J1 0.00, J2 0.00, J3 0.00;erreurs finales : J1 0.00 J2 -0.09 J3 0.00 deg ; corrections : 0
+02:32:44.138 principal > etat
+02:32:44.188 principal < ETAT;J1;moteur -118021 points, TENU;encodeur 1166, aimant trop loin;articulation 0.00 deg
+02:32:44.189 principal < ETAT;J2;moteur -1314 points, TENU;encodeur 1486, aimant trop loin;articulation 0.00 deg
+02:32:44.189 principal < ETAT;J3;moteur -4390 points, TENU;encodeur 1096, aimant trop loin;articulation 0.00 deg
+02:32:44.189 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 1122
+02:32:44.189 servos    > etat
+02:32:44.239 servos    < ETAT;J4;servo 2659, TENU;charge 56, 12.2 V, 34 C;articulation -0.09 deg
+02:32:44.239 servos    < ETAT;J5;servo 1217, TENU;charge 0, 12.1 V, 33 C;articulation 0.09 deg
+02:32:44.239 servos    < ETAT;J6;servo 1118, TENU;charge 24, 12.2 V, 34 C;articulation 0.18 deg
+02:32:44.239 servos    < ETAT;fin;diag OK
+02:32:44.239 principal > duree 0 15 -30
+02:32:44.289 principal < REP;ok;J1 0.00, J2 0.00, J3 0.00;duree 4.40
+02:32:44.290 servos    > duree 0 30 0
+02:32:44.340 servos    < REP;ok;J4 -0.09, J5 0.09, J6 0.18;duree 1.05
+02:32:44.340 principal > bouge 0 15 -30 t=5.28
+02:32:44.340 servos    > bouge 0 30 0 t=5.28
+02:32:50.073 servos    < REP;ok;J4 -0.09, J5 29.88, J6 0.18;erreurs finales : J4 0.09 J5 0.12 J6 -0.18 deg
+02:32:51.228 principal < REP;ok;J1 0.00, J2 14.94, J3 -29.97;erreurs finales : J1 0.00 J2 0.06 J3 -0.03 deg ; corrections : 2
+02:32:51.279 principal > etat
+02:32:51.329 principal < ETAT;J1;moteur -118021 points, TENU;encodeur 1166, aimant trop loin;articulation 0.00 deg
+02:32:51.329 principal < ETAT;J2;moteur 58224 points, TENU;encodeur 1656, aimant trop loin;articulation 14.94 deg
+02:32:51.329 principal < ETAT;J3;moteur -51416 points, TENU;encodeur 1437, aimant trop loin;articulation -29.97 deg
+02:32:51.329 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 1347
+02:32:51.329 servos    > etat
+02:32:51.380 servos    < ETAT;J4;servo 2659, TENU;charge 56, 12.2 V, 34 C;articulation -0.09 deg
+02:32:51.380 servos    < ETAT;J5;servo 1556, TENU;charge 0, 12.1 V, 33 C;articulation 29.88 deg
+02:32:51.380 servos    < ETAT;J6;servo 1118, TENU;charge 24, 12.2 V, 34 C;articulation 0.18 deg
+02:32:51.380 servos    < ETAT;fin;diag OK
+02:32:51.380 principal > duree 45 = =
+02:32:51.430 principal < REP;ok;J1 0.00, J2 14.94, J3 -29.97;duree 5.41
+02:32:51.431 servos    > duree 60 = =
+02:32:51.481 servos    < REP;ok;J4 -0.09, J5 29.88, J6 0.18;duree 1.91
+02:32:51.481 principal > bouge 45 = = t=6.49
+02:32:51.481 servos    > bouge 60 = = t=6.49
+02:32:58.569 principal < REP;ok;J1 45.18, J2 15.03, J3 -29.97;erreurs finales : J1 -0.18 deg ; corrections : 1
+02:32:58.920 servos    < REP;ok;J4 60.03, J5 29.88, J6 0.18;erreurs finales : J4 -0.03 deg
+02:32:58.920 principal > etat
+02:32:58.970 principal < ETAT;J1;moteur -43177 points, TENU;encodeur 652, aimant trop loin;articulation 45.18 deg
+02:32:58.970 principal < ETAT;J2;moteur 58224 points, TENU;encodeur 1657, aimant trop loin;articulation 15.03 deg
+02:32:58.970 principal < ETAT;J3;moteur -51417 points, TENU;encodeur 1437, aimant trop loin;articulation -29.97 deg
+02:32:58.970 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 1482
+02:32:58.970 servos    > etat
+02:32:59.021 servos    < ETAT;J4;servo 3343, TENU;charge -56, 12.2 V, 34 C;articulation 60.03 deg
+02:32:59.021 servos    < ETAT;J5;servo 1556, TENU;charge 0, 12.1 V, 33 C;articulation 29.88 deg
+02:32:59.021 servos    < ETAT;J6;servo 1118, TENU;charge 24, 12.2 V, 34 C;articulation 0.18 deg
+02:32:59.021 servos    < ETAT;fin;diag OK
+02:32:59.021 principal > duree -45 = =
+02:32:59.071 principal < REP;ok;J1 45.18, J2 15.03, J3 -29.97;duree 10.08
+02:32:59.072 servos    > duree -60 = =
+02:32:59.122 servos    < REP;ok;J4 60.03, J5 29.88, J6 0.18;duree 3.62
+02:32:59.122 principal > bouge -45 = = t=12.10
+02:32:59.122 servos    > bouge -60 = = t=12.10
+02:33:11.741 principal < REP;ok;J1 -45.09, J2 15.03, J3 -29.97;erreurs finales : J1 0.09 deg ; corrections : 1
+02:33:12.293 servos    < REP;ok;J4 -60.03, J5 29.88, J6 0.18;erreurs finales : J4 0.03 deg
+02:33:12.294 principal > etat
+02:33:12.344 principal < ETAT;J1;moteur -195090 points, TENU;encodeur 1679, aimant trop loin;articulation -45.09 deg
+02:33:12.344 principal < ETAT;J2;moteur 58224 points, TENU;encodeur 1656, aimant trop loin;articulation 14.94 deg
+02:33:12.344 principal < ETAT;J3;moteur -51417 points, TENU;encodeur 1437, aimant trop loin;articulation -29.97 deg
+02:33:12.344 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 1722
+02:33:12.344 servos    > etat
+02:33:12.395 servos    < ETAT;J4;servo 1977, TENU;charge 176, 12.2 V, 34 C;articulation -60.03 deg
+02:33:12.395 servos    < ETAT;J5;servo 1556, TENU;charge 0, 12.1 V, 33 C;articulation 29.88 deg
+02:33:12.395 servos    < ETAT;J6;servo 1118, TENU;charge 24, 12.2 V, 34 C;articulation 0.18 deg
+02:33:12.395 servos    < ETAT;fin;diag OK
+02:33:12.395 principal > duree 0 15 -30
+02:33:12.445 principal < REP;ok;J1 -45.09, J2 14.94, J3 -29.97;duree 5.42
+02:33:12.445 servos    > duree 0 30 0
+02:33:12.496 servos    < REP;ok;J4 -60.03, J5 29.88, J6 0.18;duree 1.91
+02:33:12.496 principal > bouge 0 15 -30 t=6.50
+02:33:12.496 servos    > bouge 0 30 0 t=6.50
+02:33:19.583 principal < REP;ok;J1 -0.09, J2 15.03, J3 -29.97;erreurs finales : J1 0.00 J2 -0.03 J3 -0.03 deg ; corrections : 1
+02:33:20.134 servos    < REP;ok;J4 0.00, J5 29.88, J6 0.18;erreurs finales : J4 0.00 J5 0.12 J6 -0.18 deg
+02:33:20.135 principal > etat
+02:33:20.185 principal < ETAT;J1;moteur -117724 points, TENU;encodeur 1166, aimant trop loin;articulation 0.00 deg
+02:33:20.185 principal < ETAT;J2;moteur 58467 points, TENU;encodeur 1657, aimant trop loin;articulation 15.03 deg
+02:33:20.185 principal < ETAT;J3;moteur -51417 points, TENU;encodeur 1437, aimant trop loin;articulation -29.97 deg
+02:33:20.185 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 1972
+02:33:20.185 servos    > etat
+02:33:20.235 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:33:20.235 servos    < ETAT;J5;servo 1556, TENU;charge 0, 12.1 V, 33 C;articulation 29.88 deg
+02:33:20.235 servos    < ETAT;J6;servo 1118, TENU;charge 24, 12.2 V, 34 C;articulation 0.18 deg
+02:33:20.235 servos    < ETAT;fin;diag OK
+02:33:20.235 principal > duree 30 25 -50
+02:33:20.285 principal < REP;ok;J1 -0.09, J2 15.03, J3 -29.97;duree 3.86
+02:33:20.286 servos    > duree 0 0 0
+02:33:20.336 servos    < REP;ok;J4 0.00, J5 29.88, J6 0.18;duree 1.05
+02:33:20.336 principal > bouge 30 25 -50 t=4.63
+02:33:20.336 servos    > bouge 0 0 0 t=4.63
+02:33:25.864 servos    < REP;ok;J4 0.00, J5 -0.09, J6 0.18;erreurs finales : J4 0.00 J5 0.09 J6 -0.18 deg
+02:33:26.217 principal < REP;ok;J1 30.06, J2 25.05, J3 -49.92;erreurs finales : J1 -0.06 J2 -0.05 J3 -0.08 deg ; corrections : 2
+02:33:26.267 principal > etat
+02:33:26.317 principal < ETAT;J1;moteur -68183 points, TENU;encodeur 824, aimant trop loin;articulation 30.06 deg
+02:33:26.317 principal < ETAT;J2;moteur 98011 points, TENU;encodeur 1771, aimant trop loin;articulation 25.05 deg
+02:33:26.317 principal < ETAT;J3;moteur -83283 points, TENU;encodeur 1664, aimant trop loin;articulation -49.92 deg
+02:33:26.317 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2246
+02:33:26.317 servos    > etat
+02:33:26.368 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:33:26.368 servos    < ETAT;J5;servo 1215, TENU;charge 32, 12.1 V, 33 C;articulation -0.09 deg
+02:33:26.368 servos    < ETAT;J6;servo 1118, TENU;charge 24, 12.2 V, 34 C;articulation 0.18 deg
+02:33:26.368 servos    < ETAT;fin;diag OK
+02:33:26.368 servos    > duree = 25 45
+02:33:26.418 servos    < REP;ok;J4 0.00, J5 -0.09, J6 0.18;duree 1.48
+02:33:26.418 servos    > bouge = 25 45 t=1.48
+02:33:28.379 servos    < REP;ok;J4 0.00, J5 24.79, J6 44.82;erreurs finales : J5 0.21 J6 0.18 deg
+02:33:28.379 principal > etat
+02:33:28.429 principal < ETAT;J1;moteur -68176 points, TENU;encodeur 824, aimant trop loin;articulation 30.06 deg
+02:33:28.429 principal < ETAT;J2;moteur 98011 points, TENU;encodeur 1771, aimant trop loin;articulation 25.05 deg
+02:33:28.429 principal < ETAT;J3;moteur -83282 points, TENU;encodeur 1664, aimant trop loin;articulation -49.92 deg
+02:33:28.429 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2249
+02:33:28.430 servos    > etat
+02:33:28.480 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:33:28.480 servos    < ETAT;J5;servo 1498, TENU;charge -24, 12.1 V, 33 C;articulation 24.79 deg
+02:33:28.480 servos    < ETAT;J6;servo 1626, TENU;charge -24, 12.2 V, 34 C;articulation 44.82 deg
+02:33:28.480 servos    < ETAT;fin;diag OK
+02:33:28.480 servos    > duree = -25 -45
+02:33:28.530 servos    < REP;ok;J4 0.00, J5 24.79, J6 44.82;duree 2.76
+02:33:28.530 servos    > bouge = -25 -45 t=2.76
+02:33:31.749 servos    < REP;ok;J4 0.00, J5 -24.79, J6 -44.82;erreurs finales : J5 -0.21 J6 -0.18 deg
+02:33:31.749 principal > etat
+02:33:31.799 principal < ETAT;J1;moteur -68176 points, TENU;encodeur 824, aimant trop loin;articulation 30.06 deg
+02:33:31.799 principal < ETAT;J2;moteur 98011 points, TENU;encodeur 1771, aimant trop loin;articulation 25.05 deg
+02:33:31.799 principal < ETAT;J3;moteur -83282 points, TENU;encodeur 1664, aimant trop loin;articulation -49.92 deg
+02:33:31.799 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2252
+02:33:31.799 servos    > etat
+02:33:31.849 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:33:31.849 servos    < ETAT;J5;servo 934, TENU;charge 24, 12.1 V, 33 C;articulation -24.79 deg
+02:33:31.849 servos    < ETAT;J6;servo 606, TENU;charge 24, 12.2 V, 34 C;articulation -44.82 deg
+02:33:31.849 servos    < ETAT;fin;diag OK
+02:33:31.849 servos    > duree = 25 45
+02:33:31.900 servos    < REP;ok;J4 0.00, J5 -24.79, J6 -44.82;duree 2.76
+02:33:31.900 servos    > bouge = 25 45 t=2.76
+02:33:35.116 servos    < REP;ok;J4 0.00, J5 24.79, J6 44.82;erreurs finales : J5 0.21 J6 0.18 deg
+02:33:35.116 principal > etat
+02:33:35.167 principal < ETAT;J1;moteur -68176 points, TENU;encodeur 824, aimant trop loin;articulation 30.06 deg
+02:33:35.167 principal < ETAT;J2;moteur 98011 points, TENU;encodeur 1771, aimant trop loin;articulation 25.05 deg
+02:33:35.167 principal < ETAT;J3;moteur -83282 points, TENU;encodeur 1664, aimant trop loin;articulation -49.92 deg
+02:33:35.167 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2255
+02:33:35.167 servos    > etat
+02:33:35.217 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 35 C;articulation 0.00 deg
+02:33:35.217 servos    < ETAT;J5;servo 1498, TENU;charge -24, 12.1 V, 33 C;articulation 24.79 deg
+02:33:35.217 servos    < ETAT;J6;servo 1626, TENU;charge -24, 12.2 V, 34 C;articulation 44.82 deg
+02:33:35.217 servos    < ETAT;fin;diag OK
+02:33:35.217 servos    > duree = -25 -45
+02:33:35.267 servos    < REP;ok;J4 0.00, J5 24.79, J6 44.82;duree 2.76
+02:33:35.268 servos    > bouge = -25 -45 t=2.76
+02:33:38.484 servos    < REP;ok;J4 0.00, J5 -24.79, J6 -44.82;erreurs finales : J5 -0.21 J6 -0.18 deg
+02:33:38.484 principal > etat
+02:33:38.535 principal < ETAT;J1;moteur -68176 points, TENU;encodeur 824, aimant trop loin;articulation 30.06 deg
+02:33:38.535 principal < ETAT;J2;moteur 98012 points, TENU;encodeur 1771, aimant trop loin;articulation 25.05 deg
+02:33:38.535 principal < ETAT;J3;moteur -83282 points, TENU;encodeur 1664, aimant trop loin;articulation -49.92 deg
+02:33:38.535 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2258
+02:33:38.535 servos    > etat
+02:33:38.585 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.1 V, 33 C;articulation 0.00 deg
+02:33:38.585 servos    < ETAT;J5;servo 934, TENU;charge 24, 12.1 V, 33 C;articulation -24.79 deg
+02:33:38.585 servos    < ETAT;J6;servo 606, TENU;charge 24, 12.2 V, 34 C;articulation -44.82 deg
+02:33:38.585 servos    < ETAT;fin;diag OK
+02:33:38.586 servos    > duree = 25 45
+02:33:38.636 servos    < REP;ok;J4 0.00, J5 -24.79, J6 -44.82;duree 2.76
+02:33:38.636 servos    > bouge = 25 45 t=2.76
+02:33:41.801 servos    < REP;ok;J4 0.00, J5 24.79, J6 44.82;erreurs finales : J5 0.21 J6 0.18 deg
+02:33:41.801 principal > etat
+02:33:41.852 principal < ETAT;J1;moteur -68176 points, TENU;encodeur 824, aimant trop loin;articulation 30.06 deg
+02:33:41.852 principal < ETAT;J2;moteur 98011 points, TENU;encodeur 1771, aimant trop loin;articulation 25.05 deg
+02:33:41.852 principal < ETAT;J3;moteur -83282 points, TENU;encodeur 1664, aimant trop loin;articulation -49.92 deg
+02:33:41.852 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2261
+02:33:41.852 servos    > etat
+02:33:41.902 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:33:41.902 servos    < ETAT;J5;servo 1498, TENU;charge -24, 12.1 V, 33 C;articulation 24.79 deg
+02:33:41.902 servos    < ETAT;J6;servo 1626, TENU;charge -24, 12.2 V, 34 C;articulation 44.82 deg
+02:33:41.902 servos    < ETAT;fin;diag OK
+02:33:41.902 servos    > duree = -25 -45
+02:33:41.953 servos    < REP;ok;J4 0.00, J5 24.79, J6 44.82;duree 2.76
+02:33:41.953 servos    > bouge = -25 -45 t=2.76
+02:33:45.175 servos    < REP;ok;J4 0.00, J5 -24.79, J6 -44.82;erreurs finales : J5 -0.21 J6 -0.18 deg
+02:33:45.175 principal > etat
+02:33:45.225 principal < ETAT;J1;moteur -68176 points, TENU;encodeur 824, aimant trop loin;articulation 30.06 deg
+02:33:45.225 principal < ETAT;J2;moteur 98012 points, TENU;encodeur 1771, aimant trop loin;articulation 25.05 deg
+02:33:45.225 principal < ETAT;J3;moteur -83282 points, TENU;encodeur 1664, aimant trop loin;articulation -49.92 deg
+02:33:45.225 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2264
+02:33:45.225 servos    > etat
+02:33:45.275 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:33:45.275 servos    < ETAT;J5;servo 934, TENU;charge 24, 12.1 V, 34 C;articulation -24.79 deg
+02:33:45.275 servos    < ETAT;J6;servo 606, TENU;charge 24, 12.2 V, 34 C;articulation -44.82 deg
+02:33:45.275 servos    < ETAT;fin;diag OK
+02:33:45.276 servos    > duree = 0 0
+02:33:45.326 servos    < REP;ok;J4 0.00, J5 -24.79, J6 -44.82;duree 1.48
+02:33:45.326 servos    > bouge = 0 0 t=1.48
+02:33:47.287 servos    < REP;ok;J4 0.00, J5 -0.09, J6 -0.26;erreurs finales : J5 0.09 J6 0.26 deg
+02:33:47.288 principal > etat
+02:33:47.338 principal < ETAT;J1;moteur -68176 points, TENU;encodeur 824, aimant trop loin;articulation 30.06 deg
+02:33:47.338 principal < ETAT;J2;moteur 98011 points, TENU;encodeur 1771, aimant trop loin;articulation 25.05 deg
+02:33:47.338 principal < ETAT;J3;moteur -83282 points, TENU;encodeur 1664, aimant trop loin;articulation -49.92 deg
+02:33:47.338 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2267
+02:33:47.338 servos    > etat
+02:33:47.389 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:33:47.389 servos    < ETAT;J5;servo 1215, TENU;charge 0, 12.1 V, 34 C;articulation -0.09 deg
+02:33:47.389 servos    < ETAT;J6;servo 1113, TENU;charge -32, 12.2 V, 34 C;articulation -0.26 deg
+02:33:47.389 servos    < ETAT;fin;diag OK
+02:33:47.389 principal > duree 0 35 45
+02:33:47.439 principal < REP;ok;J1 30.06, J2 25.05, J3 -49.92;duree 10.73
+02:33:47.440 servos    > duree 0 40 0
+02:33:47.490 servos    < REP;ok;J4 0.00, J5 -0.09, J6 -0.26;duree 1.34
+02:33:47.490 principal > bouge 0 35 45 t=12.88
+02:33:47.490 servos    > bouge 0 40 0 t=12.88
+02:33:57.642 servos    < REP;ok;J4 0.00, J5 39.99, J6 -0.26;erreurs finales : J4 0.00 J5 0.01 J6 0.26 deg
+02:34:00.307 principal < REP;refus;J1 -0.53, J2 35.77, J3 52.12;J3 : erreur de -7.12 deg apres le mouvement, trop grande pour etre du jeu
+02:34:24.027 principal > qui
+02:34:24.077 principal < QUI;bras6dof-principal 0.1 (CAN J1-J3 + encodeurs)
+02:34:24.077 servos    > qui
+02:34:24.128 servos    < QUI;bras6dof-servos 0.1 (ST3215 J4-J6)
+02:34:24.128 principal > etat
+02:34:24.178 principal < ETAT;J1;moteur -119059 points, TENU;encodeur 1172, aimant trop loin;articulation -0.53 deg
+02:34:24.178 principal < ETAT;J2;moteur 137495 points, TENU;encodeur 1893, aimant trop loin;articulation 35.77 deg
+02:34:24.178 principal < ETAT;J3;moteur 80017 points, TENU;encodeur 503, aimant trop loin;articulation 52.12 deg
+02:34:24.178 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2933
+02:34:24.178 servos    > etat
+02:34:24.229 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 40 C;articulation 0.00 deg
+02:34:24.229 servos    < ETAT;J5;servo 1671, TENU;charge -40, 12.1 V, 34 C;articulation 39.99 deg
+02:34:24.229 servos    < ETAT;J6;servo 1113, TENU;charge -32, 12.2 V, 34 C;articulation -0.26 deg
+02:34:24.229 servos    < ETAT;fin;diag OK
+02:34:52.844 principal > qui
+02:34:52.895 principal < QUI;bras6dof-principal 0.1 (CAN J1-J3 + encodeurs)
+02:34:52.895 servos    > qui
+02:34:52.945 servos    < QUI;bras6dof-servos 0.1 (ST3215 J4-J6)
+02:34:52.945 principal > diag
+02:34:52.996 principal < DIAG;debut
+02:34:52.996 principal < DIAG;multiplexeur;OK;repond a 0x70
+02:34:53.147 principal < DIAG;J1 encodeur;AVERT;articulation -0.53 deg, brut 1172, gain 128, ecart au repos 0 points, aimant trop loin
+02:34:53.247 principal < DIAG;J2 encodeur;AVERT;articulation 35.77 deg, brut 1893, gain 128, ecart au repos 0 points, aimant trop loin
+02:34:53.398 principal < DIAG;J3 encodeur;AVERT;articulation 52.12 deg, brut 503, gain 128, ecart au repos 0 points, aimant trop loin
+02:34:53.398 principal < DIAG;J1 carte ID 1;OK;42D V1.0.9, plafond 1600 mA, position -119059, moteur tenu
+02:34:53.399 principal < DIAG;J2 carte ID 2;OK;57D V1.0.9, plafond 5200 mA, position 137495, moteur tenu
+02:34:53.449 principal < DIAG;J3 carte ID 3;OK;57D V1.0.9, plafond 3200 mA, position 80018, moteur tenu
+02:34:53.449 principal < DIAG;bus CAN;OK;err emission 0, err reception 0
+02:34:53.449 principal < DIAG;coherence encodeur-moteur;AVERT;non verifiee : mise a zero pas encore ecrite
+02:34:53.449 principal < DIAG;fin;AVERT;0 erreur(s), 4 avertissement(s)
+02:34:53.449 servos    > diag
+02:34:53.499 servos    < DIAG;debut
+02:34:53.500 servos    < DIAG;J4 servo ID 4;OK;axe 0.00 deg, brut 2660, 12.2 V, 34 C, tenu
+02:34:53.500 servos    < DIAG;J5 servo ID 6;OK;axe 39.99 deg, brut 1671, 12.1 V, 34 C, tenu
+02:34:53.500 servos    < DIAG;J6 servo ID 5;OK;axe -0.26 deg, brut 1113, 12.2 V, 34 C, tenu
+02:34:53.500 servos    < DIAG;fin;OK;0 erreur(s), 0 avertissement(s)
+02:34:53.500 principal > etat
+02:34:53.550 principal < ETAT;J1;moteur -119059 points, TENU;encodeur 1172, aimant trop loin;articulation -0.53 deg
+02:34:53.550 principal < ETAT;J2;moteur 137495 points, TENU;encodeur 1893, aimant trop loin;articulation 35.77 deg
+02:34:53.550 principal < ETAT;J3;moteur 80017 points, TENU;encodeur 503, aimant trop loin;articulation 52.12 deg
+02:34:53.550 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2999
+02:34:53.550 servos    > etat
+02:34:53.601 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:34:53.601 servos    < ETAT;J5;servo 1671, TENU;charge -40, 12.1 V, 34 C;articulation 39.99 deg
+02:34:53.601 servos    < ETAT;J6;servo 1113, TENU;charge -32, 12.2 V, 34 C;articulation -0.26 deg
+02:34:53.601 servos    < ETAT;fin;diag OK
+02:34:53.601 principal > duree 0 0 0
+02:34:53.651 principal < REP;ok;J1 -0.53, J2 35.77, J3 52.12;duree 9.43
+02:34:53.651 servos    > duree 0 0 0
+02:34:53.702 servos    < REP;ok;J4 0.00, J5 39.99, J6 -0.26;duree 1.34
+02:34:53.702 principal > bouge 0 0 0 t=9.43
+02:34:53.702 servos    > bouge 0 0 0 t=9.43
+02:35:03.253 servos    < REP;ok;J4 0.00, J5 0.26, J6 -0.26;erreurs finales : J4 0.00 J5 -0.26 J6 0.26 deg
+02:35:05.111 principal < REP;ok;J1 -0.18, J2 0.00, J3 -0.09;erreurs finales : J1 0.18 J2 0.00 J3 0.09 deg ; corrections : 2
+02:35:05.162 principal > etat
+02:35:05.212 principal < ETAT;J1;moteur -118174 points, TENU;encodeur 1168, aimant trop loin;articulation -0.18 deg
+02:35:05.212 principal < ETAT;J2;moteur -1670 points, TENU;encodeur 1486, aimant trop loin;articulation 0.00 deg
+02:35:05.212 principal < ETAT;J3;moteur -4512 points, TENU;encodeur 1097, aimant trop loin;articulation -0.09 deg
+02:35:05.212 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 3546
+02:35:05.212 servos    > etat
+02:35:05.263 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:35:05.263 servos    < ETAT;J5;servo 1217, TENU;charge 0, 12.1 V, 34 C;articulation 0.09 deg
+02:35:05.263 servos    < ETAT;J6;servo 1113, TENU;charge -32, 12.2 V, 34 C;articulation -0.26 deg
+02:35:05.263 servos    < ETAT;fin;diag OK
+02:43:57.056 principal > qui
+02:43:57.106 principal < QUI;bras6dof-principal 0.1 (CAN J1-J3 + encodeurs)
+02:43:57.106 servos    > qui
+02:43:57.157 servos    < QUI;bras6dof-servos 0.1 (ST3215 J4-J6)
+02:43:57.157 principal > diag
+02:43:57.207 principal < DIAG;debut
+02:43:57.207 principal < DIAG;multiplexeur;OK;repond a 0x70
+02:43:57.358 principal < DIAG;J1 encodeur;AVERT;articulation -0.09 deg, brut 1167, gain 128, ecart au repos 0 points, aimant trop loin
+02:43:57.459 principal < DIAG;J2 encodeur;AVERT;articulation -0.09 deg, brut 1485, gain 128, ecart au repos 1 points, aimant trop loin
+02:43:57.610 principal < DIAG;J3 encodeur;AVERT;articulation -0.62 deg, brut 1103, gain 128, ecart au repos 0 points, aimant trop loin
+02:43:57.610 principal < DIAG;J1 carte ID 1;OK;42D V1.0.9, plafond 1600 mA, position -118173, moteur tenu
+02:43:57.660 principal < DIAG;J2 carte ID 2;OK;57D V1.0.9, plafond 5200 mA, position -1671, moteur tenu
+02:43:57.660 principal < DIAG;J3 carte ID 3;OK;57D V1.0.9, plafond 3200 mA, position -4512, moteur tenu
+02:43:57.660 principal < DIAG;bus CAN;OK;err emission 0, err reception 0
+02:43:57.660 principal < DIAG;coherence encodeur-moteur;OK;surveillee au repos, seuil 3.5 deg
+02:43:57.660 principal < DIAG;fin;AVERT;0 erreur(s), 3 avertissement(s)
+02:43:57.660 servos    > diag
+02:43:57.710 servos    < DIAG;debut
+02:43:57.711 servos    < DIAG;J4 servo ID 4;OK;axe 0.00 deg, brut 2660, 12.2 V, 34 C, tenu
+02:43:57.711 servos    < DIAG;J5 servo ID 6;OK;axe 0.00 deg, brut 1216, 12.1 V, 33 C, tenu
+02:43:57.711 servos    < DIAG;J6 servo ID 5;OK;axe -0.26 deg, brut 1113, 12.2 V, 35 C, tenu
+02:43:57.711 servos    < DIAG;fin;OK;0 erreur(s), 0 avertissement(s)
+02:43:57.711 principal > etat
+02:43:57.761 principal < ETAT;J1;moteur -118174 points, TENU;encodeur 1167, aimant trop loin;articulation -0.09 deg
+02:43:57.761 principal < ETAT;J2;moteur -1670 points, TENU;encodeur 1485, aimant trop loin;articulation -0.09 deg
+02:43:57.761 principal < ETAT;J3;moteur -4512 points, TENU;encodeur 1103, aimant trop loin;articulation -0.62 deg
+02:43:57.761 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 441
+02:43:57.761 servos    > etat
+02:43:57.811 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:43:57.811 servos    < ETAT;J5;servo 1216, TENU;charge 0, 12.1 V, 33 C;articulation 0.00 deg
+02:43:57.811 servos    < ETAT;J6;servo 1113, TENU;charge -32, 12.2 V, 35 C;articulation -0.26 deg
+02:43:57.811 servos    < ETAT;fin;diag OK
+02:43:57.812 principal > duree 0 0 0
+02:43:57.862 principal < REP;ok;J1 -0.09, J2 -0.09, J3 -0.62;duree 0.44
+02:43:57.862 servos    > duree 0 0 0
+02:43:57.912 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 0.00
+02:43:57.913 principal > duree 0 15 -30
+02:43:57.963 principal < REP;ok;J1 -0.09, J2 0.00, J3 -0.62;duree 4.42
+02:43:57.963 servos    > duree 0 30 0
+02:43:58.013 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 1.05
+02:43:58.013 principal > duree 45 = =
+02:43:58.064 principal < REP;ok;J1 -0.09, J2 -0.09, J3 -0.62;duree 5.42
+02:43:58.064 servos    > duree 60 = =
+02:43:58.115 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 1.91
+02:43:58.115 principal > duree -45 = =
+02:43:58.165 principal < REP;ok;J1 -0.09, J2 -0.09, J3 -0.62;duree 5.40
+02:43:58.165 servos    > duree -60 = =
+02:43:58.216 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 1.91
+02:43:58.216 principal > duree 0 15 -30
+02:43:58.267 principal < REP;ok;J1 -0.09, J2 -0.09, J3 -0.62;duree 4.42
+02:43:58.267 servos    > duree 0 30 0
+02:43:58.317 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 1.05
+02:43:58.317 principal > duree 30 25 -50
+02:43:58.368 principal < REP;ok;J1 -0.09, J2 0.00, J3 -0.62;duree 6.82
+02:43:58.368 servos    > duree 0 0 0
+02:43:58.418 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 0.00
+02:43:58.418 servos    > duree = 25 45
+02:43:58.468 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 1.49
+02:43:58.469 servos    > duree = -25 -45
+02:43:58.519 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 1.47
+02:43:58.519 servos    > duree = 25 45
+02:43:58.569 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 1.49
+02:43:58.569 servos    > duree = -25 -45
+02:43:58.620 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 1.47
+02:43:58.620 servos    > duree = 25 45
+02:43:58.670 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 1.49
+02:43:58.670 servos    > duree = -25 -45
+02:43:58.720 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 1.47
+02:43:58.721 servos    > duree = 0 0
+02:43:58.771 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 0.00
+02:43:58.771 principal > duree 0 35 45
+02:43:58.821 principal < REP;ok;J1 -0.09, J2 0.00, J3 -0.62;duree 9.26
+02:43:58.821 servos    > duree 0 40 0
+02:43:58.871 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 1.34
+02:43:58.872 principal > duree 0 0 0
+02:43:58.922 principal < REP;ok;J1 -0.09, J2 -0.09, J3 -0.62;duree 0.44
+02:43:58.922 servos    > duree 0 0 0
+02:43:58.972 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 0.00
+02:43:58.972 principal > duree 20 30 -60
+02:43:59.023 principal < REP;ok;J1 -0.09, J2 -0.09, J3 -0.62;duree 8.05
+02:43:59.023 servos    > duree 90 -30 90
+02:43:59.073 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 2.77
+02:43:59.073 principal > duree -20 -30 60
+02:43:59.123 principal < REP;ok;J1 -0.09, J2 -0.09, J3 -0.62;duree 8.01
+02:43:59.124 servos    > duree -90 30 -90
+02:43:59.174 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 2.76
+02:43:59.174 principal > duree 20 30 -60
+02:43:59.224 principal < REP;ok;J1 -0.09, J2 -0.09, J3 -0.62;duree 8.03
+02:43:59.224 servos    > duree 90 -30 90
+02:43:59.274 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 2.77
+02:43:59.274 principal > duree -20 -30 60
+02:43:59.325 principal < REP;ok;J1 -0.09, J2 -0.09, J3 -0.62;duree 8.01
+02:43:59.325 servos    > duree -90 30 -90
+02:43:59.375 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 2.76
+02:43:59.375 principal > duree 0 0 0
+02:43:59.425 principal < REP;ok;J1 -0.09, J2 -0.09, J3 -0.62;duree 0.44
+02:43:59.425 servos    > duree 0 0 0
+02:43:59.476 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 0.00
+02:43:59.476 principal > etat
+02:43:59.526 principal < ETAT;J1;moteur -118174 points, TENU;encodeur 1167, aimant trop loin;articulation -0.09 deg
+02:43:59.526 principal < ETAT;J2;moteur -1671 points, TENU;encodeur 1485, aimant trop loin;articulation -0.09 deg
+02:43:59.526 principal < ETAT;J3;moteur -4512 points, TENU;encodeur 1103, aimant trop loin;articulation -0.62 deg
+02:43:59.526 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 569
+02:43:59.526 servos    > etat
+02:43:59.576 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 44 C;articulation 0.00 deg
+02:43:59.576 servos    < ETAT;J5;servo 1216, TENU;charge 0, 12.1 V, 33 C;articulation 0.00 deg
+02:43:59.576 servos    < ETAT;J6;servo 1113, TENU;charge -32, 12.2 V, 35 C;articulation -0.26 deg
+02:43:59.576 servos    < ETAT;fin;diag OK
+02:43:59.577 principal > duree 0 0 0
+02:43:59.627 principal < REP;ok;J1 -0.09, J2 -0.09, J3 -0.62;duree 0.44
+02:43:59.627 servos    > duree 0 0 0
+02:43:59.677 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 0.00
+02:43:59.677 principal > bouge 0 0 0 t=0.53
+02:43:59.677 servos    > bouge 0 0 0 t=0.53
+02:43:59.778 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;deja en place
+02:44:00.634 principal < REP;ok;J1 -0.09, J2 0.00, J3 0.09;erreurs finales : J1 0.09 J2 0.09 J3 -0.09 deg ; corrections : 0, la plus grande 0.00 deg
+02:44:00.685 principal > etat
+02:44:00.736 principal < ETAT;J1;moteur -118025 points, TENU;encodeur 1167, aimant trop loin;articulation -0.09 deg
+02:44:00.736 principal < ETAT;J2;moteur -1671 points, TENU;encodeur 1485, aimant trop loin;articulation -0.09 deg
+02:44:00.736 principal < ETAT;J3;moteur -3454 points, TENU;encodeur 1095, aimant trop loin;articulation 0.09 deg
+02:44:00.736 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 621
+02:44:00.736 servos    > etat
+02:44:00.786 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:44:00.786 servos    < ETAT;J5;servo 1216, TENU;charge 0, 12.1 V, 33 C;articulation 0.00 deg
+02:44:00.786 servos    < ETAT;J6;servo 1113, TENU;charge -32, 12.2 V, 35 C;articulation -0.26 deg
+02:44:00.786 servos    < ETAT;fin;diag OK
+02:44:00.786 principal > duree 0 15 -30
+02:44:00.837 principal < REP;ok;J1 -0.09, J2 -0.09, J3 0.09;duree 4.42
+02:44:00.837 servos    > duree 0 30 0
+02:44:00.887 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 1.05
+02:44:00.887 principal > bouge 0 15 -30 t=5.30
+02:44:00.887 servos    > bouge 0 30 0 t=5.30
+02:44:06.617 servos    < REP;ok;J4 0.00, J5 29.88, J6 -0.26;erreurs finales : J4 0.00 J5 0.12 J6 0.26 deg
+02:44:07.771 principal < REP;ok;J1 -0.09, J2 14.94, J3 -30.06;erreurs finales : J1 0.09 J2 0.06 J3 0.06 deg ; corrections : 2, la plus grande 2.78 deg
+02:44:07.822 principal > etat
+02:44:07.872 principal < ETAT;J1;moteur -117878 points, TENU;encodeur 1167, aimant trop loin;articulation -0.09 deg
+02:44:07.872 principal < ETAT;J2;moteur 58224 points, TENU;encodeur 1656, aimant trop loin;articulation 14.94 deg
+02:44:07.872 principal < ETAT;J3;moteur -50770 points, TENU;encodeur 1438, aimant trop loin;articulation -30.06 deg
+02:44:07.872 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 937
+02:44:07.872 servos    > etat
+02:44:07.923 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:44:07.923 servos    < ETAT;J5;servo 1556, TENU;charge 0, 12.1 V, 33 C;articulation 29.88 deg
+02:44:07.923 servos    < ETAT;J6;servo 1113, TENU;charge -32, 12.2 V, 35 C;articulation -0.26 deg
+02:44:07.923 servos    < ETAT;fin;diag OK
+02:44:07.923 principal > duree 45 = =
+02:44:07.974 principal < REP;ok;J1 -0.09, J2 14.94, J3 -30.06;duree 5.42
+02:44:07.974 servos    > duree 60 = =
+02:44:08.024 servos    < REP;ok;J4 0.00, J5 29.88, J6 -0.26;duree 1.91
+02:44:08.024 principal > bouge 45 = = t=6.50
+02:44:08.024 servos    > bouge 60 = = t=6.50
+02:44:15.420 principal < REP;ok;J1 45.00, J2 14.94, J3 -29.97;erreurs finales : J1 0.00 deg ; corrections : 2, la plus grande 0.88 deg
+02:44:15.470 servos    < REP;ok;J4 60.03, J5 29.88, J6 -0.26;erreurs finales : J4 -0.03 deg
+02:44:15.470 principal > etat
+02:44:15.520 principal < ETAT;J1;moteur -43479 points, TENU;encodeur 654, aimant trop loin;articulation 45.00 deg
+02:44:15.520 principal < ETAT;J2;moteur 58224 points, TENU;encodeur 1657, aimant trop loin;articulation 15.03 deg
+02:44:15.520 principal < ETAT;J3;moteur -50773 points, TENU;encodeur 1437, aimant trop loin;articulation -29.97 deg
+02:44:15.520 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 1090
+02:44:15.520 servos    > etat
+02:44:15.571 servos    < ETAT;J4;servo 3343, TENU;charge -56, 12.2 V, 34 C;articulation 60.03 deg
+02:44:15.571 servos    < ETAT;J5;servo 1556, TENU;charge 0, 12.1 V, 33 C;articulation 29.88 deg
+02:44:15.571 servos    < ETAT;J6;servo 1113, TENU;charge -32, 12.2 V, 35 C;articulation -0.26 deg
+02:44:15.571 servos    < ETAT;fin;diag OK
+02:44:15.571 principal > duree -45 = =
+02:44:15.621 principal < REP;ok;J1 45.00, J2 14.94, J3 -30.06;duree 10.06
+02:44:15.621 servos    > duree -60 = =
+02:44:15.672 servos    < REP;ok;J4 60.03, J5 29.88, J6 -0.26;duree 3.62
+02:44:15.672 principal > bouge -45 = = t=12.07
+02:44:15.672 servos    > bouge -60 = = t=12.07
+02:44:28.284 principal < REP;ok;J1 -45.09, J2 14.94, J3 -30.06;erreurs finales : J1 0.09 deg ; corrections : 1, la plus grande 0.44 deg
+02:44:28.837 servos    < REP;ok;J4 -59.94, J5 29.88, J6 -0.26;erreurs finales : J4 -0.06 deg
+02:44:28.837 principal > etat
+02:44:28.887 principal < ETAT;J1;moteur -195095 points, TENU;encodeur 1679, aimant trop loin;articulation -45.09 deg
+02:44:28.887 principal < ETAT;J2;moteur 58224 points, TENU;encodeur 1656, aimant trop loin;articulation 14.94 deg
+02:44:28.887 principal < ETAT;J3;moteur -50773 points, TENU;encodeur 1438, aimant trop loin;articulation -30.06 deg
+02:44:28.887 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 1345
+02:44:28.888 servos    > etat
+02:44:28.938 servos    < ETAT;J4;servo 1978, TENU;charge 168, 12.2 V, 34 C;articulation -59.94 deg
+02:44:28.938 servos    < ETAT;J5;servo 1556, TENU;charge 0, 12.1 V, 33 C;articulation 29.88 deg
+02:44:28.938 servos    < ETAT;J6;servo 1113, TENU;charge -32, 12.2 V, 35 C;articulation -0.26 deg
+02:44:28.938 servos    < ETAT;fin;diag OK
+02:44:28.938 principal > duree 0 15 -30
+02:44:28.989 principal < REP;ok;J1 -45.09, J2 14.94, J3 -30.06;duree 5.42
+02:44:28.989 servos    > duree 0 30 0
+02:44:29.039 servos    < REP;ok;J4 -59.94, J5 29.88, J6 -0.26;duree 1.91
+02:44:29.039 principal > bouge 0 15 -30 t=6.50
+02:44:29.039 servos    > bouge 0 30 0 t=6.50
+02:44:36.129 principal < REP;ok;J1 0.00, J2 15.03, J3 -29.97;erreurs finales : J1 0.00 J2 -0.03 J3 -0.03 deg ; corrections : 1, la plus grande 0.62 deg
+02:44:36.781 servos    < REP;ok;J4 0.00, J5 29.88, J6 -0.26;erreurs finales : J4 0.00 J5 0.12 J6 0.26 deg
+02:44:36.781 principal > etat
+02:44:36.831 principal < ETAT;J1;moteur -117729 points, TENU;encodeur 1166, aimant trop loin;articulation 0.00 deg
+02:44:36.831 principal < ETAT;J2;moteur 58467 points, TENU;encodeur 1657, aimant trop loin;articulation 15.03 deg
+02:44:36.831 principal < ETAT;J3;moteur -50670 points, TENU;encodeur 1437, aimant trop loin;articulation -29.97 deg
+02:44:36.831 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 1705
+02:44:36.831 servos    > etat
+02:44:36.881 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 35 C;articulation 0.00 deg
+02:44:36.881 servos    < ETAT;J5;servo 1556, TENU;charge 0, 12.1 V, 33 C;articulation 29.88 deg
+02:44:36.881 servos    < ETAT;J6;servo 1113, TENU;charge -32, 12.2 V, 35 C;articulation -0.26 deg
+02:44:36.882 servos    < ETAT;fin;diag OK
+02:44:36.882 principal > duree 30 25 -50
+02:44:36.932 principal < REP;ok;J1 0.00, J2 15.03, J3 -29.97;duree 3.86
+02:44:36.932 servos    > duree 0 0 0
+02:44:36.982 servos    < REP;ok;J4 0.00, J5 29.88, J6 -0.26;duree 1.05
+02:44:36.982 principal > bouge 30 25 -50 t=4.63
+02:44:36.982 servos    > bouge 0 0 0 t=4.63
+02:44:42.510 servos    < REP;ok;J4 0.00, J5 -0.09, J6 -0.26;erreurs finales : J4 0.00 J5 0.09 J6 0.26 deg
+02:44:42.962 principal < REP;ok;J1 30.06, J2 25.05, J3 -49.92;erreurs finales : J1 -0.06 J2 0.04 J3 -0.08 deg ; corrections : 2, la plus grande 1.42 deg
+02:44:43.012 principal > etat
+02:44:43.063 principal < ETAT;J1;moteur -68188 points, TENU;encodeur 824, aimant trop loin;articulation 30.06 deg
+02:44:43.063 principal < ETAT;J2;moteur 98011 points, TENU;encodeur 1771, aimant trop loin;articulation 25.05 deg
+02:44:43.063 principal < ETAT;J3;moteur -82698 points, TENU;encodeur 1664, aimant trop loin;articulation -49.92 deg
+02:44:43.063 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 1996
+02:44:43.063 servos    > etat
+02:44:43.113 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:44:43.113 servos    < ETAT;J5;servo 1215, TENU;charge 32, 12.1 V, 34 C;articulation -0.09 deg
+02:44:43.113 servos    < ETAT;J6;servo 1113, TENU;charge -32, 12.2 V, 35 C;articulation -0.26 deg
+02:44:43.113 servos    < ETAT;fin;diag OK
+02:44:43.113 servos    > duree = 25 45
+02:44:43.164 servos    < REP;ok;J4 0.00, J5 -0.09, J6 -0.26;duree 1.49
+02:44:43.164 servos    > bouge = 25 45 t=1.49
+02:44:45.123 servos    < REP;ok;J4 0.00, J5 24.79, J6 44.82;erreurs finales : J5 0.21 J6 0.18 deg
+02:44:45.124 principal > etat
+02:44:45.174 principal < ETAT;J1;moteur -68181 points, TENU;encodeur 824, aimant trop loin;articulation 30.06 deg
+02:44:45.174 principal < ETAT;J2;moteur 98011 points, TENU;encodeur 1770, aimant trop loin;articulation 24.96 deg
+02:44:45.174 principal < ETAT;J3;moteur -82697 points, TENU;encodeur 1664, aimant trop loin;articulation -49.92 deg
+02:44:45.174 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2014
+02:44:45.174 servos    > etat
+02:44:45.224 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:44:45.224 servos    < ETAT;J5;servo 1498, TENU;charge -24, 12.1 V, 33 C;articulation 24.79 deg
+02:44:45.224 servos    < ETAT;J6;servo 1626, TENU;charge -24, 12.2 V, 35 C;articulation 44.82 deg
+02:44:45.224 servos    < ETAT;fin;diag OK
+02:44:45.224 servos    > duree = -25 -45
+02:44:45.275 servos    < REP;ok;J4 0.00, J5 24.79, J6 44.82;duree 2.76
+02:44:45.275 servos    > bouge = -25 -45 t=2.76
+02:44:48.491 servos    < REP;ok;J4 0.00, J5 -24.79, J6 -44.91;erreurs finales : J5 -0.21 J6 -0.09 deg
+02:44:48.491 principal > etat
+02:44:48.541 principal < ETAT;J1;moteur -68181 points, TENU;encodeur 824, aimant trop loin;articulation 30.06 deg
+02:44:48.541 principal < ETAT;J2;moteur 98011 points, TENU;encodeur 1771, aimant trop loin;articulation 25.05 deg
+02:44:48.541 principal < ETAT;J3;moteur -82697 points, TENU;encodeur 1664, aimant trop loin;articulation -49.92 deg
+02:44:48.541 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2041
+02:44:48.541 servos    > etat
+02:44:48.592 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:44:48.592 servos    < ETAT;J5;servo 934, TENU;charge 24, 12.1 V, 33 C;articulation -24.79 deg
+02:44:48.592 servos    < ETAT;J6;servo 605, TENU;charge 0, 12.2 V, 35 C;articulation -44.91 deg
+02:44:48.592 servos    < ETAT;fin;diag OK
+02:44:48.592 servos    > duree = 25 45
+02:44:48.642 servos    < REP;ok;J4 0.00, J5 -24.79, J6 -44.91;duree 2.76
+02:44:48.643 servos    > bouge = 25 45 t=2.76
+02:44:51.859 servos    < REP;ok;J4 0.00, J5 24.79, J6 44.82;erreurs finales : J5 0.21 J6 0.18 deg
+02:44:51.859 principal > etat
+02:44:51.909 principal < ETAT;J1;moteur -68181 points, TENU;encodeur 824, aimant trop loin;articulation 30.06 deg
+02:44:51.909 principal < ETAT;J2;moteur 98011 points, TENU;encodeur 1771, aimant trop loin;articulation 25.05 deg
+02:44:51.909 principal < ETAT;J3;moteur -82697 points, TENU;encodeur 1664, aimant trop loin;articulation -49.92 deg
+02:44:51.909 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2065
+02:44:51.909 servos    > etat
+02:44:51.959 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:44:51.959 servos    < ETAT;J5;servo 1498, TENU;charge -24, 12.1 V, 33 C;articulation 24.79 deg
+02:44:51.959 servos    < ETAT;J6;servo 1626, TENU;charge -24, 12.2 V, 35 C;articulation 44.82 deg
+02:44:51.959 servos    < ETAT;fin;diag OK
+02:44:51.960 servos    > duree = -25 -45
+02:44:52.010 servos    < REP;ok;J4 0.00, J5 24.79, J6 44.82;duree 2.76
+02:44:52.010 servos    > bouge = -25 -45 t=2.76
+02:44:55.228 servos    < REP;ok;J4 0.00, J5 -24.79, J6 -44.82;erreurs finales : J5 -0.21 J6 -0.18 deg
+02:44:55.228 principal > etat
+02:44:55.278 principal < ETAT;J1;moteur -68181 points, TENU;encodeur 824, aimant trop loin;articulation 30.06 deg
+02:44:55.278 principal < ETAT;J2;moteur 98011 points, TENU;encodeur 1771, aimant trop loin;articulation 25.05 deg
+02:44:55.278 principal < ETAT;J3;moteur -82697 points, TENU;encodeur 1664, aimant trop loin;articulation -49.92 deg
+02:44:55.278 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2092
+02:44:55.278 servos    > etat
+02:44:55.329 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:44:55.329 servos    < ETAT;J5;servo 934, TENU;charge 24, 12.1 V, 33 C;articulation -24.79 deg
+02:44:55.329 servos    < ETAT;J6;servo 606, TENU;charge 24, 12.2 V, 35 C;articulation -44.82 deg
+02:44:55.329 servos    < ETAT;fin;diag OK
+02:44:55.329 servos    > duree = 25 45
+02:44:55.379 servos    < REP;ok;J4 0.00, J5 -24.79, J6 -44.82;duree 2.76
+02:44:55.379 servos    > bouge = 25 45 t=2.76
+02:44:58.597 servos    < REP;ok;J4 0.00, J5 24.79, J6 44.82;erreurs finales : J5 0.21 J6 0.18 deg
+02:44:58.598 principal > etat
+02:44:58.648 principal < ETAT;J1;moteur -68181 points, TENU;encodeur 824, aimant trop loin;articulation 30.06 deg
+02:44:58.648 principal < ETAT;J2;moteur 98011 points, TENU;encodeur 1771, aimant trop loin;articulation 25.05 deg
+02:44:58.648 principal < ETAT;J3;moteur -82697 points, TENU;encodeur 1664, aimant trop loin;articulation -49.92 deg
+02:44:58.648 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2119
+02:44:58.648 servos    > etat
+02:44:58.699 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:44:58.699 servos    < ETAT;J5;servo 1498, TENU;charge -24, 12.1 V, 34 C;articulation 24.79 deg
+02:44:58.699 servos    < ETAT;J6;servo 1626, TENU;charge -24, 12.2 V, 35 C;articulation 44.82 deg
+02:44:58.699 servos    < ETAT;fin;diag OK
+02:44:58.699 servos    > duree = -25 -45
+02:44:58.749 servos    < REP;ok;J4 0.00, J5 24.79, J6 44.82;duree 2.76
+02:44:58.750 servos    > bouge = -25 -45 t=2.76
+02:45:01.966 servos    < REP;ok;J4 0.00, J5 -24.79, J6 -44.82;erreurs finales : J5 -0.21 J6 -0.18 deg
+02:45:01.966 principal > etat
+02:45:02.016 principal < ETAT;J1;moteur -68181 points, TENU;encodeur 824, aimant trop loin;articulation 30.06 deg
+02:45:02.016 principal < ETAT;J2;moteur 98011 points, TENU;encodeur 1771, aimant trop loin;articulation 25.05 deg
+02:45:02.016 principal < ETAT;J3;moteur -82697 points, TENU;encodeur 1664, aimant trop loin;articulation -49.92 deg
+02:45:02.016 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2143
+02:45:02.016 servos    > etat
+02:45:02.066 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:45:02.066 servos    < ETAT;J5;servo 934, TENU;charge 24, 12.1 V, 34 C;articulation -24.79 deg
+02:45:02.066 servos    < ETAT;J6;servo 606, TENU;charge 24, 12.2 V, 35 C;articulation -44.82 deg
+02:45:02.066 servos    < ETAT;fin;diag OK
+02:45:02.066 servos    > duree = 0 0
+02:45:02.117 servos    < REP;ok;J4 0.00, J5 -24.79, J6 -44.82;duree 1.48
+02:45:02.117 servos    > bouge = 0 0 t=1.48
+02:45:04.125 servos    < REP;ok;J4 0.00, J5 -0.09, J6 -0.09;erreurs finales : J5 0.09 J6 0.09 deg
+02:45:04.126 principal > etat
+02:45:04.176 principal < ETAT;J1;moteur -68181 points, TENU;encodeur 824, aimant trop loin;articulation 30.06 deg
+02:45:04.176 principal < ETAT;J2;moteur 98012 points, TENU;encodeur 1771, aimant trop loin;articulation 25.05 deg
+02:45:04.176 principal < ETAT;J3;moteur -82697 points, TENU;encodeur 1664, aimant trop loin;articulation -49.92 deg
+02:45:04.176 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2164
+02:45:04.176 servos    > etat
+02:45:04.226 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:45:04.227 servos    < ETAT;J5;servo 1215, TENU;charge 0, 12.1 V, 33 C;articulation -0.09 deg
+02:45:04.227 servos    < ETAT;J6;servo 1115, TENU;charge 0, 12.2 V, 35 C;articulation -0.09 deg
+02:45:04.227 servos    < ETAT;fin;diag OK
+02:45:04.227 principal > duree 0 35 45
+02:45:04.277 principal < REP;ok;J1 30.06, J2 25.05, J3 -49.92;duree 10.73
+02:45:04.277 servos    > duree 0 40 0
+02:45:04.327 servos    < REP;ok;J4 0.00, J5 -0.09, J6 -0.09;duree 1.34
+02:45:04.328 principal > bouge 0 35 45 t=12.88
+02:45:04.328 servos    > bouge 0 40 0 t=12.88
+02:45:14.479 servos    < REP;ok;J4 0.00, J5 39.99, J6 -0.09;erreurs finales : J4 0.00 J5 0.01 J6 0.09 deg
+02:45:19.858 principal < REP;ok;J1 -0.18, J2 34.98, J3 44.91;erreurs finales : J1 0.18 J2 -0.07 J3 0.09 deg ; corrections : 1, la plus grande 7.03 deg
+02:45:20.908 principal > etat
+02:45:20.959 principal < ETAT;J1;moteur -118179 points, TENU;encodeur 1168, aimant trop loin;articulation -0.18 deg
+02:45:20.959 principal < ETAT;J2;moteur 134809 points, TENU;encodeur 1885, aimant trop loin;articulation 35.07 deg
+02:45:20.959 principal < ETAT;J3;moteur 68503 points, TENU;encodeur 585, aimant trop loin;articulation 44.91 deg
+02:45:20.959 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2971
+02:45:20.959 servos    > etat
+02:45:21.009 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:45:21.009 servos    < ETAT;J5;servo 1671, TENU;charge -40, 12.1 V, 33 C;articulation 39.99 deg
+02:45:21.009 servos    < ETAT;J6;servo 1115, TENU;charge 0, 12.2 V, 35 C;articulation -0.09 deg
+02:45:21.009 servos    < ETAT;fin;diag OK
+02:45:21.009 principal > duree 0 0 0
+02:45:21.060 principal < REP;ok;J1 -0.18, J2 35.07, J3 44.91;duree 9.26
+02:45:21.060 servos    > duree 0 0 0
+02:45:21.111 servos    < REP;ok;J4 0.00, J5 39.99, J6 -0.09;duree 1.34
+02:45:21.111 principal > bouge 0 0 0 t=11.11
+02:45:21.111 servos    > bouge 0 0 0 t=11.11
+02:45:30.761 servos    < REP;ok;J4 0.00, J5 0.18, J6 -0.09;erreurs finales : J4 0.00 J5 -0.18 J6 0.09 deg
+02:45:33.926 principal < REP;ok;J1 -0.09, J2 0.00, J3 -0.09;erreurs finales : J1 0.09 J2 0.00 J3 0.09 deg ; corrections : 2, la plus grande 3.34 deg
+02:45:33.976 principal > etat
+02:45:34.027 principal < ETAT;J1;moteur -117883 points, TENU;encodeur 1166, aimant trop loin;articulation 0.00 deg
+02:45:34.027 principal < ETAT;J2;moteur -1594 points, TENU;encodeur 1486, aimant trop loin;articulation 0.00 deg
+02:45:34.027 principal < ETAT;J3;moteur -3614 points, TENU;encodeur 1097, aimant trop loin;articulation -0.09 deg
+02:45:34.027 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 3607
+02:45:34.027 servos    > etat
+02:45:34.077 servos    < ETAT;J4;servo 2660, TENU;charge -56, 12.2 V, 34 C;articulation 0.00 deg
+02:45:34.077 servos    < ETAT;J5;servo 1216, TENU;charge 0, 12.1 V, 33 C;articulation 0.00 deg
+02:45:34.077 servos    < ETAT;J6;servo 1115, TENU;charge 0, 12.2 V, 35 C;articulation -0.09 deg
+02:45:34.077 servos    < ETAT;fin;diag OK
+02:45:34.077 principal > duree 20 30 -60
+02:45:34.128 principal < REP;ok;J1 -0.09, J2 0.00, J3 -0.09;duree 8.03
+02:45:34.128 servos    > duree 90 -30 90
+02:45:34.178 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.09;duree 2.76
+02:45:34.179 principal > bouge 20 30 -60 t=9.64
+02:45:34.179 servos    > bouge 90 -30 90 t=9.64
+02:45:44.734 servos    < REP;ok;J4 89.91, J5 -29.79, J6 89.74;erreurs finales : J4 0.09 J5 -0.21 J6 0.26 deg
+02:45:45.989 principal < REP;ok;J1 19.95, J2 29.97, J3 -60.03;erreurs finales : J1 0.05 J2 0.03 J3 0.03 deg ; corrections : 2, la plus grande 4.69 deg
+02:45:46.040 principal > etat
+02:45:46.090 principal < ETAT;J1;moteur -84903 points, TENU;encodeur 939, aimant trop loin;articulation 19.95 deg
+02:45:46.090 principal < ETAT;J2;moteur 117488 points, TENU;encodeur 1827, aimant trop loin;articulation 29.97 deg
+02:45:46.090 principal < ETAT;J3;moteur -99021 points, TENU;encodeur 1779, aimant trop loin;articulation -60.03 deg
+02:45:46.090 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 4186
+02:45:46.090 servos    > etat
+02:45:46.140 servos    < ETAT;J4;servo 3683, TENU;charge -80, 12.2 V, 34 C;articulation 89.91 deg
+02:45:46.140 servos    < ETAT;J5;servo 877, TENU;charge 24, 12.1 V, 34 C;articulation -29.79 deg
+02:45:46.140 servos    < ETAT;J6;servo 2137, TENU;charge -32, 12.2 V, 35 C;articulation 89.74 deg
+02:45:46.140 servos    < ETAT;fin;diag OK
+02:45:46.141 principal > duree -20 -30 60
+02:45:46.191 principal < REP;ok;J1 19.95, J2 29.97, J3 -60.03;duree 15.29
+02:45:46.191 servos    > duree -90 30 -90
+02:45:46.241 servos    < REP;ok;J4 89.91, J5 -29.79, J6 89.74;duree 5.32
+02:45:46.241 principal > bouge -20 -30 60 t=18.35
+02:45:46.241 servos    > bouge -90 30 -90 t=18.35
+02:46:05.740 servos    < REP;ok;J4 -89.82, J5 29.97, J6 -89.91;erreurs finales : J4 -0.18 J5 0.03 J6 -0.09 deg
+02:46:07.299 principal < REP;ok;J1 -20.13, J2 -30.06, J3 60.03;erreurs finales : J1 0.13 J2 0.06 J3 -0.03 deg ; corrections : 1, la plus grande 7.76 deg
+02:46:07.350 principal > etat
+02:46:07.400 principal < ETAT;J1;moteur -152536 points, TENU;encodeur 1395, aimant trop loin;articulation -20.13 deg
+02:46:07.400 principal < ETAT;J2;moteur -121675 points, TENU;encodeur 1144, aimant trop loin;articulation -30.06 deg
+02:46:07.400 principal < ETAT;J3;moteur 94119 points, TENU;encodeur 413, aimant trop loin;articulation 60.03 deg
+02:46:07.400 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 5232
+02:46:07.400 servos    > etat
+02:46:07.451 servos    < ETAT;J4;servo 1638, TENU;charge 192, 12.1 V, 35 C;articulation -89.82 deg
+02:46:07.451 servos    < ETAT;J5;servo 1557, TENU;charge 0, 12.1 V, 33 C;articulation 29.97 deg
+02:46:07.451 servos    < ETAT;J6;servo 93, TENU;charge 0, 12.2 V, 35 C;articulation -89.91 deg
+02:46:07.451 servos    < ETAT;fin;diag OK
+02:46:07.451 principal > duree 20 30 -60
+02:46:07.501 principal < REP;ok;J1 -20.13, J2 -30.06, J3 60.03;duree 15.31
+02:46:07.501 servos    > duree 90 -30 90
+02:46:07.552 servos    < REP;ok;J4 -89.82, J5 29.97, J6 -89.91;duree 5.32
+02:46:07.552 principal > bouge 20 30 -60 t=18.37
+02:46:07.552 servos    > bouge 90 -30 90 t=18.37
+02:46:27.050 servos    < REP;ok;J4 89.91, J5 -29.88, J6 89.74;erreurs finales : J4 0.09 J5 -0.12 J6 0.26 deg
+02:46:28.911 principal < REP;ok;J1 20.04, J2 29.97, J3 -60.12;erreurs finales : J1 -0.04 J2 0.03 J3 0.12 deg ; corrections : 2, la plus grande 8.12 deg
+02:46:28.962 principal > etat
+02:46:29.012 principal < ETAT;J1;moteur -84222 points, TENU;encodeur 938, aimant trop loin;articulation 20.04 deg
+02:46:29.012 principal < ETAT;J2;moteur 117845 points, TENU;encodeur 1827, aimant trop loin;articulation 29.97 deg
+02:46:29.012 principal < ETAT;J3;moteur -99121 points, TENU;encodeur 1780, aimant trop loin;articulation -60.12 deg
+02:46:29.012 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 6326
+02:46:29.012 servos    > etat
+02:46:29.062 servos    < ETAT;J4;servo 3683, TENU;charge -80, 12.2 V, 35 C;articulation 89.91 deg
+02:46:29.063 servos    < ETAT;J5;servo 876, TENU;charge 0, 12.1 V, 34 C;articulation -29.88 deg
+02:46:29.063 servos    < ETAT;J6;servo 2137, TENU;charge -32, 12.2 V, 35 C;articulation 89.74 deg
+02:46:29.063 servos    < ETAT;fin;diag OK
+02:46:29.063 principal > duree -20 -30 60
+02:46:29.113 principal < REP;ok;J1 20.04, J2 29.97, J3 -60.12;duree 15.29
+02:46:29.113 servos    > duree -90 30 -90
+02:46:29.163 servos    < REP;ok;J4 89.91, J5 -29.88, J6 89.74;duree 5.32
+02:46:29.163 principal > bouge -20 -30 60 t=18.35
+02:46:29.163 servos    > bouge -90 30 -90 t=18.35
+02:46:48.665 servos    < REP;ok;J4 -89.91, J5 30.15, J6 -89.82;erreurs finales : J4 -0.09 J5 -0.15 J6 -0.18 deg
+02:46:50.221 principal < REP;ok;J1 -19.86, J2 -30.06, J3 59.94;erreurs finales : J1 -0.14 J2 0.06 J3 0.06 deg ; corrections : 1, la plus grande 7.85 deg
+02:46:50.272 principal > etat
+02:46:50.322 principal < ETAT;J1;moteur -152006 points, TENU;encodeur 1392, aimant trop loin;articulation -19.86 deg
+02:46:50.322 principal < ETAT;J2;moteur -121675 points, TENU;encodeur 1144, aimant trop loin;articulation -30.06 deg
+02:46:50.322 principal < ETAT;J3;moteur 94014 points, TENU;encodeur 413, aimant trop loin;articulation 60.03 deg
+02:46:50.322 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 7372
+02:46:50.322 servos    > etat
+02:46:50.373 servos    < ETAT;J4;servo 1637, TENU;charge 176, 12.2 V, 35 C;articulation -89.91 deg
+02:46:50.373 servos    < ETAT;J5;servo 1559, TENU;charge 24, 12.1 V, 34 C;articulation 30.15 deg
+02:46:50.373 servos    < ETAT;J6;servo 94, TENU;charge 24, 12.2 V, 35 C;articulation -89.82 deg
+02:46:50.373 servos    < ETAT;fin;diag OK
+02:46:50.373 principal > duree 0 0 0
+02:46:50.423 principal < REP;ok;J1 -19.86, J2 -30.06, J3 59.94;duree 8.04
+02:46:50.424 servos    > duree 0 0 0
+02:46:50.474 servos    < REP;ok;J4 -89.91, J5 30.15, J6 -89.82;duree 2.76
+02:46:50.474 principal > bouge 0 0 0 t=9.65
+02:46:50.474 servos    > bouge 0 0 0 t=9.65
+02:47:01.225 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;erreurs finales : J4 0.00 J5 0.00 J6 0.26 deg
+02:47:02.283 principal < REP;ok;J1 -0.09, J2 0.00, J3 0.00;erreurs finales : J1 0.00 J2 0.00 J3 0.00 deg ; corrections : 2, la plus grande 3.52 deg
+02:49:02.548 principal > qui
+02:49:02.599 principal < QUI;bras6dof-principal 0.1 (CAN J1-J3 + encodeurs)
+02:49:02.599 servos    > qui
+02:49:02.649 servos    < QUI;bras6dof-servos 0.1 (ST3215 J4-J6)
+02:49:02.649 principal > etat
+02:49:02.700 principal < ETAT;J1;moteur -117790 points, TENU;encodeur 1166, aimant trop loin;articulation 0.00 deg
+02:49:02.700 principal < ETAT;J2;moteur -1354 points, TENU;encodeur 1486, aimant trop loin;articulation 0.00 deg
+02:49:02.700 principal < ETAT;J3;moteur -3520 points, TENU;encodeur 1096, aimant trop loin;articulation 0.00 deg
+02:49:02.700 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 8696
+02:49:02.700 servos    > etat
+02:49:02.751 servos    < ETAT;J4;servo 2660, TENU;charge -72, 12.2 V, 35 C;articulation 0.00 deg
+02:49:02.751 servos    < ETAT;J5;servo 1216, TENU;charge 0, 12.1 V, 34 C;articulation 0.00 deg
+02:49:02.751 servos    < ETAT;J6;servo 1113, TENU;charge -32, 12.2 V, 35 C;articulation -0.26 deg
+02:49:02.751 servos    < ETAT;fin;diag OK
+02:51:30.763 principal > qui
+02:51:30.813 principal < QUI;bras6dof-principal 0.1 (CAN J1-J3 + encodeurs)
+02:51:30.813 servos    > qui
+02:51:30.864 servos    < QUI;bras6dof-servos 0.1 (ST3215 J4-J6)
+02:51:30.864 principal > diag
+02:51:30.914 principal < DIAG;debut
+02:51:30.914 principal < DIAG;multiplexeur;OK;repond a 0x70
+02:51:31.065 principal < DIAG;J1 encodeur;AVERT;articulation 0.00 deg, brut 1166, gain 128, ecart au repos 1 points, aimant trop loin
+02:51:31.166 principal < DIAG;J2 encodeur;AVERT;articulation 0.00 deg, brut 1486, gain 128, ecart au repos 0 points, aimant trop loin
+02:51:31.317 principal < DIAG;J3 encodeur;AVERT;articulation 0.00 deg, brut 1096, gain 128, ecart au repos 0 points, aimant trop loin
+02:51:31.317 principal < DIAG;J1 carte ID 1;OK;42D V1.0.9, plafond 1600 mA, position -117791, moteur tenu
+02:51:31.367 principal < DIAG;J2 carte ID 2;OK;57D V1.0.9, plafond 5200 mA, position -1355, moteur tenu
+02:51:31.367 principal < DIAG;J3 carte ID 3;OK;57D V1.0.9, plafond 3200 mA, position -3520, moteur tenu
+02:51:31.367 principal < DIAG;bus CAN;OK;err emission 0, err reception 0
+02:51:31.367 principal < DIAG;coherence encodeur-moteur;OK;surveillee au repos, seuil 3.5 deg
+02:51:31.367 principal < DIAG;fin;AVERT;0 erreur(s), 3 avertissement(s)
+02:51:31.367 servos    > diag
+02:51:31.418 servos    < DIAG;debut
+02:51:31.418 servos    < DIAG;J4 servo ID 4;OK;axe 0.00 deg, brut 2660, 12.2 V, 35 C, tenu
+02:51:31.418 servos    < DIAG;J5 servo ID 6;OK;axe 0.00 deg, brut 1216, 12.1 V, 33 C, tenu
+02:51:31.418 servos    < DIAG;J6 servo ID 5;OK;axe -0.26 deg, brut 1113, 12.2 V, 35 C, tenu
+02:51:31.418 servos    < DIAG;fin;OK;0 erreur(s), 0 avertissement(s)
+02:51:31.418 principal > etat
+02:51:31.468 principal < ETAT;J1;moteur -117790 points, TENU;encodeur 1167, aimant trop loin;articulation -0.09 deg
+02:51:31.468 principal < ETAT;J2;moteur -1355 points, TENU;encodeur 1486, aimant trop loin;articulation 0.00 deg
+02:51:31.468 principal < ETAT;J3;moteur -3520 points, TENU;encodeur 1096, aimant trop loin;articulation 0.00 deg
+02:51:31.468 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 204
+02:51:31.469 servos    > etat
+02:51:31.519 servos    < ETAT;J4;servo 2660, TENU;charge -72, 12.2 V, 35 C;articulation 0.00 deg
+02:51:31.519 servos    < ETAT;J5;servo 1216, TENU;charge 0, 12.1 V, 33 C;articulation 0.00 deg
+02:51:31.519 servos    < ETAT;J6;servo 1113, TENU;charge -32, 12.2 V, 35 C;articulation -0.26 deg
+02:51:31.519 servos    < ETAT;fin;diag OK
+02:51:31.519 principal > duree 0 15 -30
+02:51:31.570 principal < REP;ok;J1 0.00, J2 0.00, J3 0.00;duree 4.44
+02:51:31.570 servos    > duree 0 30 0
+02:51:31.620 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 1.05
+02:51:31.620 principal > duree 30 25 -50
+02:51:31.671 principal < REP;ok;J1 0.00, J2 0.00, J3 0.00;duree 6.90
+02:51:31.671 servos    > duree 0 0 0
+02:51:31.721 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 0.00
+02:51:31.721 principal > duree 0 35 45
+02:51:31.772 principal < REP;ok;J1 0.00, J2 0.00, J3 0.00;duree 9.35
+02:51:31.772 servos    > duree 0 40 0
+02:51:31.822 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 1.34
+02:51:31.822 principal > duree 20 30 -60
+02:51:31.873 principal < REP;ok;J1 -0.09, J2 0.00, J3 0.00;duree 8.12
+02:51:31.873 servos    > duree 90 -30 90
+02:51:31.923 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 2.77
+02:51:31.923 principal > duree 0 0 0
+02:51:31.974 principal < REP;ok;J1 0.00, J2 0.00, J3 0.00;duree 0.00
+02:51:31.974 servos    > duree 0 0 0
+02:51:32.024 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 0.00
+02:51:32.025 principal > etat
+02:51:32.075 principal < ETAT;J1;moteur -117790 points, TENU;encodeur 1166, aimant trop loin;articulation 0.00 deg
+02:51:32.075 principal < ETAT;J2;moteur -1354 points, TENU;encodeur 1486, aimant trop loin;articulation 0.00 deg
+02:51:32.075 principal < ETAT;J3;moteur -3520 points, TENU;encodeur 1096, aimant trop loin;articulation 0.00 deg
+02:51:32.075 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 258
+02:51:32.076 servos    > etat
+02:51:32.126 servos    < ETAT;J4;servo 2660, TENU;charge -72, 12.2 V, 35 C;articulation 0.00 deg
+02:51:32.126 servos    < ETAT;J5;servo 1216, TENU;charge 0, 12.1 V, 33 C;articulation 0.00 deg
+02:51:32.126 servos    < ETAT;J6;servo 1113, TENU;charge -32, 12.2 V, 35 C;articulation -0.26 deg
+02:51:32.126 servos    < ETAT;fin;diag OK
+02:51:32.126 principal > duree 0 15 -30
+02:51:32.176 principal < REP;ok;J1 0.00, J2 0.00, J3 0.00;duree 4.44
+02:51:32.177 servos    > duree 0 30 0
+02:51:32.227 servos    < REP;ok;J4 0.00, J5 0.00, J6 -0.26;duree 1.05
+02:51:32.227 principal > bouge 0 15 -30 t=5.33
+02:51:32.227 servos    > bouge 0 30 0 t=5.33
+02:51:37.956 servos    < REP;ok;J4 0.00, J5 29.88, J6 -0.26;erreurs finales : J4 0.00 J5 0.12 J6 0.26 deg
+02:51:38.307 principal < REP;ok;J1 0.00, J2 15.12, J3 -29.97;erreurs finales : J1 0.00 J2 -0.12 J3 -0.03 deg ; corrections : 1, la plus grande 1.20 deg
+02:51:38.358 principal > etat
+02:51:38.408 principal < ETAT;J1;moteur -117790 points, TENU;encodeur 1166, aimant trop loin;articulation 0.00 deg
+02:51:38.408 principal < ETAT;J2;moteur 58954 points, TENU;encodeur 1658, aimant trop loin;articulation 15.12 deg
+02:51:38.408 principal < ETAT;J3;moteur -50698 points, TENU;encodeur 1437, aimant trop loin;articulation -29.97 deg
+02:51:38.408 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 482
+02:51:38.408 servos    > etat
+02:51:38.458 servos    < ETAT;J4;servo 2660, TENU;charge -72, 12.2 V, 35 C;articulation 0.00 deg
+02:51:38.458 servos    < ETAT;J5;servo 1556, TENU;charge 0, 12.1 V, 33 C;articulation 29.88 deg
+02:51:38.458 servos    < ETAT;J6;servo 1113, TENU;charge -32, 12.2 V, 35 C;articulation -0.26 deg
+02:51:38.458 servos    < ETAT;fin;diag OK
+02:51:38.458 principal > duree 30 25 -50
+02:51:38.509 principal < REP;ok;J1 -0.09, J2 15.12, J3 -29.97;duree 3.78
+02:51:38.509 servos    > duree 0 0 0
+02:51:38.559 servos    < REP;ok;J4 0.00, J5 29.88, J6 -0.26;duree 1.05
+02:51:38.559 principal > bouge 30 25 -50 t=4.54
+02:51:38.559 servos    > bouge 0 0 0 t=4.54
+02:51:43.484 servos    < REP;ok;J4 0.00, J5 0.26, J6 -0.26;erreurs finales : J4 0.00 J5 -0.26 J6 0.26 deg
+02:51:43.736 principal < REP;ok;J1 29.97, J2 25.14, J3 -50.10;erreurs finales : J1 0.03 J2 -0.22 J3 0.01 deg ; corrections : 1, la plus grande 0.36 deg
+02:51:43.786 principal > etat
+02:51:43.837 principal < ETAT;J1;moteur -67809 points, TENU;encodeur 825, aimant trop loin;articulation 29.97 deg
+02:51:43.837 principal < ETAT;J2;moteur 98662 points, TENU;encodeur 1772, aimant trop loin;articulation 25.14 deg
+02:51:43.837 principal < ETAT;J3;moteur -82924 points, TENU;encodeur 1666, aimant trop loin;articulation -50.10 deg
+02:51:43.837 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 747
+02:51:43.837 servos    > etat
+02:51:43.887 servos    < ETAT;J4;servo 2660, TENU;charge -72, 12.2 V, 35 C;articulation 0.00 deg
+02:51:43.887 servos    < ETAT;J5;servo 1219, TENU;charge 32, 12.1 V, 33 C;articulation 0.26 deg
+02:51:43.887 servos    < ETAT;J6;servo 1113, TENU;charge -32, 12.2 V, 35 C;articulation -0.26 deg
+02:51:43.887 servos    < ETAT;fin;diag OK
+02:51:43.887 principal > duree 0 35 45
+02:51:43.937 principal < REP;ok;J1 29.97, J2 25.22, J3 -50.10;duree 10.27
+02:51:43.938 servos    > duree 0 40 0
+02:51:43.988 servos    < REP;ok;J4 0.00, J5 0.26, J6 -0.26;duree 1.33
+02:51:43.988 principal > bouge 0 35 45 t=12.32
+02:51:43.988 servos    > bouge 0 40 0 t=12.32
+02:51:54.137 servos    < REP;ok;J4 0.00, J5 39.99, J6 -0.26;erreurs finales : J4 0.00 J5 0.01 J6 0.26 deg
+02:51:57.704 principal < REP;ok;J1 0.00, J2 34.98, J3 45.09;erreurs finales : J1 0.00 J2 0.02 J3 -0.09 deg ; corrections : 1, la plus grande 2.37 deg
+02:51:57.754 principal > etat
+02:51:57.805 principal < ETAT;J1;moteur -118132 points, TENU;encodeur 1166, aimant trop loin;articulation 0.00 deg
+02:51:57.805 principal < ETAT;J2;moteur 134539 points, TENU;encodeur 1884, aimant trop loin;articulation 34.98 deg
+02:51:57.805 principal < ETAT;J3;moteur 68850 points, TENU;encodeur 583, aimant trop loin;articulation 45.09 deg
+02:51:57.805 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 1455
+02:51:57.805 servos    > etat
+02:51:57.855 servos    < ETAT;J4;servo 2660, TENU;charge -72, 12.2 V, 35 C;articulation 0.00 deg
+02:51:57.855 servos    < ETAT;J5;servo 1671, TENU;charge -40, 12.1 V, 49 C;articulation 39.99 deg
+02:51:57.855 servos    < ETAT;J6;servo 1113, TENU;charge -32, 12.2 V, 35 C;articulation -0.26 deg
+02:51:57.855 servos    < ETAT;fin;diag OK
+02:51:57.856 principal > duree 20 30 -60
+02:51:57.906 principal < REP;ok;J1 0.00, J2 34.98, J3 45.09;duree 11.27
+02:51:57.906 servos    > duree 90 -30 90
+02:51:57.956 servos    < REP;ok;J4 0.00, J5 39.99, J6 -0.26;duree 2.77
+02:51:57.956 principal > bouge 20 30 -60 t=13.52
+02:51:57.956 servos    > bouge 90 -30 90 t=13.52
+02:52:12.324 servos    < REP;ok;J4 89.91, J5 -29.88, J6 89.74;erreurs finales : J4 0.09 J5 -0.12 J6 0.26 deg
+02:52:13.078 principal < REP;ok;J1 19.95, J2 29.97, J3 -60.03;erreurs finales : J1 0.05 J2 -0.06 J3 0.03 deg ; corrections : 1, la plus grande 2.58 deg
+02:52:13.128 principal > etat
+02:52:13.178 principal < ETAT;J1;moteur -84321 points, TENU;encodeur 939, aimant trop loin;articulation 19.95 deg
+02:52:13.178 principal < ETAT;J2;moteur 117455 points, TENU;encodeur 1828, aimant trop loin;articulation 30.06 deg
+02:52:13.178 principal < ETAT;J3;moteur -99098 points, TENU;encodeur 1779, aimant trop loin;articulation -60.03 deg
+02:52:13.178 principal < ETAT;fin;diag OK;lectures encodeur ratees 0 sur 2235
+02:52:13.178 servos    > etat
+02:52:13.229 servos    < ETAT;J4;servo 3683, TENU;charge -88, 12.2 V, 35 C;articulation 89.91 deg
+02:52:13.229 servos    < ETAT;J5;servo 877, TENU;charge 28, 12.1 V, 33 C;articulation -29.79 deg
+02:52:13.229 servos    < ETAT;J6;servo 2137, TENU;charge -32, 12.2 V, 35 C;articulation 89.74 deg
+02:52:13.229 servos    < ETAT;fin;diag OK
+02:52:13.229 principal > duree 0 0 0
+02:52:13.279 principal < REP;ok;J1 19.95, J2 30.06, J3 -60.03;duree 8.14
+02:52:13.279 servos    > duree 0 0 0
+02:52:13.330 servos    < REP;ok;J4 89.91, J5 -29.79, J6 89.74;duree 2.76
+02:52:13.330 principal > bouge 0 0 0 t=9.77
+02:52:13.330 servos    > bouge 0 0 0 t=9.77
+02:52:24.083 servos    < REP;ok;J4 0.00, J5 -0.26, J6 0.09;erreurs finales : J4 0.00 J5 0.26 J6 -0.09 deg
+02:52:24.233 principal < REP;ok;J1 0.00, J2 0.00, J3 -0.09;erreurs finales : J1 0.00 J2 0.00 J3 0.09 deg ; corrections : 1, la plus grande 1.76 deg
