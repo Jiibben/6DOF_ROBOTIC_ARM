@@ -8,3 +8,7 @@ __pycache__/
 # Image complete de la memoire de la carte Waveshare : peut contenir des
 # reglages WiFi enregistres. Gardee en local et sur le Drive, pas sur GitHub.
 bringup/06_servos_lecture/sauvegarde_usine_waveshare.bin
+# Sauvegardes et anciennes versions : gardees sur le Drive, pas sur GitHub.
+_sauvegarde_md_avant_corrections_2026-11-18/
+mechanics/3dprint/_ancien_2026-10/
+mechanics/lasercut/_ancien_2026-10/

@@ -14,10 +14,24 @@ python robot_schematic.py
 
 ---
 
+> **Status 2026-11-18 (after bring-up).** Corrected in this file: CAN pins
+> (TX = GPIO4, RX = GPIO5), encoder channels (5, 6, 7), servo IDs
+> (J4 = 4, J5 = 6, J6 = 5). As built today the servos are NOT on the main
+> ESP32: they hang off a Waveshare "Servo Driver with ESP32" board (its own
+> ESP32, GPIO18 RX / GPIO19 TX, 1 Mbit/s) and the PC coordinates both boards
+> over USB. The "Bus Servo Adapter (A)" wiring in §2.7 is the target once the
+> adapter is delivered. Values in force: the two `config.h` files and
+> `GUIDE_UTILISATION.md`. The 24 V supply is a Mean Well **RSP-320-24**
+> (24 V, 13.4 A), confirmed by Jibs on 2026-11-18; this file used to name the
+> LRS-350 (24 V, 14.6 A), as does the stale `BOM.md` snapshot (the BOM sheet itself is right; regenerate `BOM.md` with `tools/update_bom.py`). The
+> fourth ST3215 (gripper) is dropped for now. Flashing rule: cut 24 V and 12 V
+> before flashing either board, unless Jibs explicitly asks otherwise for
+> that flash.
+
 ## 1. System at a glance
 
 ```
-230 V~ ──► WAGO ──┬──► LRS-350-24 ──► F1 10 A ──► S1-1 (11-12) ──► +24V_SW ──► 2× MKS SERVO57D + 1× MKS SERVO42D (CAN)
+230 V~ ──► WAGO ──┬──► RSP-320-24 ──► F1 10 A ──► S1-1 (11-12) ──► +24V_SW ──► 2× MKS SERVO57D + 1× MKS SERVO42D (CAN)
                   │                                                                       ▲ CAN_H / CAN_L
                   └──► LRS-150-12 ──► F2 7.5 A ──┬──► S1-2 (21-22) ──► +12V_SW ──► Waveshare adapter ──► ST3215 servos
                                                  │                       (C1 1000 µF)      ▲ UART2
@@ -43,19 +57,19 @@ Net colours match the drawing. "Star" is the star-ground block.
 
 | From | To | Via |
 |---|---|---|
-| Mains L | LRS-350-24 L, LRS-150-12 L | 3-conductor lever connector (see §4, item 2) |
-| Mains N | LRS-350-24 N, LRS-150-12 N | 3-conductor lever connector |
-| Mains PE | LRS-350-24 FG, LRS-150-12 FG, **chassis bond** | 5-conductor lever connector |
+| Mains L | RSP-320-24 L, LRS-150-12 L | 3-conductor lever connector (see §4, item 2) |
+| Mains N | RSP-320-24 N, LRS-150-12 N | 3-conductor lever connector |
+| Mains PE | RSP-320-24 FG, LRS-150-12 FG, **chassis bond** | 5-conductor lever connector |
 
 ### 2.2 +24 V rail (red)
 
 | Segment | From | To |
 |---|---|---|
-| +24 V | LRS-350-24 +V | F1 (10 A normOTO blade, holder H1335) |
+| +24 V | RSP-320-24 +V | F1 (10 A normOTO blade, holder H1335) |
 | +24 V | F1 | S1-1 terminal 11 |
 | +24V_SW | S1-1 terminal 12 | J1 SERVO42D V+ → J2 SERVO57D V+ → J3 SERVO57D V+ (daisy-chained) |
-| 24 V return | J1/J2/J3 GND (daisy-chained) | LRS-350-24 −V (terminal A) |
-| 24 V COM | LRS-350-24 −V (terminal B) | Star |
+| 24 V return | J1/J2/J3 GND (daisy-chained) | RSP-320-24 −V (terminal A) |
+| 24 V COM | RSP-320-24 −V (terminal B) | Star |
 
 ### 2.3 +12 V rail (orange)
 
@@ -81,7 +95,7 @@ The star has exactly five conductors:
 
 | Star conductor | Comes from |
 |---|---|
-| 1 | LRS-350-24 −V (24 V COM) |
+| 1 | RSP-320-24 −V (24 V COM) |
 | 2 | LRS-150-12 −V (12 V COM) |
 | 3 | Buck GND |
 | 4 | ESP32 GND pin |
@@ -95,8 +109,8 @@ to the star directly.
 
 | ESP32 | SN65HVD230 | Note |
 |---|---|---|
-| GPIO5 | CTX (D) | ESP32 TWAI TX |
-| GPIO4 | CRX (R) | ESP32 TWAI RX |
+| GPIO4 | CTX (D) | ESP32 TWAI TX |
+| GPIO5 | CRX (R) | ESP32 TWAI RX |
 | 3V3 | 3V3 | |
 | GND | GND | |
 
@@ -109,7 +123,9 @@ Terminations: **two in total**: the 120 Ω on the SN65HVD230 breakout at one
 end and R_T after J3 at the other. On the drivers, leave the on-board
 termination disabled: SERVO57D → DIP switch **SW1 pin 1 OFF** (factory
 default); SERVO42D → **no shorting cap** on the 120 Ω header. Alternative:
-enable it on J3 only (fit the 42D's cap) and omit R_T.
+enable it on J3 only (J3 is a SERVO57D: DIP switch SW1 pin 1 ON) and omit
+R_T. As built: R_T is clamped in the J3 terminal; 54.3 Ω measured between
+CAN_H and CAN_L with the bus unpowered.
 
 The Makerbase manual (§2.3) also says: "the host computer and the motor
 should share a common ground, and the CAN signal should be transmitted using
@@ -117,13 +133,17 @@ shielded twisted-pair cable." Run a GND conductor with the pair.
 
 ### 2.7 Servo bus (teal)
 
+**Target wiring, not built yet** (adapter not delivered). Today: Waveshare
+"Servo Driver with ESP32" board, servo bus on its GPIO18 (RX) / GPIO19 (TX),
+1 Mbit/s, firmware in `firmware_servos/`.
+
 | ESP32 | Waveshare Bus Servo Adapter (A) | Note |
 |---|---|---|
 | GPIO17 (TX2) | **TX** | **not crossed**, see below |
 | GPIO16 (RX2) | **RX** | |
 | — | GND | to star (conductor 5) |
 | — | VIN | +12V_SW (adapter accepts 9–12.6 V) |
-| — | BUS | 3-wire (12 V · GND · DATA) daisy chain → ST3215 J4 → J5 → J6 |
+| — | BUS | 3-wire (12 V · GND · DATA) daisy chain → ST3215 J4 (ID 4) → J5 (ID 6) → J6 (ID 5) |
 | — | jumper | position **A** (UART control), B is USB |
 
 Waveshare's wiki and docs both state for this adapter: "The connection must
@@ -142,14 +162,15 @@ at bring-up, swapping these two wires is the first thing to try.
 
 | TCA9548A channel | AS5600 | Pull-ups |
 |---|---|---|
-| SD0 / SC0 | #1 SDA / SCL | 2.2 kΩ each to 3V3 |
-| SD1 / SC1 | #2 SDA / SCL | 2.2 kΩ each to 3V3 |
-| SD2 / SC2 | #3 SDA / SCL | 2.2 kΩ each to 3V3 |
+| SD5 / SC5 | J1 SDA / SCL | 2.2 kΩ each to 3V3 |
+| SD6 / SC6 | J2 SDA / SCL | 2.2 kΩ each to 3V3 |
+| SD7 / SC7 | J3 SDA / SCL | 2.2 kΩ each to 3V3 |
 
 Each AS5600 is powered from 3V3 and grounded to ESP32 GND. Eight pull-up
-resistors in total: two on the master bus and two per channel. The mux has
-eight channels, so encoders #4–#6 (the BOM has six) go on SD3/SC3 … SD5/SC5
-the same way.
+resistors in total: two on the master bus and two per channel. The three
+other AS5600 in the BOM are spares. On each AS5600 board the DIR pin floats
+and must be bridged to GND (4 wires per encoder: 3V3, GND, SDA, SCL). Bus
+speed in the firmware: 100 kHz.
 
 ---
 
@@ -179,9 +200,9 @@ pin stubs, 13 junction dots) and confirmed:
 | Buck tapped upstream of the E-stop | ✓ tap sits between F2 and terminal 21, so the buck is fused but not switched |
 | 5 V → ESP32 VIN/5V | ✓ |
 | ESP32 3V3 → SN65HVD230 and TCA9548A | ✓ |
-| CAN TX→GPIO5, RX→GPIO4, 120 Ω terminated | ✓ standard ESP32 TWAI pins; two terminations |
+| CAN TX→GPIO4, RX→GPIO5, 120 Ω terminated | ✓ standard ESP32 TWAI pins; two terminations |
 | Waveshare on switched 12 V with 1000 µF/35 V across VIN/GND | ✓ on the switched side, so it discharges with the servos on E-stop |
-| UART TX2→GPIO17, RX2→GPIO16, half-duplex bus to ST3215 | ✓ mapped per the Waveshare instruction (TX-TX, RX-RX) |
+| UART TX2→GPIO17, RX2→GPIO16, half-duplex bus to ST3215 (target, see §2.7) | ✓ mapped per the Waveshare instruction (TX-TX, RX-RX) |
 | TCA9548A on GPIO21 SDA / GPIO22 SCL, AS5600s, 2.2 kΩ pull-ups | ✓ |
 | Star: 24 V COM, 12 V COM, buck GND, ESP32 GND, Waveshare GND | ✓ exactly these five |
 
@@ -191,7 +212,7 @@ pin stubs, 13 junction dots) and confirmed:
   rail, after the fuse. Pressing opens both; the ESP32 keeps power.
 - **C1 polarity.** `+` on +12V_SW, `−` on Waveshare GND.
 - **Ground references for the buses.** CAN: SN65 GND = ESP32 GND → star →
-  LRS-350 −V = driver GND. UART: Waveshare GND → star ← ESP32 GND. I²C: all
+  RSP-320 −V = driver GND. UART: Waveshare GND → star ← ESP32 GND. I²C: all
   on ESP32 GND.
 - **CAN level compatibility.** The drivers use a TJA1051T (5 V transceiver),
   the ESP32 side an SN65HVD230 (3.3 V). Bus levels are compatible; only the
@@ -201,7 +222,7 @@ pin stubs, 13 junction dots) and confirmed:
   Within the DevKit's on-board 3.3 V regulator.
 - **I²C pull-up strength.** 2.2 kΩ at 3.3 V sinks 1.5 mA per line, inside
   the 3 mA I²C limit.
-- **Fuse vs. supply.** F1 10 A < LRS-350-24's 14.6 A; F2 7.5 A < LRS-150-12's
+- **Fuse vs. supply.** F1 10 A < RSP-320-24's 13.4 A; F2 7.5 A < LRS-150-12's
   12.5 A. Both fuses protect the wiring, not the supply.
 
 ### 3.4 Issues found and fixed in the drawing
@@ -216,7 +237,7 @@ pin stubs, 13 junction dots) and confirmed:
    (SERVO42D); the drawing showed three SERVO57D, then had the NEMA 17 on J3.
    Per the assembly guide the NEMA 17 with the MG17 10:1 planetary is the
    **J1 base motor**, so J1 = SERVO42D and J2, J3 = SERVO57D (decided
-   2026-10-27, software/OPEN_QUESTIONS.md Q14). Corrected in the drawing and
+   2026-10-27, software/_archive_conception_2026-10/OPEN_QUESTIONS.md Q14). Corrected in the drawing and
    in §2.2 / §2.6.
 
 ---
@@ -267,7 +288,7 @@ WAGO, and the DECA A20-series contact block rating table.
 
 | BOM row | Confirmed | Effect on the design |
 |---|---|---|
-| Mean Well LRS-350-24 / LRS-150-12 | 24 V 14.6 A / 12 V 12.5 A | as drawn |
+| Mean Well RSP-320-24 / LRS-150-12 | 24 V 13.4 A / 12 V 12.5 A | as drawn |
 | MKS SERVO57D ×3, SERVO42D ×3 | 12–24 V; working current 0–5.2 A (57D), 0–3 A (42D); TJA1051T CAN; 125k/250k/**500k default**/1M; default CAN ID 1 | 24 V rail OK; set IDs 1–3 |
 | MKS termination | 57D: DIP SW1 pin 1 (OFF by default); 42D: shorting cap | leave all off, use R_T |
 | ST3215 ×4 | 6–12.6 V; 180 mA – **2.7 A**; 30 kg·cm at 12 V | 12 V rail OK; see §5 item 2 for F2 |
@@ -286,7 +307,7 @@ Confirmed as spares: the extra ST3215 (4 bought, 3 used), AS5600 (6 bought,
 3 used), the second adapter, and the extra CAN and mux boards. The drawing's
 counts are the installed set. Two notes for later:
 
-- If the fourth ST3215 is ever added (gripper), it joins the daisy chain and
+- The fourth ST3215 (gripper) is dropped for now (Jibs, 2026-11-18). If it is ever added, it joins the daisy chain and
   the stall budget becomes ≈ 10.8 A (§5 item 2).
 - The spare adapter in USB mode (jumper B) is handy for bench-testing
   servos without the ESP32.
@@ -315,8 +336,9 @@ counts are the installed set. Two notes for later:
    the 12 V rail.
 3. **ESP32 module variant.** GPIO16/17 are used by PSRAM on WROVER modules.
    The pin plan assumes a WROOM-32 DevKitC (38-pin).
-4. **GPIO5 is a strapping pin** (must be high at boot). The SN65HVD230 D
-   input idles high, so this works; do not add an external pull-down.
+4. **GPIO5 is a strapping pin** (must be high at boot). It is now the TWAI RX
+   pin, driven by the SN65HVD230 R output, which idles high while the bus is
+   recessive, so this works; do not add an external pull-down.
 5. **DC ground to PE.** Both Mean Well outputs float relative to PE. Decide
    whether to bond the star point to PE at one place (common for noise and
    ESD reasons) or leave the DC side floating. The drawing bonds only the
@@ -340,7 +362,7 @@ counts are the installed set. Two notes for later:
 | Star conductors | same gauge as the heaviest current they carry; Waveshare GND carries the servo return, so 1.5 mm² |
 | 5 V, 3.3 V, signal grounds | 0.25–0.5 mm² (AWG 20–24) |
 | CAN_H / CAN_L | the 24 AWG twisted pair from the BOM + a GND conductor; keep stubs to each driver short |
-| I²C to encoders | keep each channel short (< 50 cm); the mux lets you run them separately |
+| I²C to encoders | as short as possible; the mux lets you run them separately. As built: 0.35 m (J1), 1.2 m (J2), 1.5 m (J3), SDA twisted with GND and SCL with 3V3, 100 kHz |
 
 - Mount C1 as close to the Waveshare VIN/GND terminals as possible.
 - Keep the ESP32-side logic grounds (SN65, TCA, AS5600) on the ESP32 header,
@@ -360,8 +382,8 @@ counts are the installed set. Two notes for later:
 5. Measure ≈ 60 Ω between CAN_H and CAN_L with the bus unpowered (two 120 Ω
    in parallel). 120 Ω means one termination, 40 Ω means three.
 6. Scan I²C: 0x70 should answer on the master bus; 0x36 should answer on
-   each TCA channel in turn.
+   TCA channels 5, 6, 7 in turn.
 7. Plug one Makerbase at a time, set its CAN ID (default 1) to 1, 2, 3, and
    check it answers at 500 kbit/s before adding the next.
-8. Plug the servo chain last; verify servo IDs 4–6 respond at 12 V. If
+8. Plug the servo chain last; verify servo IDs 4–6 respond at 12 V (J4 = ID 4, J5 = ID 6, J6 = ID 5). If
    nothing answers, swap the TX/RX wires at the adapter before anything else.

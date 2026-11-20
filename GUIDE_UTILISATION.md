@@ -28,7 +28,7 @@ Les deux cartes ont les mêmes commandes et la même logique. Les programmes du 
 3. **Rien ne bouge sans ordre**, et aucun ordre de mouvement n'est accepté si l'autodiagnostic a une erreur.
 4. **Libérer un axe** demande un ordre explicite, un axe à la fois (`libre <axe>`, ou la touche `L` du pas à pas).
 5. **Arrêt d'un mouvement** : n'importe quelle touche dans le pas à pas, `Ctrl+C` dans `tools/bras.py`. Les axes restent tenus sur place.
-6. **Flash** : couper le 24 V avant de flasher l'ESP32 principal, donc poser le bras d'abord. Jibs a autorisé plusieurs flashs sous tension au cas par cas ; rien n'avait bougé. La carte des servos peut être flashée 12 V allumé.
+6. **Flash** : couper le 24 V **et** le 12 V avant de flasher, quelle que soit la carte (décision de Jibs du 2026-11-18), donc poser le bras d'abord. Seule exception : Jibs demande explicitement, pour ce flash-là, de le faire sous tension ; un accord donné pour un flash ne vaut pas pour le suivant. (Les flashs sous tension faits pendant la mise en route l'ont été avec son accord au cas par cas ; rien n'avait bougé.)
 7. Présence de Jibs et arrêt d'urgence à portée pour tout mouvement.
 
 ## 3. Mise en route

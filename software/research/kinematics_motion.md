@@ -1,3 +1,5 @@
+> **Corrected 2026-11-18.** This file is a design written in October 2026, before any code; it does not describe the running system (see `GUIDE_UTILISATION.md` and the two `config.h`). Its hardware values were aligned with the built arm on 2026-11-18: J2 row (53-tooth pulley, 88.33).
+
 > Research note produced 2026-10-27 for the software specification. Confidence tags inside: [V]/[SRC] verified in a fetched source, [D] derived, [M]/[MIRROR] unverified, [UNCONFIRMED]/[VERIFY] open. Local file paths mentioned in the note refer to the research scratch area and are not part of the repository.
 
 # Kinematics, IK, Trajectories and Teleoperation for the 6-DOF Student Arm
@@ -11,7 +13,7 @@ Status: research note for the specification. No code written. Items marked **[VE
 | Joint | Axis | Drive | Gear chain | Total ratio |
 |---|---|---|---|---|
 | J1 | base yaw | NEMA17 + 10:1 planetary + GT2 40T->145T | 10 x 3.625 | 36.25:1 |
-| J2 | shoulder pitch | NEMA23 + 50:1 + HTD3M 30T->42T | 50 x 1.4 | 70:1 |
+| J2 | shoulder pitch | NEMA23 + 50:1 + HTD3M 30T->53T | 50 x 1.767 | 88.33:1 |
 | J3 | elbow pitch | NEMA23 + 10:1 + HTD3M 20T->72T | 10 x 3.6 | 36:1 |
 | J4 | forearm roll | Feetech ST3215 bus servo | direct/unknown | - |
 | J5 | wrist pitch | Feetech ST3215 bus servo | direct/unknown | - |

@@ -1,13 +1,13 @@
 # Bras 6DOF : notes de cablage et plan du firmware
 
-Notes prises le 2026-11-17. A mettre a jour au fil des essais.
+Notes commencees le 2026-11-17, completees pendant la mise en route des 17 et 18 novembre. Les sections 1 a 15 sont le plan d'origine (corrige le 2026-11-18 la ou il etait devenu faux) ; les sections 16 a 33 sont le journal des essais, dans l'ordre ou ils ont eu lieu : une section peut etre remplacee par une suivante, c'est signale en tete de section. Valeurs en vigueur : `GUIDE_UTILISATION.md` section 6 et les deux `config.h`.
 
 ## 1. Qui pilote quoi
 
 - ESP32 DevKit 38 broches = chef d'orchestre. Aucune puissance ne passe par lui.
 - J1, J2, J3 : moteurs pas a pas avec cartes Makerbase MKS SERVO (57D / 42D), commandes par bus CAN via un module SN65HVD230.
-- J4 a J6 : 4 servos ST3215, commandes par liaison serie via le "Bus Servo Adapter (A)" Waveshare (commande, en attente de livraison).
-- La carte "Servo Driver with ESP32" deja recue ne sert pas dans le robot. Elle sert a tester chaque servo et a lui donner son ID.
+- J4 a J6 : 3 servos ST3215 (J4 = ID 4, J5 = ID 6, J6 = ID 5). Aujourd'hui ils sont pilotes par la carte Waveshare "Servo Driver with ESP32" (son propre ESP32, GPIO 18 / 19, 1 Mbit/s, sections 27 et 28), coordonnee avec l'ESP32 principal par le PC en USB.
+- Cible : les brancher sur l'ESP32 principal par le "Bus Servo Adapter (A)" Waveshare (commande, en attente de livraison).
 - 3 encodeurs AS5600 (J1, J2, J3) lus en I2C a travers un multiplexeur TCA9548A.
 
 ## 2. Broches de l'ESP32 (valeurs par defaut)
@@ -15,7 +15,7 @@ Notes prises le 2026-11-17. A mettre a jour au fil des essais.
 | Fonction | Broches | Etat au 2026-11-17 |
 |---|---|---|
 | CAN vers SN65HVD230 | GPIO 4 (D4) vers TX du module, GPIO 5 (D5) vers RX du module ; 3V3 et GND de l'ESP32 vers 3V3 et GND du module | CABLE ET VALIDE (section 16). Inverse du plan d'origine (GPIO 5 = TX, GPIO 4 = RX). |
-| Serie des servos vers l'adaptateur (A) | GPIO 17 (TX) et GPIO 16 (RX) | pas cable |
+| Serie des servos vers l'adaptateur (A) | GPIO 17 (TX) et GPIO 16 (RX) | pas cable (cible future). Aujourd'hui les servos sont sur la carte Waveshare : GPIO 18 (RX) et GPIO 19 (TX) de cette carte. |
 | I2C vers le TCA9548A | GPIO 21 (D21, SDA) et GPIO 22 (D22, SCL) | CABLE ET VALIDE (section 17). Encodeurs sur les canaux 5, 6, 7. |
 
 Ne rien brancher sur RX0 / TX0 (GPIO 3 et GPIO 1) : c'est la liaison USB avec le PC.
@@ -38,7 +38,7 @@ R1 = 0 ohm (carte configuree en 3,3 V), R2 et R3 = 10 k (tirages probables, a co
 
 - Canaux REELS (2026-11-17) : J1 = canal 5, J2 = canal 6, J3 = canal 7 (le plan d'origine prevoyait 0, 1, 2). Multiplexeur : A0, A1, A2 a GND (adresse 0x70), VIN en 3,3 V.
 - Cable : SDA torsade avec GND, SCL torsade avec 3,3 V. Longueurs : 0,35 m (J1), 1,2 m (J2), 1,5 m (J3).
-- Tirages : 2,2 a 2,7 k entre SD et 3,3 V et entre SC et 3,3 V, cote multiplexeur, sur J2 et J3 au minimum. Sans ces resistances : bus I2C a 10 kHz.
+- Tirages : 2,2 a 2,7 k entre SD et 3,3 V et entre SC et 3,3 V, cote multiplexeur. Posees sur les trois canaux ; bus I2C a 100 kHz (`config.h`, section 17).
 - Fils soudes directement dans les trous des cartes (pas de cosses femelles au labo), collier sur le support.
 - Ecart aimant-puce vise : environ 1,5 mm. Sur J1 l'ecart reel est de 8 mm : cales rallongees +3 et +5 mm creees (document Fusion J1_AS5600_Magnet_Spacer_variantes_plus3_plus5, STL dans Downloads), PAS ENCORE TRANCHEES.
 
@@ -61,7 +61,7 @@ R1 = 0 ohm (carte configuree en 3,3 V), R2 et R3 = 10 k (tirages probables, a co
 ## 6. Alimentation
 
 - 24 V : fil de 0,5 a 0,75 mm2. Etoile depuis les Wago de preference ; chaine acceptee si le fil est dimensionne pour le total.
-- 12 V des servos : directement des Wago a l'adaptateur (A), pas par le PCB.
+- 12 V des servos : directement des Wago a la carte des servos (aujourd'hui la carte Waveshare, plus tard l'adaptateur (A)), pas par le PCB.
 - GND commun entre l'ESP32 et le 24 V des moteurs.
 - Plaque electronique en alu : a relier a la terre, cartes sur entretoises isolantes.
 
@@ -73,7 +73,7 @@ Outil : PlatformIO, framework Arduino pour ESP32. Toutes les valeurs reglables d
 |---|---|
 | Configuration | broches, ID, limites d'angle, rapports de reduction |
 | Moteurs CAN | commandes Makerbase : position, vitesse, etat, activation |
-| Servos | commandes ST3215 via l'adaptateur (A) |
+| Servos | commandes ST3215 (aujourd'hui dans `firmware_servos/`, sur la carte Waveshare) |
 | Encodeurs | lecture des 3 AS5600 via le multiplexeur |
 | Autodiagnostic | voir section 8 ; premier programme a flasher, avant tout mouvement |
 | Securite | limites logicielles, arret si un element ne repond plus, arret d'urgence |
@@ -153,7 +153,7 @@ En attendant le "Bus Servo Adapter (A)" :
 
 | Element | Role |
 |---|---|
-| ESP32 de la carte Waveshare "Servo Driver with ESP32" | recoit des ordres par USB, commande les 4 servos |
+| ESP32 de la carte Waveshare "Servo Driver with ESP32" | recoit des ordres par USB, commande les 3 servos |
 | ESP32 principal | recoit des ordres par USB, commande les 3 moteurs en CAN, lit les 3 encodeurs |
 | Portable | coordonne les deux par deux ports serie |
 
@@ -179,7 +179,7 @@ Premier test a faire : lire les 3 encodeurs plusieurs minutes, moteurs a l'arret
 
 ## 15. Flash et chaine de test
 
-- Couper le 24 V et le 12 V avant de flasher. Flash par USB.
+- Couper le 24 V et le 12 V avant de flasher, quelle que soit la carte (decision de Jibs du 2026-11-18). Seule exception : Jibs demande explicitement, pour ce flash-la, de le faire sous tension ; un accord donne pour un flash ne vaut pas pour le suivant. Flash par USB.
 - Pendant la mise au point, alimenter l'ESP32 par l'USB seul (buck debranche de la broche 5 V) pour eviter deux sources de 5 V.
 - Hub USB alimente ou isolateur USB entre le PC et le robot, comme protection.
 - Au demarrage : moteurs tenus par leurs cartes, aucun ordre envoye ; rien ne bouge avant un autodiagnostic reussi et un ordre explicite (regle de tenue, section 23).
@@ -300,24 +300,28 @@ Projet `firmware/` (PlatformIO, Arduino). Compile ; PAS ENCORE FLASHE NI ESSAYE 
 
 ## 21. Zero des articulations (2026-11-17)
 
-Pose de reference : bras tout droit, mis en place a la main par Jibs, moteurs libres. Dans cette pose tous les angles valent 0.
+ATTENTION (ajoute le 2026-11-18) : la methode "a la main, moteurs libres" decrite ici est ABANDONNEE, elle est contraire a la regle de tenue (section 23). Methode en vigueur : moteurs tenus, bras amene droit aux fleches avec `tools/jog.py`, puis touche `z`. Zeros en vigueur : J1 = 1166, J2 = 1486, J3 = 1096 (sections 26 et 29).
+
+Pose de reference : bras tout droit (le 2026-11-17 : mis en place a la main par Jibs, moteurs libres). Dans cette pose tous les angles valent 0.
 
 | Axe | Zero (valeur brute AS5600, 0 a 4095) |
 |---|---|
-| J1 | 1166 (2026-11-17) ; refait a 338 le 2026-11-18, A CONFIRMER (voir ci-dessous) |
+| J1 | 1166 (2026-11-17) ; refait a 338 le 2026-11-18, puis 1166 REMIS avec l'accord de Jibs (section 26). En vigueur : 1166 |
 | J2 | 1511 (2026-11-17) ; refait a 1486 le 2026-11-18 |
 | J3 | 1116 (2026-11-17) ; refait a 1096 le 2026-11-18 |
 
-Zero refait le 2026-11-18 apres la chute de J2, bras remis droit a la main par Jibs, moteurs liberes puis reverrouilles. Ecart avec la veille : 2,2 deg sur J2 et 1,8 deg sur J3 (precision du placement a la main, ou glissement dans la chute : non tranche). Sur J1 l'ecart est de 72,8 deg : J1 n'avait pas ete ramene a son orientation de reference (NEMA17 au sud, bras au nord) avant la mesure. A confirmer avec Jibs : garder 338, ou remettre l'ancien zero avec `zero J1 1166`.
+Zero refait le 2026-11-18 apres la chute de J2, bras remis droit a la main par Jibs, moteurs liberes puis reverrouilles. Ecart avec la veille : 2,2 deg sur J2 et 1,8 deg sur J3 (precision du placement a la main, ou glissement dans la chute : non tranche). Sur J1 l'ecart est de 72,8 deg : J1 n'avait pas ete ramene a son orientation de reference (NEMA17 au sud, bras au nord) avant la mesure. Tranche le 2026-11-18 : l'ancien zero 1166 a ete remis (section 26).
 
-- Les zeros sont enregistres dans la memoire permanente de l'ESP32 (ils survivent a une coupure et a un flash ; verifie apres un redemarrage). Ce tableau sert de sauvegarde.
+- Les zeros sont enregistres dans la memoire permanente de l'ESP32 (ils survivent a une coupure et a un flash ; verifie apres un redemarrage). La sauvegarde a jour est le tableau de la section 29.
 - Angle d'articulation = signe de l'encodeur x (lecture - zero), ramene entre -180 et +180 deg. Positif = sens d'un ordre moteur positif (J1 antihoraire, J2 et J3 vers le bas).
-- Remise a zero, a refaire si une piece a bouge ou apres le rapprochement des aimants : bras tout droit a la main, ne plus y toucher, puis commande serie `zero` (tous les axes) ou `zero J2` (un seul). Le firmware refuse si l'encodeur est illisible ou si l'articulation bouge pendant la mesure, et affiche l'ancienne valeur.
-- Remettre une valeur notee sans repositionner le bras : `zero J2 1511`. Voir les valeurs : `zeros`.
+- Remise a zero, a refaire si une piece a bouge ou apres le rapprochement des aimants : moteurs tenus, amener le bras droit aux fleches (`tools/jog.py`), puis touche `z`, ou commande serie `zero` (tous les axes) ou `zero J2` (un seul). Ne jamais liberer les moteurs pour placer le bras a la main. Le firmware refuse si l'encodeur est illisible ou si l'articulation bouge pendant la mesure, et affiche l'ancienne valeur.
+- Remettre une valeur notee sans repositionner le bras : `zero J2 1486` (valeur en vigueur ; 1511 etait celle du 2026-11-17). Voir les valeurs : `zeros`.
 - L'autodiagnostic signale en erreur un axe sans zero.
 - ATTENTION : ces zeros dependent de la position des aimants. Ils seront faux apres la reimpression des supports d'aimant : refaire `zero`.
 
 ## 22. Limites d'angle : apprentissage pas a pas aux fleches (2026-11-18)
+
+ATTENTION (ajoute le 2026-11-18) : cette section decrit la PREMIERE version du pas a pas, celle qui liberait les moteurs et qui a fait tomber J2. Elle est remplacee par la section 23 (regle de tenue : `q` quitte et l'axe reste tenu, les autres axes restent tenus) et la section 24 (pas de 0,2 / 1 / 5 / 15 / 45 deg). Les limites sont apprises (sections 25, 26, 29) et appliquees par `bouge`.
 
 Methode choisie avec Jibs : le moteur tient l'axe, Jibs l'amene en bout de course par petits pas avec les fleches du clavier, puis enregistre la position comme limite.
 
@@ -355,7 +359,7 @@ Regles :
 | Coupure du 24 V, arret d'urgence | pas de frein : J2 et J3 retombent, aucun logiciel n'y peut rien |
 
 Decisions de Jibs :
-- Flash : la regle "couper le 24 V avant de flasher" est MAINTENUE. Le bras doit donc etre pose ou soutenu avant chaque flash.
+- Flash : la regle "couper le 24 V avant de flasher" est MAINTENUE. Le bras doit donc etre pose ou soutenu avant chaque flash. (Regle complete, section 15 : 24 V ET 12 V, sauf demande explicite de Jibs pour le flash en question.)
 - Position de repos avant coupure, et chauffe des moteurs en tenue prolongee : geres par Jibs, rien dans le firmware pour l'instant.
 
 L'autodiagnostic signale maintenant un moteur LIBRE comme avertissement (avant : un moteur active).
@@ -375,7 +379,9 @@ L'autodiagnostic signale maintenant un moteur LIBRE comme avertissement (avant :
 
 ## 25. Limites d'angle apprises par Jibs aux fleches (2026-11-18)
 
-En degres par rapport au zero en vigueur (J1 = 338, J2 = 1486, J3 = 1096), marge de 5 deg deja retiree. Enregistrees dans la memoire permanente de l'ESP32 ; ce tableau sert de sauvegarde.
+ATTENTION (ajoute le 2026-11-18) : la ligne J1 de ce tableau est exprimee avec le zero provisoire 338, qui n'est plus en vigueur. NE PAS s'en servir comme sauvegarde. Valeurs en vigueur (zero J1 = 1166) : J1 -97,48 / +106,09 ; J2 -94,49 / +94,58 ; J3 -121,56 / +117,87 (sections 26 et 29).
+
+En degres par rapport au zero du moment (J1 = 338, J2 = 1486, J3 = 1096), marge de 5 deg deja retiree. Enregistrees dans la memoire permanente de l'ESP32.
 
 | Axe | Limite basse | Limite haute | Plafond de la config |
 |---|---|---|---|
@@ -384,8 +390,8 @@ En degres par rapport au zero en vigueur (J1 = 338, J2 = 1486, J3 = 1096), marge
 | J3 | -121,56 | +117,87 | +/-130 |
 
 - J2 : les deux limites sont a environ 5,5 deg du plafond de +/-100 ; il est probable que Jibs ait ete arrete par le plafond et non par une butee physique.
-- J1 : limites tres dissymetriques parce que le zero de J1 du 2026-11-18 (338) est decale de 72,8 deg par rapport a celui de la veille (1166). Dans le repere de la veille elles vaudraient -97,5 et +106,1, soit a peu pres symetriques. Si l'ancien zero de J1 est remis, ces deux limites doivent etre decalees de +72,77 deg en meme temps. Decision de Jibs en attente.
-- Ces limites sont enregistrees mais PAS ENCORE APPLIQUEES aux mouvements : le pas a pas ne connait que les plafonds de la config.
+- J1 : limites tres dissymetriques parce que le zero de J1 du 2026-11-18 (338) est decale de 72,8 deg par rapport a celui de la veille (1166). Dans le repere de la veille elles vaudraient -97,5 et +106,1, soit a peu pres symetriques. Si l'ancien zero de J1 est remis, ces deux limites doivent etre decalees de +72,77 deg en meme temps. Decision prise le 2026-11-18 : ancien zero remis et limites decalees (section 26).
+- Au moment de cette section, ces limites n'etaient pas encore appliquees. Depuis la section 26, la commande `bouge` les applique ; le pas a pas, lui, ne connait toujours que les plafonds de la config (voulu, pour pouvoir reapprendre une limite).
 
 ## 26. Mouvement coordonne `bouge` et retour a l'ancien zero de J1 (2026-11-18)
 
@@ -446,7 +452,7 @@ Carte Waveshare "Servo Driver with ESP32" branchee en USB sur le PC Linux, en pl
 - CONFIRME : liaison des servos sur GPIO 18 (RX) et GPIO 19 (TX) de cette carte, 1 000 000 bauds. Pas d'echo de nos demandes sur le fil.
 - Trois servos repondent, ID 4, 5 et 6 (deja attribues), modele 777, mode 0 (position), limites d'angle 0 a 4095 (aucune limite reglee), couple libre, 12,1 a 12,2 V, 32 a 35 C.
 - Positions lues ce jour : ID 4 = 3665, ID 5 = 1979, ID 6 = 1221 (0 a 4095 = 0 a 360 deg).
-- Confirme par Jibs le 2026-11-18 : 3 servos seulement pour l'instant (pas 4), dans l'ordre :
+- Confirme par Jibs le 2026-11-18 : 3 servos seulement (le quatrieme, prevu pour une pince, est abandonne pour l'instant), dans l'ordre :
 
 | ID | Axe | Role |
 |---|---|---|
@@ -459,10 +465,12 @@ Carte Waveshare "Servo Driver with ESP32" branchee en USB sur le PC Linux, en pl
 
 ## 28. Firmware des servos (2026-11-18)
 
+ATTENTION (ajoute le 2026-11-18) : dans cette section, jusqu'au point "Apres correction de l'inversion", les noms "J5" et "J6" sont INVERSES par rapport a la numerotation en vigueur (ce qui est appele "J6" ici est le servo 6, donc J5 actuel, l'inclinaison du poignet). Les zeros provisoires cites (3666, 1980, 1221) ne sont plus en vigueur. Valeurs en vigueur : section 29 (J4 = ID 4, zero 2660 ; J5 = ID 6, zero 1216 ; J6 = ID 5, zero 1116).
+
 Projet `firmware_servos/` (PlatformIO, Arduino), flashe sur la carte Waveshare. Memes commandes que `firmware/` : `qui`, `diag`, `etat`, `tiens [axe]`, `libre <axe>`, `zeros`, `zero [axe [valeur]]`, `limites [axe min max]`, `jog` / `pas` / `va` / `limite min|max` / `fin`, `bouge <j4> <j5> <j6>`.
 
 - Regle de tenue appliquee aux servos (decision de Jibs) : les ST3215 demarrent libres, donc le firmware les verrouille a son demarrage sur la position ou ils se trouvent (consigne = position actuelle, puis couple actif). Essaye sur J6, J4 et J5 : aucun n'a bouge d'un pas. Verifie aussi apres un redemarrage de la carte.
-- Flash de cette carte avec le 12 V allume : autorise par Jibs le 2026-11-18.
+- Flash de cette carte avec le 12 V allume : autorise par Jibs le 2026-11-18 pour ces flashs-la seulement. Ce n'est PAS une autorisation permanente : la regle en vigueur (section 15) est de couper le 24 V et le 12 V, sauf demande explicite de Jibs pour le flash en question.
 - Zeros PROVISOIRES poses a la position du moment pour permettre le pas a pas : J4 = 3666, J5 = 1980, J6 = 1221 (positions brutes du servo). Jibs les refera aux fleches (touche `z` de `tools/jog.py`), puis apprendra les limites.
 - Angle d'un axe = signe x (position brute - zero) x 360 / 4096. Signes a +1 par defaut, sens physique pas encore releve.
 - Un ST3215 en mode position ne franchit pas le passage 4095 -> 0 : le firmware refuse toute consigne hors de 20 a 4075. J4 est monte pres de ce bord (3666) : sa course dans le sens des positions croissantes est limitee a environ 36 deg tant que le servo n'est pas recale (reglage interne du decalage, registre 31, ou remontage d'un cran).
@@ -539,5 +547,5 @@ Non essaye : arret en cours de mouvement depuis `bras.py`, refus d'une seule car
 - `tools/commande.py` : envoie une commande brute a une carte.
 - `tools/cinematique.py` : cinematique directe et inverse analytique (poignet a axes concourants, jusqu'a 8 solutions), calcul seul. MODELE NON VERIFIE SUR LE BRAS : pose zero verticale, sens des axes et poignet concourant sont des hypotheses. La pose zero du modele place la bride a 779,88 mm, comme le modele 3D (779,9). Tests `tools/test_cinematique.py` : 11 tests, dont l'aller-retour sur 2000 poses aleatoires. Total des tests sans materiel : 26, tous passent.
 - Pas fait dans la liste annoncee : reduction de J3 (attend le nombre de dents de la grande poulie) ; sens positif de J4, J5, J6 (a observer par Jibs) ; cause du decrochage de J2 a 150 tr/min et comportement a l'arret d'urgence (essais a risque, a faire avec Jibs) ; limites apprises dans le pas a pas (laisse tel quel : le pas a pas sert a les apprendre) ; mouvement fluide, trajectoire de l'outil, collisions du bras avec lui-meme.
-- Reductions (2026-11-18) : le guide de montage (`mechanics/ASSEMBLY_GUIDE.md`) donne J3 = 20 dents -> 72 dents, soit 10 x 3,6 = 36, ce que Jibs confirme de memoire. La configuration du firmware principal passe aux valeurs de conception : J1 = 36,25, J2 = 88,33, J3 = 36 (au lieu des valeurs mesurees a l'encodeur 37,2 / 87,2 / 37,8). Compile, PAS ENCORE FLASHE. Avec 36 sur J3, l'ecart moteur / encodeur releve en section 32 tombe d'environ 7 % a 1 a 3 % sur les grands trajets ; le reste est attribue a la justesse de l'encodeur. Incoherence de documents a noter : le guide de montage donne 42 dents pour la poulie de J2 (reduction 70), alors que la section 12 de ce plan donne 53 dents (88,33) et que la mesure donne 87 a 89 ; la poulie de 42 dents semble etre une ancienne version.
+- Reductions (2026-11-18) : le guide de montage (`mechanics/ASSEMBLY_GUIDE.md`) donne J3 = 20 dents -> 72 dents, soit 10 x 3,6 = 36, ce que Jibs confirme de memoire. La configuration du firmware principal passe aux valeurs de conception : J1 = 36,25, J2 = 88,33, J3 = 36 (au lieu des valeurs mesurees a l'encodeur 37,2 / 87,2 / 37,8). Compile, PAS ENCORE FLASHE. Avec 36 sur J3, l'ecart moteur / encodeur releve en section 32 tombe d'environ 7 % a 1 a 3 % sur les grands trajets ; le reste est attribue a la justesse de l'encodeur. Incoherence de documents a noter : le guide de montage donne 42 dents pour la poulie de J2 (reduction 70), alors que la section 12 de ce plan donne 53 dents (88,33) et que la mesure donne 87 a 89 ; la poulie de 42 dents semble etre une ancienne version. TRANCHE le 2026-11-18 : Jibs confirme 53 dents sur le bras (reduction 88,33) ; le guide de montage du Drive etait une copie ancienne, corrige le 2026-11-18.
 - Reductions de conception FLASHEES le 2026-11-18 (sous 24 V, accord de Jibs, positions identiques avant et apres). Essai `sequences/essai_court.seq`, 5 mouvements en 52 s, tous acceptes. Plus grande correction a l'arrivee par mouvement : 1,20 / 0,36 / 2,37 / 2,58 / 1,76 deg. Le trajet de J3 de -50 a +45 deg, qui donnait 7,12 deg d'ecart avec la reduction de 37,8, n'en donne plus que 2,37 avec 36. L'ecart restant (2 a 3 % du trajet) est attribue a la justesse des encodeurs. La tolerance de correction de 5 deg + 10 % du trajet reste en place.

@@ -5,15 +5,15 @@ Contexte pour Claude Code. Le detail du cablage et du plan firmware est dans `FI
 ## Le projet
 
 - Bras robot 6 axes concu dans Autodesk Fusion (projet "6DOF ARM"), pieces imprimees en PETG, plaques decoupees au laser.
-- Ce dossier (`C:\Users\allan\Desktop\6dof arm`) contient les STL (`3dprint\petg`, `3dprint\tpu`), les DXF (`lasercut`), les plateaux tranches (`3dprint\plateaux`) et les journaux.
-- Electronique : ESP32 DevKit 38 broches, 3 moteurs pas a pas avec cartes Makerbase MKS SERVO en CAN (J1 a J3), 4 servos ST3215 (J4 a J6), 3 encodeurs AS5600 via un multiplexeur TCA9548A.
+- Le dossier du projet sur le Drive (`6DOF_ROBOTIC_ARM`) fait foi. Mecanique dans `mechanics/` : STL (`3dprint/petg`, `3dprint/tpu`, suivi dans `3dprint/TO_PRINT.md`), DXF (`lasercut`), guide de montage.
+- Electronique : ESP32 DevKit 38 broches, 3 moteurs pas a pas avec cartes Makerbase MKS SERVO en CAN (J1 a J3), 3 servos ST3215 (J4 = ID 4, J5 = ID 6, J6 = ID 5) sur la carte Waveshare, 3 encodeurs AS5600 via un multiplexeur TCA9548A (canaux 5, 6, 7).
 
 ## Regles de travail de Jibs
 
 - Repondre en francais.
 - Ne rien modifier dans le CAD quand il pose seulement une question.
 - Toujours faire une sauvegarde avant de modifier un fichier Fusion critique.
-- Noter chaque piece imprimee modifiee dans `REPRINT_LOG.md`.
+- Noter chaque piece imprimee modifiee dans `mechanics/REPRINT_LOG.md` (sur le Drive).
 - Pas de conges sur les aretes cote plateau : chanfreins a 45 degres.
 - Il n'aime pas les modifications non demandees. Poser une question en cas de doute.
 - Dire ce qui a ete compris avant de commencer une tache importante.
@@ -22,17 +22,18 @@ Contexte pour Claude Code. Le detail du cablage et du plan firmware est dans `FI
 
 - Imprimantes : Prusa Core One (buse 0.4, profil "0.20mm STRUCTURAL @COREONE 0.4"), MK4S, Prusa XL du DLL pour les grandes pieces.
 - Filament : `spot_petg`.
+- Suivi des impressions dans `mechanics/3dprint/` : `TO_PRINT.md` (a imprimer) puis `being_printed.md` (en cours). Une piece passe de l'un a l'autre seulement quand Jibs le dit, et quitte `being_printed.md` a sa deuxieme confirmation.
 - Regle de Jibs : toujours mettre des supports dans les lamages de vis verticaux qui s'ouvrent vers le plateau.
-- Fichiers tranches et projets PrusaSlicer : dans `Downloads`, pas dans `Downloads\to_print`.
+- Fichiers tranches (.gcode) et projets PrusaSlicer (`_claude.3mf`) : dans `Downloads\gcode` sur le PC Windows (regle de Jibs du 2026-11-18), pas en vrac dans `Downloads` ni dans `Downloads\to_print`.
 
 ## Securite pour tout test sur le bras
 
 - Jibs present et arret d'urgence a portee pour tout mouvement. Ne pas lancer de test de mouvement sans demande explicite.
-- Les limites d'angle, de vitesse et de courant sont dans le firmware. Ne jamais les desactiver depuis un script de test.
+- Les limites d'angle et de vitesse sont dans le firmware. Ne jamais les desactiver depuis un script de test. Le courant se regle au menu des cartes Makerbase, pas dans le firmware.
 - Regle de tenue (2026-11-18) : un moteur alimente est toujours tenu (verrouille). Le firmware ne libere jamais un moteur de lui-meme, ni au demarrage ni en cas d'erreur ; il arrete et il tient. Liberer un axe demande un ordre explicite de Jibs, un axe a la fois. Detail : `FIRMWARE_PLAN.md`, section 23.
 - Rien ne bouge avant un autodiagnostic reussi et un ordre explicite.
 - Il n'y a pas de frein : couper le 24 V ou l'arret d'urgence fait retomber J2 et J3. Jibs pose ou soutient le bras avant de couper.
-- Couper le 24 V et le 12 V avant de flasher (confirme par Jibs le 2026-11-18). Le bras doit donc etre pose avant chaque flash.
+- Couper le 24 V et le 12 V avant de flasher, quelle que soit la carte (decision de Jibs du 2026-11-18). Seule exception : Jibs demande explicitement, pour ce flash-la, de le faire sous tension ; un accord donne pour un flash ne vaut pas pour le suivant. Le bras doit donc etre pose avant chaque flash.
 - Premier mouvement de chaque axe a faire valider par Jibs.
 
 ## Etat au 2026-11-18

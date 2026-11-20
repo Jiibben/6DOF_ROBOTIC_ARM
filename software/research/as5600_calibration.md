@@ -1,3 +1,5 @@
+> **Corrected 2026-11-18.** This file is a design written in October 2026, before any code; it does not describe the running system (see `GUIDE_UTILISATION.md` and the two `config.h`). Its hardware values were aligned with the built arm on 2026-11-18: J2 row (reduction 88.33).
+
 > Research note produced 2026-10-27 for the software specification. Confidence tags inside: [V]/[SRC] verified in a fetched source, [D] derived, [M]/[MIRROR] unverified, [UNCONFIRMED]/[VERIFY] open. Local file paths mentioned in the note refer to the research scratch area and are not part of the repository.
 
 # AS5600 joint-side encoder calibration: research note
@@ -90,7 +92,7 @@ Numbers below are **[DERIVED]** from the project's ratios and the MT6816 16384 c
 | Joint | Ratio (motor:joint) | Motor counts per joint rev | Motor counts per joint degree | Motor counts per AS5600 LSB (0.0879°) |
 |---|---|---|---|---|
 | J1 | 36.25 | 593,920 | 1649.8 | 145.0 |
-| J2 | 70 | 1,146,880 | 3186.2 | 280.1 |
+| J2 | 88.33 | 1,447,253 | 4020.1 | 353.3 |
 | J3 | 36 | 589,824 | 1638.4 | 144.0 |
 
 Motor encoder alone: 360/16384 = 0.022° per count at the motor, which after the gearbox is far finer than the AS5600 at the joint.
