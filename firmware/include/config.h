@@ -150,7 +150,7 @@ static const uint16_t MVT_VITESSE_CORRECTION_TR_MIN = 20;
 // ete essayee en simulation. JAMAIS ESSAYE SUR LE BRAS au 2026-11-21 :
 // toutes ces valeurs sont des valeurs de depart, A CONFIRMER.
 static const uint32_t FLUX_PERIODE_MS = 20;       // un cycle de suivi
-static const uint32_t FLUX_RETARD_MS = 120;       // retard de lecture des consignes
+static const uint32_t FLUX_RETARD_MS = 80;        // retard de lecture des consignes (120 -> 80, 2026-11-24 : retard du bras trop grand)
 static const uint32_t FLUX_AVANCE_MS = 60;        // cible du moteur : la consigne dans 60 ms
 static const uint32_t FLUX_SILENCE_MS = 400;      // sans consigne du PC : arret et tenue
 static const size_t FLUX_TAMPON = 24;             // consignes gardees en memoire

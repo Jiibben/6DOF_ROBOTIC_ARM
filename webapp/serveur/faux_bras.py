@@ -19,7 +19,7 @@ from collections import deque
 
 # Reglages du mode flux : memes noms et memes valeurs que dans les config.h.
 FLUX_PERIODE_MS = 20
-FLUX_RETARD_MS = 120          # les consignes sont jouees avec ce retard
+FLUX_RETARD_MS = 80           # les consignes sont jouees avec ce retard (aligne sur les cartes)
 FLUX_AVANCE_MS = 60           # cible envoyee au moteur : la consigne dans 60 ms
 FLUX_SILENCE_MS = 400         # sans consigne du PC : arret et tenue
 FLUX_GAIN_SUIVI = 6.0         # 1/s : vitesse ajoutee par unite d'ecart
