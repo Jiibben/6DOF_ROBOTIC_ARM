@@ -2,6 +2,8 @@
 ecrire(ligne), lire() -> lignes recues, fermer()."""
 import queue
 import threading
+import time
+from collections import deque
 
 
 class PortSerie:
@@ -20,13 +22,17 @@ class PortSerie:
         self.recues = queue.Queue()
         self.ouvert = True
         self.erreur = None
+        # Instant d'arrivee des lignes de mesure "T;" (diagnostic de cadence).
+        self.arrivees_T = deque(maxlen=5000)
         threading.Thread(target=self._lecture, daemon=True).start()
 
     def _lecture(self):
         tampon = b""
         while self.ouvert:
             try:
-                tampon += self.s.read(256)
+                # Rend ce qui est deja arrive, sans attendre 256 octets : la
+                # lecture ne retarde plus les lignes d'environ 20 ms.
+                tampon += self.s.read(max(1, self.s.in_waiting))
             except Exception as e:  # port debranche
                 self.erreur = str(e)
                 return
@@ -34,7 +40,20 @@ class PortSerie:
             for l in completes:
                 l = l.decode(errors="replace").strip()
                 if l:
+                    if l.startswith("T;"):
+                        self.arrivees_T.append(time.monotonic())
                     self.recues.put(l)
+
+    def intervalles_T_ms(self):
+        """Ecarts (ms) entre lignes T arrivees depuis le dernier appel, puis oubli."""
+        instants = list(self.arrivees_T)
+        self.arrivees_T.clear()
+        if len(instants) >= 2:
+            self.arrivees_T.append(instants[-1])   # garde le dernier pour le prochain ecart
+            return [(b - a) * 1000 for a, b in zip(instants, instants[1:])]
+        if instants:
+            self.arrivees_T.append(instants[-1])
+        return []
 
     def ecrire(self, ligne):
         if self.erreur:

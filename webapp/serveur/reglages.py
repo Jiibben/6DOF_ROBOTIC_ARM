@@ -4,13 +4,16 @@ Les longueurs, signes et limites par defaut du bras ne sont PAS ici : ils
 restent dans tools/cinematique.py (seule source), et les limites reelles
 sont relues sur les cartes a la connexion.
 """
+import os
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent.parent
 DOSSIER_WEBAPP = RACINE / "webapp"
 FICHIER_POSES = RACINE / "poses" / "poses.json"
 DOSSIER_SEQUENCES = RACINE / "sequences"
-DOSSIER_JOURNAUX = RACINE / "logs"
+# Journaux et telemetrie. Hors du dossier synchronise (~/Drive) quand
+# BRAS_JOURNAUX est defini : un client de synchronisation peut bloquer une ecriture.
+DOSSIER_JOURNAUX = Path(os.environ["BRAS_JOURNAUX"]) if os.environ.get("BRAS_JOURNAUX") else RACINE / "logs"
 DOSSIER_INTERFACE = DOSSIER_WEBAPP / "interface" / "dist"
 FICHIER_APPARENCE = DOSSIER_WEBAPP / "modele" / "apparence.json"
 DOSSIER_MAILLAGES = DOSSIER_WEBAPP / "modele" / "maillages"

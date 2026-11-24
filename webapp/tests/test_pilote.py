@@ -2,8 +2,14 @@
 
     python3 -m unittest discover -s webapp/tests -t webapp
 """
+import os
+import tempfile
 import time
 import unittest
+
+# Les journaux et la telemetrie du test ne vont pas dans le vrai logs/ (qui
+# sert aux donnees du bras). Doit etre fixe avant l'import de serveur.reglages.
+os.environ.setdefault("BRAS_JOURNAUX", tempfile.mkdtemp(prefix="bras_test_"))
 
 import numpy as np
 

@@ -15,6 +15,7 @@ Mouvements en mode actif :
                  deplace a la souris dans la vue 3D)
     trajectoire  trajet planifie (planif.py), avec pause, reprise, allure
 """
+import gc
 import math
 import threading
 import time
@@ -23,7 +24,7 @@ from datetime import datetime
 
 import numpy as np
 
-from . import collisions, faux_bras, modele, planif, reglages
+from . import cadence, collisions, faux_bras, modele, planif, reglages
 from .liaison import PortSerie
 from .modele import cinematique
 from .planif import ErreurTrajet
@@ -74,6 +75,14 @@ class Pilote(threading.Thread):
         self.prevu, self.prevu_version = None, 0
         self.t0 = 0.0
         self.t_cycle = 0.0          # instant prevu du cycle en cours
+        # Diagnostic de cadence (voir serveur/cadence.py) : periodes de cycle par
+        # mouvement, arrivees des lignes T; par carte, pauses du ramasse-miettes.
+        self.cadence, self.cadence_T, self.pauses_gc = {}, {}, []
+        self.cycles_csv = None      # logs/cycles_AAAA-MM-JJ.csv : temps de chaque cycle actif
+        self._dernier_debut = None
+        self._t_ecriture = 0.0      # duree des ecritures serie du cycle en cours
+        self._t_gc = None
+        gc.callbacks.append(self._noter_gc)
         self._raz_mouvement()
 
     # ------------------------------------------------------------ messages
@@ -399,7 +408,83 @@ class Pilote(threading.Thread):
             raise Refus("le bras n'est pas actif : cliquer sur Activer")
 
     def _changer_etat(self, etat):
+        if self.etat == "actif" and etat != "actif":
+            self._bilan_cadence()
         self.etat, self.depuis = etat, time.monotonic()
+
+    # ------------------------------------------------------------ diagnostic de cadence
+
+    def _noter_gc(self, phase, info):
+        """Pauses du ramasse-miettes (appele par Python, dans le fil qui alloue)."""
+        if phase == "start":
+            self._t_gc = time.perf_counter()
+        elif phase == "stop" and self._t_gc is not None:
+            pause = (time.perf_counter() - self._t_gc) * 1000
+            self._t_gc = None
+            if len(self.pauses_gc) < 20000:
+                self.pauses_gc.append(pause)
+
+    def _noter_cadence(self, t_entree, t_verrou, t_fin):
+        """Mesure chaque cycle : periode depuis le cycle precedent, attente du
+        verrou, calcul et ecritures serie. Ne fait rien hors mode flux."""
+        if self.etat != "actif":
+            self._dernier_debut = None
+            return
+        attente_ms = (t_verrou - t_entree) * 1000
+        calcul_ms = (t_fin - t_verrou) * 1000
+        ecriture_ms = self._t_ecriture * 1000
+        dt_ms = None if self._dernier_debut is None else (t_verrou - self._dernier_debut) * 1000
+        self._dernier_debut = t_verrou
+        if dt_ms is not None:
+            self.cadence.setdefault(self.mouvement, []).append(dt_ms)
+            if dt_ms > 35:
+                self.note("avert", f"Cycle lent : {dt_ms:.0f} ms (attente du verrou {attente_ms:.1f} ms, "
+                                   f"calcul {calcul_ms:.1f} ms, ecritures {ecriture_ms:.1f} ms, "
+                                   f"mouvement {self.mouvement})")
+        for c in self.cartes:
+            lecture = getattr(c["liaison"], "intervalles_T_ms", None)
+            if lecture is not None:
+                self.cadence_T.setdefault(c["nom"], []).extend(lecture())
+        self._ecrire_cycles(dt_ms, attente_ms, calcul_ms, ecriture_ms)
+
+    def _ecrire_cycles(self, dt_ms, attente_ms, calcul_ms, ecriture_ms):
+        """Une ligne par cycle actif dans logs/cycles_AAAA-MM-JJ.csv."""
+        try:
+            if self.cycles_csv is None:
+                reglages.DOSSIER_JOURNAUX.mkdir(exist_ok=True)
+                chemin = reglages.DOSSIER_JOURNAUX / f"cycles_{datetime.now():%Y-%m-%d}.csv"
+                nouveau = not chemin.exists()
+                self.cycles_csv = open(chemin, "a")
+                if nouveau:
+                    colonnes = ["heure", "dt_ms", "verrou_ms", "calcul_ms", "ecriture_ms", "mouvement"]
+                    for c in self.cartes:
+                        colonnes += [f"tampon_{c['nom']}", f"cycle_{c['nom']}"]
+                    self.cycles_csv.write(";".join(colonnes) + "\n")
+            champs = [f"{datetime.now():%H:%M:%S.%f}"[:-3],
+                      "" if dt_ms is None else f"{dt_ms:.2f}",
+                      f"{attente_ms:.3f}", f"{calcul_ms:.3f}", f"{ecriture_ms:.3f}", self.mouvement]
+            for c in self.cartes:
+                champs += [str(c.get("tampon", "")), str(c.get("cycle", ""))]
+            self.cycles_csv.write(";".join(champs) + "\n")
+        except OSError:
+            pass
+
+    def _bilan_cadence(self):
+        """Ecrit dans le journal le bilan de la seance active, puis le remet a zero."""
+        for mouvement, dts in self.cadence.items():
+            self.note("info", cadence.formater(mouvement, cadence.resumer(dts)))
+        for nom, intervalles in self.cadence_T.items():
+            # Les lignes T; arrivent toutes les 2 cycles (40 ms) : on les juge par
+            # rapport a 40 ms, pas au seuil de 30 ms des cycles.
+            r = cadence.quantiles_ms(intervalles)
+            if r:
+                self.note("info", f"arrivee des lignes T; {nom} : {r}")
+        if self.pauses_gc:
+            self.note("info", f"ramasse-miettes : {len(self.pauses_gc)} pauses, max {max(self.pauses_gc):.1f} ms, "
+                              f">5 ms : {sum(1 for p in self.pauses_gc if p > 5)}")
+        self.cadence, self.cadence_T, self.pauses_gc = {}, {}, []
+        if self.cycles_csv is not None:
+            self.cycles_csv.flush()
 
     def _raz_mouvement(self):
         self.mouvement = "tenue"
@@ -419,10 +504,13 @@ class Pilote(threading.Thread):
         self.singulier = False
 
     def _envoyer(self, carte, ligne):
+        t = time.perf_counter()
         try:
             carte["liaison"].ecrire(ligne)
         except Exception as e:
             self._perte(carte, e)
+        finally:
+            self._t_ecriture += time.perf_counter() - t
 
     def _envoyer_a_tous(self, ligne):
         for c in list(self.cartes):
@@ -540,7 +628,10 @@ class Pilote(threading.Thread):
     def run(self):
         prochain = time.monotonic()
         while self.en_marche:
+            t_entree = time.perf_counter()
+            self._t_ecriture = 0.0
             with self.verrou:
+                t_verrou = time.perf_counter()
                 self.t_cycle = prochain
                 try:
                     self._cycle()
@@ -550,6 +641,8 @@ class Pilote(threading.Thread):
                         self._envoyer_a_tous("stop")
                         self._changer_etat("repos")
                     self._raz_mouvement()
+                t_fin = time.perf_counter()
+            self._noter_cadence(t_entree, t_verrou, t_fin)
             prochain += DT
             attente = prochain - time.monotonic()
             if attente < -5 * DT:      # gros retard : repartir d'ici
