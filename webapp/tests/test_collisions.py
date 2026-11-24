@@ -19,7 +19,7 @@ from serveur.pilote import Pilote, Refus
 # Pose a 9 degres d'un contact de l'avant-bras avec la base, en montant J3,
 # alors que coude, poignet et bride sont au-dessus de la hauteur minimale.
 # A J3_CONTACT l'avant-bras est a 10,06 mm de la base : juste hors de la marge.
-PRES_DE_LA_BASE = (64.0, 74.0, 62.0, -147.0, -67.0, -166.0)
+PRES_DE_LA_BASE = (64.0, 74.0, 62.0, 147.0, -67.0, -166.0)
 J3_CONTACT = 71.0
 
 

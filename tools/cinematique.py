@@ -48,8 +48,9 @@ DECALAGE_LATERAL = 12.81
 # J6 : -1, A L'ESSAI depuis le 2026-11-24. Pendant les lignes droites, la tete
 # de l'outil du vrai bras tournait autrement que dans la vue 3D alors que
 # J6 suivait bien sa consigne ; Jibs a demande d'essayer l'autre sens.
-# J4 : pas encore releve, +1 par defaut.
-SIGNES = (1, 1, 1, 1, -1, -1)
+# J4 : -1 depuis le 2026-11-24. Le sens est inverse dans le firmware des servos
+# (signe -1, flashe le 2026-11-24) : le modele suit le bras reel.
+SIGNES = (1, 1, 1, -1, -1, -1)
 
 # Limites d'angle en vigueur (GUIDE_UTILISATION.md, section 6), avec les
 # plages reellement atteignables des servos J4 et J6 : recentres le

@@ -44,7 +44,8 @@ class Directe(unittest.TestCase):
         self.assertAlmostEqual(position[0], 100.7 * c.SIGNES[4], places=6)   # J5 du bras a l'envers du modele
         self.assertAlmostEqual(position[2], c.HAUTEUR_EPAULE + 436.5, places=6)
         avec_j4, _ = c.directe([0, 0, 0, 90, 90, 0])            # J4 tourne le plan du poignet
-        self.assertAlmostEqual(avec_j4[1], 100.7 * c.SIGNES[4] + c.DECALAGE_LATERAL, places=6)
+        # Le signe de J4 entre dans la rotation du plan du poignet (signes J4 et J5).
+        self.assertAlmostEqual(avec_j4[1], 100.7 * c.SIGNES[3] * c.SIGNES[4] + c.DECALAGE_LATERAL, places=6)
 
     def test_decalage_lateral_suit_la_tourelle(self):
         # L'avant-bras est decale le long de l'axe de J2 : le decalage tourne
