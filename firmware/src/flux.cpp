@@ -1,0 +1,269 @@
+#include "flux.h"
+#include "config.h"
+#include "encodeurs.h"
+#include "jog.h"
+#include "mks_can.h"
+#include "zero.h"
+
+// Loi de suivi : la meme que webapp/serveur/faux_bras.py (classe Suivi), ou
+// elle a ete essayee en simulation. Si on change l'une, changer l'autre.
+
+struct Consigne {
+  uint32_t t;            // instant de l'horloge du PC, ms
+  float a[NB_AXES];      // angles d'articulation, degres
+};
+
+static Consigne tampon[FLUX_TAMPON];
+static size_t premier = 0, nombre = 0;
+
+static const Consigne &consigne(size_t k) { return tampon[(premier + k) % FLUX_TAMPON]; }
+
+static void ranger(const Consigne &c) {
+  if (nombre == FLUX_TAMPON) {
+    premier = (premier + 1) % FLUX_TAMPON;
+    nombre--;
+  }
+  tampon[(premier + nombre) % FLUX_TAMPON] = c;
+  nombre++;
+}
+
+// Consigne interpolee a l'instant t (ms, horloge du PC). Avant la premiere
+// ou apres la derniere consigne : la consigne la plus proche.
+static void reference(double t, float sortie[NB_AXES]) {
+  const Consigne *avant = &consigne(0);
+  for (size_t k = 1; k < nombre && t > avant->t; k++) {
+    const Consigne &apres = consigne(k);
+    if (t <= apres.t) {
+      float f = (float)((t - avant->t) / (double)(apres.t - avant->t));
+      for (size_t i = 0; i < NB_AXES; i++) sortie[i] = avant->a[i] + f * (apres.a[i] - avant->a[i]);
+      return;
+    }
+    avant = &apres;
+  }
+  for (size_t i = 0; i < NB_AXES; i++) sortie[i] = avant->a[i];
+}
+
+// Angle de l'articulation lu sur l'encodeur. false si illisible.
+static bool angle(size_t i, float &deg) {
+  LectureEncodeur l;
+  return encodeurLire(AXES[i].canalEncodeur, l) && l.aimant != Aimant::NonDetecte &&
+         angleArticulation(i, l.brut, deg);
+}
+
+// Points du moteur par degre d'articulation.
+static double pointsParDegre(size_t i) { return AXES[i].reduction * 16384.0 / 360.0; }
+
+// Vitesse d'articulation maximale, en deg/s, a FLUX_VITESSE_MAX_TR_MIN.
+static float vitesseMaxDeg(size_t i) { return FLUX_VITESSE_MAX_TR_MIN * 6.0f / AXES[i].reduction; }
+
+static void rep(bool ok, const float angles[NB_AXES], const String &detail) {
+  String s;
+  for (size_t i = 0; i < NB_AXES; i++)
+    s += String(AXES[i].nom) + " " + String(angles[i], 2) + (i + 1 < NB_AXES ? ", " : "");
+  Serial.printf("REP;%s;%s;%s\n", ok ? "ok" : "refus", s.c_str(), detail.c_str());
+}
+
+void fluxExecuter(bool diagOk) {
+  float mesure[NB_AXES] = {};        // dernier angle lu sur chaque encodeur
+  // --- Verifications d'entree : les memes que pour "bouge" ---
+  String refus;
+  if (!diagOk) refus = "autodiagnostic en erreur : envoyer diag";
+  else if (jogAxe() >= 0) refus = "seance pas a pas en cours : envoyer fin";
+  double baseMoteur[NB_AXES] = {};   // position du moteur a l'entree, en degres d'articulation
+  float baseMesure[NB_AXES] = {};    // angle de l'encodeur a l'entree
+  for (size_t i = 0; i < NB_AXES && !refus.length(); i++) {
+    const Axe &a = AXES[i];
+    bool tenu;
+    int64_t pos;
+    if (!zeroDefini(i)) refus = String(a.nom) + " : zero non defini";
+    else if (!limiteDefinie(i, 0) || !limiteDefinie(i, 1)) refus = String(a.nom) + " : limites non apprises";
+    else if (!mksLireActive(a.idCan, tenu) || !tenu) refus = String(a.nom) + " : moteur libre ou carte muette (envoyer tiens)";
+    else if (!mksLirePosition(a.idCan, pos)) refus = String(a.nom) + " : carte muette";
+    else {
+      // Moyenne de quelques lectures de l'encodeur, bras immobile.
+      float somme = 0, premiere = 0;
+      for (int n = 0; n < 5 && !refus.length(); n++) {
+        float deg;
+        if (!angle(i, deg)) refus = String(a.nom) + " : encodeur illisible";
+        else if (n == 0) premiere = deg;
+        else if (fabsf(deg - premiere) > 1.0f) refus = String(a.nom) + " : l'articulation bouge";
+        somme += deg;
+        delay(4);
+      }
+      baseMesure[i] = mesure[i] = somme / 5.0f;
+      baseMoteur[i] = (double)(pos * a.signeLecture) / pointsParDegre(i);
+      if (!refus.length() && (baseMesure[i] < limiteValeur(i, 0) - LIMITE_TOLERANCE_DEG ||
+                              baseMesure[i] > limiteValeur(i, 1) + LIMITE_TOLERANCE_DEG))
+        refus = String(a.nom) + " : hors limites a " + String(baseMesure[i], 2) + " deg (ramener l'axe avec jog)";
+    }
+  }
+  if (refus.length()) return rep(false, mesure, refus);
+
+  premier = nombre = 0;
+  float correction[NB_AXES] = {};    // rattrapage accumule, degres
+  float vitesse[NB_AXES] = {};       // derniere vitesse envoyee, tr/min
+  bool enRoute[NB_AXES] = {};        // un ordre a ete envoye et la cible n'est pas atteinte
+  bool calee = false;                // horloge du PC connue
+  double decalage = 0;               // horloge locale - horloge du PC, ms
+  uint32_t dernierRecu = millis();
+  uint32_t cycles = 0, retards = 0, sansAccuse = 0, cycleMax = 0;
+  int echecs = 0, refusCarte = 0;
+  String raison;                     // raison de la sortie ; "" tant que le flux dure
+  bool demandeArret = false;
+  char ligne[96];
+  size_t longueur = 0;
+
+  rep(true, mesure, "flux actif, retard " + String(FLUX_RETARD_MS) + " ms");
+  uint32_t prochain = millis();
+
+  while (!raison.length() && !demandeArret) {
+    // --- Lignes du PC ---
+    while (Serial.available() && !raison.length() && !demandeArret) {
+      char ch = Serial.read();
+      if (ch != '\n' && ch != '\r') {
+        if (longueur < sizeof(ligne) - 1) ligne[longueur++] = ch;
+        continue;
+      }
+      ligne[longueur] = 0;
+      size_t n = longueur;
+      longueur = 0;
+      if (n == 0) continue;
+      Consigne c;
+      unsigned long t;
+      if (sscanf(ligne, "c %lu %f %f %f", &t, &c.a[0], &c.a[1], &c.a[2]) != 4) {
+        if (strcmp(ligne, "stop") == 0) demandeArret = true;
+        else raison = "commande recue pendant le flux";
+        break;
+      }
+      c.t = t;
+      uint32_t maintenant = millis();
+      if (nombre > 0 && c.t <= consigne(nombre - 1).t) continue;  // doublon : ignore
+      for (size_t i = 0; i < NB_AXES && !raison.length(); i++) {
+        if (c.a[i] < limiteValeur(i, 0) || c.a[i] > limiteValeur(i, 1))
+          raison = String(AXES[i].nom) + " : consigne " + String(c.a[i], 2) + " hors limites";
+        else if (nombre == 0 && fabsf(c.a[i] - baseMesure[i]) > FLUX_ECART_DEPART_DEG)
+          raison = String(AXES[i].nom) + " : premiere consigne a " + String(c.a[i] - baseMesure[i], 2) +
+                   " deg de la position";
+        else if (nombre > 0) {
+          const Consigne &d = consigne(nombre - 1);
+          float v = fabsf(c.a[i] - d.a[i]) * 1000.0f / (float)(c.t - d.t);
+          if (v > vitesseMaxDeg(i) * FLUX_SURVITESSE + 0.5f)
+            raison = String(AXES[i].nom) + " : consigne trop rapide (" + String(v, 1) + " deg/s)";
+        }
+      }
+      if (raison.length()) break;
+      ranger(c);
+      // Le plus petit ecart vu entre les deux horloges = le trajet le plus
+      // court sur la liaison. La petite derive suit l'ecart des quartz.
+      double ecart = (double)maintenant - (double)c.t;
+      decalage = calee ? min(decalage + 0.002, ecart) : ecart;
+      calee = true;
+      dernierRecu = maintenant;
+    }
+    if (raison.length() || demandeArret) break;
+
+    if ((int32_t)(millis() - prochain) < 0) {
+      delay(1);
+      continue;
+    }
+    uint32_t debutCycle = millis();
+    prochain += FLUX_PERIODE_MS;
+    if ((int32_t)(debutCycle - prochain) > (int32_t)(4 * FLUX_PERIODE_MS)) prochain = debutCycle;
+    if (debutCycle - dernierRecu > FLUX_SILENCE_MS) {
+      raison = nombre ? "silence du PC" : "aucune consigne recue";
+      break;
+    }
+    if (nombre == 0) continue;
+
+    // --- Un cycle de suivi ---
+    double t = (double)debutCycle - decalage - (double)FLUX_RETARD_MS;
+    if (t > (double)consigne(nombre - 1).t) retards++;
+    float ref[NB_AXES], suite[NB_AXES], avance[NB_AXES];
+    reference(t, ref);
+    reference(t + FLUX_PERIODE_MS, suite);
+    reference(t + FLUX_AVANCE_MS, avance);
+    const float dt = FLUX_PERIODE_MS / 1000.0f;
+    bool cycleComplet = true;
+    for (size_t i = 0; i < NB_AXES && !raison.length(); i++) {
+      const Axe &a = AXES[i];
+      int64_t lu;
+      float deg;
+      if (!mksLirePosition(a.idCan, lu) || !angle(i, deg) ||
+          fabsf(deg - mesure[i]) > FLUX_SAUT_ENCODEUR_DEG) {
+        cycleComplet = false;
+        if (++echecs >= FLUX_ECHECS_MAX) raison = String(a.nom) + " : carte ou encodeur muet, ou lecture incoherente";
+        continue;  // le moteur poursuit vers sa derniere cible, toute proche
+      }
+      mesure[i] = deg;
+      double moteur = (double)(lu * a.signeLecture) / pointsParDegre(i);
+      if (deg < limiteValeur(i, 0) - LIMITE_TOLERANCE_DEG || deg > limiteValeur(i, 1) + LIMITE_TOLERANCE_DEG) {
+        raison = String(a.nom) + " : hors limites a " + String(deg, 2) + " deg";
+        break;
+      }
+      float ecart = ref[i] - deg;
+      if (fabsf(ecart) > FLUX_ERREUR_MAX_DEG) {
+        raison = String(a.nom) + " : ecart de " + String(ecart, 2) + " deg entre la consigne et l'encodeur";
+        break;
+      }
+      // Rattrapage continu d'apres l'encodeur de l'articulation.
+      if (fabsf(ecart) > FLUX_BANDE_CORRECTION_DEG) correction[i] += FLUX_GAIN_CORRECTION * ecart * dt;
+      if (fabsf(correction[i]) > FLUX_CORRECTION_MAX_DEG) {
+        raison = String(a.nom) + " : moteur et encodeur divergent de " + String(correction[i], 1) + " deg";
+        break;
+      }
+      // Position voulue du moteur, en degres d'articulation cote moteur.
+      double decale = baseMoteur[i] - baseMesure[i] + correction[i];
+      float ecartMoteur = (float)(ref[i] + decale - moteur);
+      float v = (suite[i] - ref[i]) / dt + FLUX_GAIN_SUIVI * ecartMoteur;   // deg/s
+      double cible = avance[i] + decale;
+      if ((cible - moteur) * v <= 0) v = 0;   // cible de l'autre cote : vitesse minimale
+      float trMin = fabsf(v) * a.reduction / 6.0f;
+      trMin = constrain(trMin, vitesse[i] - FLUX_PAS_VITESSE_TR_MIN, vitesse[i] + FLUX_PAS_VITESSE_TR_MIN);
+      trMin = constrain(trMin, 0.0f, (float)FLUX_VITESSE_MAX_TR_MIN);
+      vitesse[i] = trMin;
+      double ciblePoints = cible * pointsParDegre(i);
+      if (fabs(ciblePoints) > 8000000.0) {
+        raison = String(a.nom) + " : compteur du moteur hors plage (couper et remettre le 24 V)";
+        break;
+      }
+      int32_t points = (int32_t)lround(ciblePoints);
+      bool immobile = suite[i] == ref[i] && avance[i] == ref[i];
+      int64_t reste = (int64_t)points - lu * a.signeLecture;
+      if (immobile && llabs(reste) <= FLUX_BANDE_POINTS) {
+        enRoute[i] = false;
+        vitesse[i] = 0;
+        continue;  // en place : la carte tient seule, rien a envoyer
+      }
+      uint16_t ordre = (uint16_t)max(1L, lroundf(trMin));
+      int accuse = mksAllerAbsolu(a.idCan, points, ordre, FLUX_ACCELERATION, FLUX_ATTENTE_CAN_MS);
+      enRoute[i] = true;
+      if (accuse < 0) sansAccuse++;
+      if (accuse == 0) {
+        if (++refusCarte >= FLUX_ECHECS_MAX) raison = String(a.nom) + " : ordre refuse par la carte";
+      } else {
+        refusCarte = 0;
+      }
+    }
+    if (raison.length()) break;
+    if (cycleComplet) echecs = 0;
+    cycles++;
+    uint32_t dureeCycle = millis() - debutCycle;
+    if (dureeCycle > cycleMax) cycleMax = dureeCycle;
+    if (cycles % FLUX_TELEMETRIE_TOUS_LES == 0) {
+      long avanceTampon = (long)((double)consigne(nombre - 1).t - t);
+      Serial.printf("T;%ld;%.2f;%.2f;%.2f;%ld;%lu\n", (long)t, mesure[0], mesure[1], mesure[2],
+                    avanceTampon, (unsigned long)cycleMax);
+      cycleMax = 0;
+    }
+  }
+
+  // --- Sortie : arreter ce qui bouge, tout reste tenu ---
+  for (size_t i = 0; i < NB_AXES; i++)
+    if (enRoute[i] || raison.length()) mksArreter(AXES[i].idCan);
+  delay(150);
+  for (size_t i = 0; i < NB_AXES; i++) angle(i, mesure[i]);
+  String bilan = String(cycles) + " cycles, " + String(retards) + " en retard, " + String(sansAccuse) +
+                 " ordres sans accuse";
+  if (raison.length()) rep(false, mesure, "ARRET : " + raison + " (" + bilan + ")");
+  else rep(true, mesure, "flux termine (" + bilan + ")");
+}

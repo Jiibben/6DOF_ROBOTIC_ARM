@@ -24,10 +24,13 @@ static const Axe AXES[] = {
     // valeurs de depart, A CONFIRMER sur le bras.
     // Plafonds de J4 et J6 a 180 : demande de Jibs (2026-11-18). La plage
     // du servo (SERVO_BRUT_MIN / MAX) borne de toute facon a un tour.
+    // Plafond de J5 : premier contact de la noix avec la fourche dans le CAD
+    // (-99 / +98) moins 5 degres, cote le plus serre (2026-11-24,
+    // webapp/modele/geometrie_cad.json). Il valait 170.
     {"J4", 4, +1, 180.0f},  // rotation du poignet
     // CORRIGE par Jibs le 2026-11-18 : les ID 5 et 6 etaient inverses.
     // L'inclinaison du poignet est le servo 6, le porte-outil le servo 5.
-    {"J5", 6, +1, 170.0f},  // inclinaison du poignet
+    {"J5", 6, +1, 93.0f},   // inclinaison du poignet
     {"J6", 5, +1, 180.0f},  // rotation du porte-outil
 };
 static const size_t NB_AXES = sizeof(AXES) / sizeof(AXES[0]);
@@ -85,3 +88,32 @@ static const uint32_t SUIVI_PERIODE_MS = 50;
 static const int CORRECTION_SEUIL = 3;            // environ 0,26 deg
 static const uint8_t CORRECTION_PASSES = 3;
 static const int BUTEE_ECART = 34;                // environ 3 deg
+
+// --- Mode flux (commande "flux") : consignes continues du PC ---
+// Utilise par l'application web (webapp/). Meme principe et memes noms que
+// dans firmware/include/config.h et webapp/serveur/faux_bras.py.
+// JAMAIS ESSAYE SUR LE BRAS au 2026-11-21 : valeurs de depart, A CONFIRMER.
+static const uint32_t FLUX_PERIODE_MS = 20;       // un cycle de suivi
+static const uint32_t FLUX_RETARD_MS = 120;       // retard de lecture des consignes
+static const uint32_t FLUX_AVANCE_MS = 60;        // cible du servo : la consigne dans 60 ms
+static const uint32_t FLUX_SILENCE_MS = 400;      // sans consigne du PC : arret et tenue
+static const size_t FLUX_TAMPON = 24;             // consignes gardees en memoire
+// Vitesse envoyee au servo = vitesse de la consigne + FLUX_GAIN_SUIVI x
+// ecart de position (1/s).
+static const float FLUX_GAIN_SUIVI = 6.0f;
+static const float FLUX_PAS_VITESSE = 40.0f;      // variation maximale par cycle, pas/s
+// Acceleration du servo pendant le flux : 0 = maximale. La douceur vient
+// des consignes du PC ; une rampe lente ferait freiner le servo avant
+// chaque cible intermediaire.
+static const uint8_t FLUX_ACCELERATION = 0;
+// Rattrapage continu a l'arret : l'ecart restant (frottements, constate
+// sur J4) decale peu a peu la cible (1/s), au plus de FLUX_CORRECTION_MAX_DEG.
+static const float FLUX_GAIN_CORRECTION = 2.0f;
+static const float FLUX_BANDE_CORRECTION_DEG = 0.15f;
+static const float FLUX_CORRECTION_MAX_DEG = 3.0f;
+static const float FLUX_ECART_DEPART_DEG = 2.0f;  // premiere consigne : pres de la position
+static const float FLUX_ERREUR_MAX_DEG = 5.0f;    // ecart consigne / position = arret
+static const float FLUX_SURVITESSE = 1.25f;       // consigne refusee au-dela de vmax x 1,25
+static const int FLUX_BANDE_PAS = 1;              // a l'arret : pas d'ordre en dessous
+static const uint8_t FLUX_ECHECS_MAX = 5;         // echanges rates de suite = arret
+static const uint8_t FLUX_TELEMETRIE_TOUS_LES = 2;

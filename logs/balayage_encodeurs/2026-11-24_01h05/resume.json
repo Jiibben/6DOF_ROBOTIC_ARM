@@ -1,0 +1,10 @@
+{
+  "date": "2026-11-24 01:05",
+  "simulation": false,
+  "diag": [
+    "DIAG;J1 encodeur;OK;articulation 93.16 deg, brut 2497, gain 6, ecart au repos 0 points",
+    "DIAG;J2 encodeur;OK;articulation 53.09 deg, brut 658, gain 8, ecart au repos 1 points",
+    "DIAG;J3 encodeur;OK;articulation -134.12 deg, brut 3437, gain 4, ecart au repos 1 points"
+  ],
+  "axes": {}
+}

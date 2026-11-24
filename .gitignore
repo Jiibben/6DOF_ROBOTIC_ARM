@@ -12,3 +12,5 @@ bringup/06_servos_lecture/sauvegarde_usine_waveshare.bin
 _sauvegarde_md_avant_corrections_2026-11-18/
 mechanics/3dprint/_ancien_2026-10/
 mechanics/lasercut/_ancien_2026-10/
+# Application web : dependances de l'interface (npm install)
+webapp/interface/node_modules/

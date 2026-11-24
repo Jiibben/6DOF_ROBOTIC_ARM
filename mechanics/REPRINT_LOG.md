@@ -65,3 +65,23 @@ Modifie par les parametres d12, d14 (20 -> 24 mm), d27 (-20 -> -24 mm), d29 (-15
 | Support de roulements de l'epaule | `Shoulder_J2_Bearing_Holder_v2.stl` | 4 trous diametre 4,0 x 6,7 mm pour inserts M3, 2 sur chaque flanc, dans la bande plate du bas (65 x 20 mm). Positions : 7,5 mm et 29,5 mm depuis le bout de la piece (entraxe 22 mm), a 10 mm au-dessus de la face d'appui. Rien d'autre ne change. | [ ] |
 
 Pas besoin de reimprimer pour en profiter : percer la piece actuelle au diametre 4 sur 7 mm de profondeur aux memes cotes (ne pas depasser 7 mm, les vis de fixation verticales passent a 5 mm sous la surface, entre les deux trous et de part et d'autre). Sauvegarde avant modification : `bearing_holder_v2_backup_before_cable_clip_inserts` (dossier `base`).
+
+## 2026-11-23 : porte-aimants J1, J2, J3 raccourcis (aimants trop pres)
+
+Constat (`GUIDE_UTILISATION.md`, gains AS5600 releves le 2026-11-23) : J1 5 a 7, J2 6 a 7, J3 2, pour une cible de 40 a 90. Jibs precise que sur J1 c'est la variante +5 mm qui est imprimee et collee (pas la +2), et que sur J2 l'aimant touche presque le capteur.
+
+| Piece | Fichier | Changement | Imprimee |
+|---|---|---|---|
+| Cale d'aimant J1 | `Base_J1_AS5600_Magnet_Spacer_plus4p25mm.stl` | 19 -> 18,25 mm (variante +5 raccourcie de 0,75 mm, soit +4,25 par rapport a l'origine). Tranche retiree dans le fut de 30 mm, poche d'aimant et emboitement inchanges. | [ ] |
+| Capuchon d'aimant J2 | `Shoulder_J2_Magnet_Cap_plus1mm.stl` | 6,4 -> 5,4 mm (+2 raccourci de 1 mm, soit +1 par rapport a l'origine). Il reste 1,9 mm de matiere entre l'alesage et la poche d'aimant. | [ ] |
+| Capuchon du coude J3 | `Elbow_J3_Preload_Cap_plus1mm.stl` | 14 -> 13 mm (+2 raccourci de 1 mm, soit +1 par rapport a l'origine). Lamages des 4 vis M4 moins profonds de 1 mm, appui des tetes inchange, memes vis. | [ ] |
+
+Valeurs choisies par Cowork a la demande de Jibs ("juge par toi-meme") ; ce sont des estimations, a confirmer en relisant le gain avec `diag`. Apres montage : refaire le zero de chaque axe. Document Fusion : `Porte_aimants_J1_J2_J3_reglage_2026-11-23` (dossier `v2`), cree a partir de `Porte_aimants_J1_J2_J3_plus2mm` et de `J1_AS5600_Magnet_Spacer_variantes_plus3_plus5`, qui ne sont pas modifies. `arm_final_assembly` n'est pas modifie.
+
+## 2026-11-23 : cales PETG de la plaque electronique, 20 -> 35 mm
+
+| Piece | Fichier | Changement | Imprimee |
+|---|---|---|---|
+| Cale entre plaque electronique et profile (x4) | `Base_Electronics_Spacer_Block_40x40x35_x4.stl` | hauteur 20 -> 35 mm (demande de Jibs). Lamage de la vis M4 centrale : diametre 8, profondeur 5 -> 21 mm, donc 14 mm de matiere entre la tete de vis et le profile (15 avant) : memes vis, 1 mm de prise en plus. 4 trous d'inserts M3 (4,0 x 6,7 mm) inchanges. | [ ] |
+
+Consequence : la plaque electronique est 15 mm plus bas par rapport au chassis, donc l'epaule et tout le bras sont 15 mm plus haut au-dessus de la table. 85 mm libres au-dessus des alims au lieu de 70. Imprimer a l'envers (face cote profile sur le plateau), sans supports. Modifie dans `electronics_plate_layout` (sauvegarde `electronics_plate_layout_backup_before_cales_35mm`) ; `arm_final_assembly` mis a jour, implantation descendue de 15 mm (sauvegarde `arm_final_assembly_backup_before_cales_35mm`). Ancien STL de 20 mm dans `_ancien_2026-10/petg/`.

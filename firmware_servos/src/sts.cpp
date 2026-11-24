@@ -113,6 +113,13 @@ bool stsLireEtat(uint8_t id, EtatServo &e) {
   return true;
 }
 
+bool stsLirePosition(uint8_t id, uint16_t &position) {
+  uint8_t d[2], err = 0;
+  if (!lire(id, REG_POSITION, 2, d, err)) return false;
+  position = (d[0] | (d[1] << 8)) & 0x0FFF;
+  return true;
+}
+
 bool stsAllerA(uint8_t id, uint16_t position, uint16_t vitesse, uint8_t acceleration) {
   if (position > 4095) return false;
   uint8_t v[7] = {acceleration, (uint8_t)(position & 0xFF), (uint8_t)(position >> 8), 0, 0,

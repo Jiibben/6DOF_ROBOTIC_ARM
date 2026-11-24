@@ -19,6 +19,8 @@ struct EtatServo {
 void stsDemarrer();
 bool stsPing(uint8_t id);
 bool stsLireEtat(uint8_t id, EtatServo &etat);
+// Position seule (0 a 4095), en un echange : pour le suivi rapide.
+bool stsLirePosition(uint8_t id, uint16_t &position);
 // Consigne de position avec vitesse et acceleration. Sur ces servos, une
 // consigne active le couple.
 bool stsAllerA(uint8_t id, uint16_t position, uint16_t vitesse, uint8_t acceleration);

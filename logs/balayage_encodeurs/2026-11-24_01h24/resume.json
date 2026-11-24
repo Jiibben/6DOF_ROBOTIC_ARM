@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-24 01:24",
+  "simulation": false,
+  "diag": [
+    "DIAG;J1 encodeur;OK;articulation 0.00 deg, brut 3566, gain 6, ecart au repos 0 points",
+    "DIAG;J2 encodeur;OK;articulation -0.18 deg, brut 3859, gain 8, ecart au repos 0 points",
+    "DIAG;J3 encodeur;OK;articulation 0.09 deg, brut 1889, gain 2, ecart au repos 0 points"
+  ],
+  "axes": {
+    "J2": {
+      "jeu_moyen": 2.3027848418218624,
+      "jeu_min": -0.3265175425251883,
+      "jeu_max": 9.235829064304312,
+      "justesse_max": 2.554987273990661,
+      "justesse_angle": 55.0,
+      "justesse_eff": 1.4595330170394734,
+      "ecart_min": 4.161678453668063,
+      "ecart_max": 8.728300336805159,
+      "pente_pct": 1.0905163130020104,
+      "reduction": 88.33,
+      "reduction_apparente": 87.37713805566864
+    }
+  }
+}

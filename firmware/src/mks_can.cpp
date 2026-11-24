@@ -14,6 +14,7 @@ static const uint8_t REGLAGE_MODE = 0x82;
 static const uint8_t REGLAGE_COURANT = 0x83;
 static const uint8_t ACTIVER = 0xF3;
 static const uint8_t DEPLACER_RELATIF = 0xF4;
+static const uint8_t DEPLACER_ABSOLU = 0xF5;
 static const uint8_t ARRET_URGENCE = 0xF7;
 
 bool canDemarrer() {
@@ -55,7 +56,7 @@ static bool sommeValide(const twai_message_t &m) {
 // Envoie [code, donnees..., somme] et attend la premiere trame valide de
 // cette carte dont le premier octet vaut codeReponse.
 static bool echanger(uint8_t id, uint8_t code, const uint8_t *donnees, size_t n,
-                     uint8_t codeReponse, twai_message_t &rep) {
+                     uint8_t codeReponse, twai_message_t &rep, uint32_t attenteMs = CAN_ATTENTE_MS) {
   twai_message_t vieux;
   for (int i = 0; i < 32 && twai_receive(&vieux, 0) == ESP_OK; i++) {}
 
@@ -72,8 +73,8 @@ static bool echanger(uint8_t id, uint8_t code, const uint8_t *donnees, size_t n,
   if (twai_transmit(&m, pdMS_TO_TICKS(10)) != ESP_OK) return false;
 
   uint32_t debut = millis();
-  while (millis() - debut < CAN_ATTENTE_MS) {
-    if (twai_receive(&rep, pdMS_TO_TICKS(5)) != ESP_OK) continue;
+  while (millis() - debut < attenteMs) {
+    if (twai_receive(&rep, pdMS_TO_TICKS(attenteMs < 5 ? attenteMs : 5)) != ESP_OK) continue;
     if (!rep.rtr && !rep.extd && rep.identifier == id && rep.data[0] == codeReponse &&
         sommeValide(rep))
       return true;
@@ -184,4 +185,17 @@ bool mksArreter(uint8_t id) {
   twai_message_t r;
   return echanger(id, ARRET_URGENCE, nullptr, 0, ARRET_URGENCE, r) && r.data_length_code >= 3 &&
          r.data[1] == 1;
+}
+
+int mksAllerAbsolu(uint8_t id, int32_t points, uint16_t trMin, uint8_t acc, uint32_t attenteMs) {
+  // Vitesse 0 et position 0 ensemble = trame d'arret : jamais de vitesse 0.
+  if (trMin == 0 || points > 8388607 || points < -8388607) return 0;
+  uint32_t brut = (uint32_t)points & 0xFFFFFF;  // entier signe sur 24 bits
+  uint8_t d[6] = {(uint8_t)((trMin >> 8) & 0x0F), (uint8_t)(trMin & 0xFF), acc,
+                  (uint8_t)(brut >> 16), (uint8_t)(brut >> 8), (uint8_t)brut};
+  twai_message_t r;
+  if (!echanger(id, DEPLACER_ABSOLU, d, 6, DEPLACER_ABSOLU, r, attenteMs) || r.data_length_code < 3)
+    return -1;
+  // 1 = commence, 2 = termine, 5 = synchronise ; 0 = echec, 3 = fin de course.
+  return (r.data[1] == 0 || r.data[1] == 3) ? 0 : 1;
 }

@@ -1,0 +1,115 @@
+{
+  "_aide": "Remplacer les formes simples d'un segment par un maillage STL. Voir webapp/LISEZ_MOI.md, section 'Changer le modele 3D'. Exemple : \"2\": {\"maillage\": \"bras.stl\", \"pos\": [0, 0, 0], \"rot\": [0, 0, 0], \"echelle\": 1, \"couleur\": \"corps\"}. Cle facultative \"collision_boite\": [[x, y, z mini], [x, y, z maxi]], dans le repere du fichier STL : seule cette partie du maillage compte pour la detection de collision (webapp/serveur/collisions.py). Sert a ecarter le repere XYZ dessine sur la bride du segment 6, qui n'est pas de la matiere.",
+  "_source": "Maillages exportes de Fusion (arm_final_assembly) par Cowork le 2026-11-23. Reperes et ecarts avec la chaine actuelle : voir webapp/modele/geometrie_cad.json.",
+  "segments": {
+    "0": {
+      "maillage": "segment_0_base.stl",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "echelle": 1,
+      "couleur": "sombre"
+    },
+    "1": {
+      "maillage": "segment_1_tourelle.stl",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "echelle": 1,
+      "couleur": "corps"
+    },
+    "2": {
+      "maillage": "segment_2_bras.stl",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "echelle": 1,
+      "couleur": "corps"
+    },
+    "3": {
+      "maillage": "segment_3_avant_bras_coude.stl",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "echelle": 1,
+      "couleur": "corps"
+    },
+    "4": {
+      "maillage": "segment_4_avant_bras_poignet.stl",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "echelle": 1,
+      "couleur": "corps"
+    },
+    "5": {
+      "maillage": "segment_5_poignet.stl",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "echelle": 1,
+      "couleur": "sombre"
+    },
+    "6": {
+      "maillage": "segment_6_porte_outil.stl",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "echelle": 1,
+      "couleur": "metal",
+      "collision_boite": [
+        [-28.5, -28.5, 36.0],
+        [28.5, 28.5, 55.4]
+      ]
+    }
+  }
+}

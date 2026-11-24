@@ -9,6 +9,7 @@
 | ESP32 principal (puce USB CH340) | moteurs J1, J2, J3 par bus CAN, encodeurs AS5600 des trois articulations | `firmware/` |
 | Carte Waveshare « Servo Driver with ESP32 » (puce USB CP2102) | servos ST3215 de J4, J5, J6 | `firmware_servos/` |
 | PC Linux | coordonne les deux cartes par USB | `tools/` |
+| PC Linux, application web (ajoutée le 2026-11-21) | interface dans le navigateur : articulations, lignes droites, séquences, vue 3D, simulation. Mode d'emploi : `webapp/LISEZ_MOI.md`. Son mode « flux » n'a pas encore été essayé sur le bras | `webapp/` |
 
 | Axe | Mouvement | Actionneur | Mesure de l'angle |
 |---|---|---|---|
@@ -148,7 +149,29 @@ python3 tools/cinematique.py inverse 300 0 200 1 0 0
 
 `directe` donne la position de la bride de l'outil, en millimètres, pour six angles. `inverse` donne tous les jeux d'angles qui amènent la bride au point demandé, l'outil pointant dans la direction donnée (vers le bas par défaut), en indiquant ceux qui respectent les limites.
 
+Depuis le 2026-11-24, le modèle tient compte du décalage latéral de l'avant-bras : son axe est à 12,81 mm du plan de l'axe de J1, le long de l'axe de J2 (mesuré dans le CAD, `webapp/modele/geometrie_cad.json`). Le signe de ce décalage suppose que l'avant du modèle est le +z de Fusion : **à confirmer sur le bras** (`DECALAGE_LATERAL` en tête du fichier). La hauteur de l'épaule est restée à 242,68 mm ; le CAD donne 246,68 mm avec la poulie de J1 rallongée de 4 mm, à reporter une fois cette poulie montée (`HAUTEUR_EPAULE` dans `tools/cinematique.py` et dans `tools/bras.py`).
+
+Le même fichier porte les plafonds physiques des axes (`PLAFONDS_CAD`) : premier contact entre deux pièces dans le CAD, moins 5° (J2 ±95°, J3 ±130°, J5 −94° / +93° ; rien sur J1, J4, J6). Ce ne sont pas des limites de travail : ils ne servent qu'à refuser une limite trop large, la limite utilisée est toujours la plus serrée des deux. Les mêmes plafonds sont écrits dans les deux `config.h` (J2 : 100 → 95 ; J5 : 170 → 93) ; **les cartes ne les appliqueront qu'après un nouveau flash**, pas encore fait.
+
 **Ce modèle n'est pas vérifié sur le bras et ne commande aucun mouvement.** Les longueurs viennent du modèle 3D ; la pose zéro verticale, les sens des axes et le poignet à trois axes concourants sont des hypothèses, écrites en tête du fichier. Les tests prouvent seulement que le calcul est cohérent avec lui-même. Avant de s'en servir pour bouger, il faut comparer quelques poses calculées avec des mesures à la règle sur le bras.
+
+### Balayage des encodeurs : `tools/balayage_encodeurs.py`
+
+À refaire après toute retouche d'un aimant, d'un zéro ou d'une limite de J1 à J3 (ajouté le 2026-11-24).
+
+```
+python3 tools/balayage_encodeurs.py --verifie     # ne bouge pas : diagnostic, limites, plan
+python3 tools/balayage_encodeurs.py               # J1, J2, J3, environ 30 min
+python3 tools/balayage_encodeurs.py J3            # un seul axe
+```
+
+Le programme met le bras à zéro, puis fait parcourir à chaque axe toute sa course par petits pas, dans les deux sens, les autres axes à zéro. À chaque pas il note la position du moteur et l'angle de l'encodeur. Il en tire le jeu (écart entre les deux sens), la justesse de l'encodeur (écart avec le moteur le long de la course) et l'écart de réduction, et les compare au balayage précédent. Résultats dans `logs/balayage_encodeurs/AAAA-MM-JJ_HHhMM/` (`rapport.md`, `mesures.csv`).
+
+- **Jusqu'où il va** : la plus serrée entre la limite apprise sur la carte (déjà 5° en retrait de la position montrée) et le plafond du CAD (premier contact dans les maillages moins 5°), moins 0,5°. Le maillage ne peut que resserrer.
+- **Vitesse** : pas de 5°, puis de 2° dans les 20 derniers degrés, de plus en plus lents à l'approche d'une limite.
+- **Sécurité** : les mouvements passent par la commande `bouge` des cartes, qui refusent toute cible hors limites. Ctrl+C arrête tout, axes tenus. Si un axe est trouvé au-delà de ses limites au départ (bras retombé sur une butée à la coupure), il est d'abord ramené dedans au pas à pas, vers zéro, de 20° au plus.
+
+Mode d'emploi détaillé et lecture des résultats : `.claude/skills/balayage-encodeurs/SKILL.md`.
 
 ## 5. Régler un axe : `tools/jog.py`
 
@@ -199,27 +222,33 @@ Le pas à pas ne connaît que les plafonds de la configuration, pas les limites 
 
 Enregistrées dans la mémoire permanente de chaque carte ; elles survivent à une coupure et à un flash. Ce tableau sert de sauvegarde.
 
+**Zéros de J1 à J3 repris le 2026-11-24** : Jibs a mis le bras droit à la main, moteurs relâchés, et cette position a été enregistrée (anciens, du 2026-11-23 : 3557, 54, 1911). Dans cette position les anciens zéros donnaient J1 −0,79°, **J2 −25,40°**, J3 +1,85° : le zéro de J2 était faux de 25°, cause non établie (zéro du 23 pris bras pas droit, ou aimant de J2 qui a tourné sur son arbre depuis). Si l'écart revient, c'est le capuchon d'aimant de J2 qui glisse. Les limites n'ont pas été réapprises : comptées à partir du zéro, celles de J2 se sont donc déplacées de 25° sur le bras, et sont à revérifier en bout de course avant de s'y fier.
+
+Zéros précédents de J1 à J3 : repris le 2026-11-23, après le rapprochement des aimants (anciens : 1166, 1486, 1096). Les limites de J1 à J3 ci-dessous datent d'avant : Jibs a décidé le 2026-11-23 de les garder telles quelles (elles sont comptées à partir du zéro). Elles n'ont pas été revérifiées en bout de course depuis.
+
 | Axe | Zéro | Limite basse | Limite haute | Sens positif |
 |---|---|---|---|---|
-| J1 | 1166 | -97,48° | +106,09° | antihoraire, bras au nord et NEMA17 au sud |
-| J2 | 1486 | -94,49° | +94,58° | le bras descend |
-| J3 | 1096 | -121,56° | +117,87° | le bras descend |
-| J4 | 2660 | -180° | +180° | pas encore relevé |
-| J5 | 1216 | -90,36° | +91,86° | pas encore relevé |
-| J6 | 1116 | -180° | +180° | pas encore relevé |
+| J1 | 3566 | -97,48° | +106,09° | antihoraire, bras au nord et NEMA17 au sud |
+| J2 | 3861 | -94,49° | +94,58° | le bras descend |
+| J3 | 1890 | -121,56° | +117,87° | le bras descend |
+| J4 | 2048 | -180° | +180° | pas encore relevé |
+| J5 | 2048 | -90,36° | +91,86° | à l'envers du modèle : un J5 négatif plie l'outil vers l'avant (relevé le 2026-11-24) |
+| J6 | 2048 | -180° | +180° | pas encore relevé |
 
 Pour tout remettre, envoyer sur la carte concernée :
 
 ```
-zero J1 1166        limites J1 -97.48 106.09
-zero J2 1486        limites J2 -94.49 94.58
-zero J3 1096        limites J3 -121.56 117.87
-zero J4 2660        limites J4 -180 180
-zero J5 1216        limites J5 -90.36 91.86
-zero J6 1116        limites J6 -180 180
+zero J1 3566        limites J1 -97.48 106.09
+zero J2 3861        limites J2 -94.49 94.58
+zero J3 1890        limites J3 -121.56 117.87
+zero J4 2048        limites J4 -180 180
+zero J5 2048        limites J5 -90.36 91.86
+zero J6 2048        limites J6 -180 180
 ```
 
-Sans recentrage des servos (section 8), J4 ne va en réalité que de -180° à +124°, et J6 de -96° à +180°.
+Zéros de J4 à J6 repris le 2026-11-23, poignet droit d'après Jibs (anciens : 2660, 1216, 1116) ; limites inchangées, non revérifiées. Zéro de J6 retouché à la main par Jibs le 2026-11-24 : 553 → 577 (2,1°). **Zéros du poignet repris le 2026-11-24**, servos relâchés et poignet remis droit à la main par Jibs : J4 1672 → 631 (l'ancien zéro était faux de 91,5°), J5 361 → 360, J6 inchangé à 577. **Servo de J5 recentré le même jour** (`centre J5`, première utilisation, réussie) : le poignet droit est maintenant au milieu de l'échelle du servo, zéro de J5 = 2048, décalage interne du servo −1602. À vérifier après une coupure du 12 V : si J5 ne lit plus 0° poignet droit, refaire `centre J5`.
+
+**Les trois servos du poignet ont été recentrés le 2026-11-24** (`centre J5`, puis `centre J6` et `centre J4`) : poignet droit, chacun est au milieu de son échelle (zéro 2048) et dispose d'environ 178° de chaque côté. J6 a d'abord été tourné à la main par Jibs d'un quart de tour (lu 270,8°, soit −89,2°) : son zéro est là. Décalages internes des servos : J4 −1333, J5 −1602, J6 +1695. Ces zéros ne se remettent pas avec `zero Jx valeur` seul : ils supposent le décalage du servo. Si un servo ne lit plus 0° poignet droit après une coupure du 12 V, refaire `centre` sur cet axe. `LIMITES` dans `tools/cinematique.py` suit : J4 et J6 de −178° à +178°.
 
 ## 7. Commandes des firmwares
 
@@ -244,6 +273,7 @@ Les deux cartes se pilotent par le port série, à 115200 bauds, une commande pa
 | `bouge <a> <b> <c> [t=S]` | mouvement des trois axes de la carte ; `=` pour un axe inchangé |
 | `duree <a> <b> <c>` | ne bouge pas : vérifie l'ordre et donne sa durée minimale |
 | `centre <axe>` | carte des servos seulement : recentre un servo (section 8) |
+| `flux` | mode flux : le PC envoie des consignes en continu (`c <t_ms> <a> <b> <c>`), la carte les suit sans arrêt et corrige en continu ; `stop` en sort. Utilisé par `webapp/`. Protocole : `firmware/include/flux.h`. Ajouté le 2026-11-21, **pas encore essayé sur le bras** |
 
 Réponses : `DIAG;élément;OK|AVERT|ERREUR;détail`, `ETAT;axe;…`, et pour tout mouvement une ligne finale `REP;ok;…` ou `REP;refus;…` qui donne les angles et la raison.
 
@@ -268,11 +298,34 @@ Vitesses actuelles : 60 tr/min à l'arbre moteur pour J1 à J3, soit environ 10�
 ## 8. Limites connues et points ouverts
 
 - **Vitesse de J2.** À 150 tr/min, J2 ne tenait plus pendant un grand mouvement dans les positions très chargées, et le bras tombait. Cause non établie. Tout est plafonné à 60 tr/min, vitesse à laquelle il tient.
-- **Aimants des encodeurs trop loin** sur J1, J2 et J3. Les lectures sont stables mais la justesse est dégradée. À rapprocher vers 1,5 mm, puis refaire les zéros.
-- **Plage des servos.** Un ST3215 couvre un tour mais ne franchit pas son passage de 4095 à 0. La commande `centre <axe>` déplace cette plage pour la centrer sur la position actuelle ; elle écrit dans la mémoire du servo et **n'a jamais été essayée**. Après un recentrage, le zéro de l'axe est à refaire.
+- **Aimants des encodeurs : maintenant trop près (à faire).** Les porte-aimants rallongés ont été montés le 2026-11-23 (+5 mm sur J1, +2 mm sur J2 et J3). Les trois encodeurs répondent sans alerte et sans lecture ratée, mais leur gain automatique est presque au minimum, signe d'un champ trop fort. Le gain va de 0 à 128 ; la datasheet de l'AS5600 demande de régler la distance pour être au milieu, vers 64. Avant le changement il était à 128 avec l'alerte « trop loin ».
+
+  | Axe | Pièce qui porte l'aimant | Gain relevé le 2026-11-23 | À faire |
+  |---|---|---|---|
+  | J1 (base) | cale d'aimant en variante **+5 mm** (19 mm), imprimée et collée ; ce n'est pas `Base_J1_AS5600_Magnet_Spacer_plus2mm` (correction du 2026-11-24, d'après Cowork) | 5 à 7 | reculer l'aimant de 0,5 à 1 mm |
+  | J2 (épaule) | capuchon `Shoulder_J2_Magnet_Cap_plus2mm` | 6 à 7 | reculer l'aimant de 0,5 à 1 mm |
+  | J3 (coude) | capuchon `Elbow_J3_Preload_Cap_plus2mm` | 2, au bord de l'alerte « trop près » | reculer l'aimant d'environ 1 mm, en priorité |
+
+  De nouveaux porte-aimants plus courts sont en cours d'impression (noté le 2026-11-24, détail dans `mechanics/REPRINT_LOG.md`) : J1 18,25 mm (−0,75 mm), J2 5,4 mm (−1 mm), J3 13 mm (−1 mm). Sur J2, l'aimant touche presque le capteur avec le capuchon actuel. Après leur montage : relire les gains avec `diag` et refaire les zéros de J1, J2 et J3.
+
+  Les distances sont des estimations (quelques millimètres de plus ont fait passer d'un extrême à l'autre) : retoucher, relire le gain avec `diag`, viser entre 40 et 90. Après toute retouche d'un aimant, refaire le zéro de cet axe. Le gain ne dit rien du centrage ni de l'inclinaison de l'aimant, qui comptent le plus pour la justesse : à contrôler par un balayage moteur contre encodeur. Pas urgent : le bras est utilisable en l'état.
+- **Balayage des encodeurs du 2026-11-24** (`tools/balayage_encodeurs.py`, rapports dans `logs/balayage_encodeurs/2026-11-24_01h12` et `_01h24`), fait juste après la reprise des zéros, gains AS5600 de 6, 8 et 2 :
+
+  | Axe | Course balayée | Jeu | Justesse de l'encodeur (droite retirée) | Réduction vue par l'encodeur |
+  |---|---|---|---|---|
+  | J1 | −97,0° à +105,6° | 1,73° en moyenne (0,97 à 2,10) | 0,71° au pire, 0,31° efficace | 36,22 pour 36,25 |
+  | J3 | −121,1° à +117,4° | 0,22° en moyenne (0,03 à 0,48) | 0,91° au pire, 0,40° efficace | 36,06 pour 36 |
+  | J2 | −84,5° à +84,6° (10° de retrait) | environ 3°, visible comme une marche quand le bras passe la verticale | environ 0,9° au pire, glissement retiré | non concluant (faussé par la marche du jeu) |
+
+  Les réductions de conception de J1 et J3 sont donc confirmées à mieux que 0,2 %.
+- **J2 a glissé sous la charge (2026-11-24, à voir).** Pendant ce balayage, à 55° (bras penché), l'épaule est descendue toute seule de 9,6° en une seconde environ, entre deux pas, sans que le moteur bouge (compteur de la carte inchangé) : le glissement est entre le moteur et l'articulation (courroie qui saute, poulie qui tourne sur son arbre, réducteur). Une seule fois sur tout le balayage. Le firmware n'a rien signalé : sa surveillance au repos n'avait pas eu le temps d'agir. Le script de balayage s'arrête maintenant sur un tel glissement. À contrôler : tension de la courroie de J2, vis de pression des poulies.
+- **Mode flux après un axe relâché et déplacé à la main (2026-11-24, hypothèse à confirmer).** Après `libre` sur J1 à J3, bras remis droit à la main, `tiens` puis reprise des zéros, le mode flux de la webapp a fait dériver J2 de −12° en six essais, chacun arrêté par les sécurités de la carte (« moteur et encodeur divergent de 12 deg », « écart de 5 deg entre la consigne et l'encodeur »). Entre les essais le moteur tenait parfaitement, et `bouge` avait fonctionné juste avant sur ±84°. Explication la plus probable, non prouvée : le flux est le seul à donner des ordres en position absolue (F5) aux cartes Makerbase ; `bouge` et le pas à pas donnent des ordres relatifs (F4). Après un déplacement à la main moteur désactivé, la référence absolue de la carte ne correspondrait plus au compteur qu'on relit (31H), et le moteur part vers une cible décalée de ce déplacement (25° sur J2). **En attendant : après tout `libre` suivi d'un déplacement à la main, couper et remettre le 24 V (bras soutenu) avant d'utiliser le mode flux.** Correction possible dans le firmware : recaler la carte au moment du `tiens`.
+- **Sens de J6 à l'essai, sens de J4 non vérifié (2026-11-24).** `SIGNES` dans `tools/cinematique.py` : J5 = −1 (constaté par Jibs), J6 = −1 à l'essai (la tête de l'outil tournait mal pendant les lignes droites), J4 = +1 jamais vérifié. À confirmer en regardant si la tête de l'outil garde son orientation pendant `sequences/carre_3_cotes.seq`.
+- **Mouvement saccadé en mode flux (2026-11-24, ouvert).** Constaté par Jibs sur `carre_3_cotes`. D'après la télémétrie : consignes du PC régulières (20 ms, aucun retard), écart de suivi inférieur à 1° sur tous les axes ; les servos J5 et J6 avancent par à-coups (0,2 à 0,4° toutes les 0,1 à 0,4 s) aux faibles vitesses demandées (1 à 5°/s). Pour J1 à J3, les encodeurs sont trop grossiers pour conclure ; piste : `FLUX_ACCELERATION = 0` dans `firmware/include/config.h`. Essai sans flash : rejouer avec l'allure à 100 %. Toute correction de fond demande un flash.
+- **Plage des servos.** Un ST3215 couvre un tour mais ne franchit pas son passage de 4095 à 0. La commande `centre <axe>` déplace cette plage pour la centrer sur la position actuelle ; elle écrit dans la mémoire du servo. Essayée pour la première fois le 2026-11-24 sur J5, avec succès (position 361 → 2048, zéro reposé automatiquement, limites gardées) ; par prudence le servo avait été relâché juste avant (`libre J5`), poignet tenu à la main. Refaite le même jour sur J6 et J4, avec succès. On ne sait pas encore si le recentrage survit à une coupure du 12 V.
 - **Jeu mécanique.** Il est corrigé à l'arrivée, pas pendant le trajet. J2 a environ 2° de jeu.
 - **Jeu en aval des servos.** Rien ne mesure l'articulation elle-même sur J4 à J6.
-- **Collisions.** Seul le garde-fou de hauteur existe. Pas de détection de collision du bras avec lui-même.
+- **Collisions.** `tools/bras.py` n'a que le garde-fou de hauteur. L'application web détecte en plus, depuis le 2026-11-24, les collisions du bras avec lui-même, la base et la table, à partir des maillages du CAD (`webapp/LISEZ_MOI.md`, section 9). Cette détection ne voit ni les câbles, ni un outil monté, ni les objets autour, et repose sur un modèle non vérifié sur le bras.
 - **Trajectoires.** Le bras va de pose en pose en s'arrêtant à chacune. Le mouvement fluide et la trajectoire de l'outil en ligne droite ne sont pas faits. La cinématique existe (`tools/cinematique.py`) mais n'est pas vérifiée sur le bras et ne commande rien.
 - **Moteur et encodeur en léger désaccord sur les grands trajets.** Avec les réductions de conception (J1 36,25, J2 88,33, J3 36), il reste 2 à 3 % d'écart entre le moteur et l'encodeur d'articulation sur un grand trajet (2,4° sur 95° de J3), attribué à la justesse des AS5600 tant que leurs aimants sont trop loin. Le firmware suit l'encodeur et corrige à l'arrivée. Avec l'ancienne réduction de J3 (37,8, mesurée à l'encodeur), l'écart atteignait 7 à 8°.
 - **Carte de J2.** Elle n'envoie plus son message de fin de déplacement ; le firmware ne s'en sert plus. Son plafond de courant a été monté à 5200 mA au menu, le maximum de la carte.
@@ -301,15 +354,18 @@ Le programme d'usine de la carte Waveshare est sauvegardé dans `bringup/06_serv
 python3 -m unittest discover -s tools -p "test_*.py"
 ```
 
-Vingt-six tests. Ils couvrent l'analyse des séquences, le garde-fou de hauteur, le fichier de poses, la lecture des réponses des cartes, le refus des commandes mal formées, et la cinématique (positions connues, aller-retour directe / inverse sur 2000 poses aléatoires, singularités, points hors d'atteinte).
+Pour l'application web : `python3 -m unittest discover -s webapp/tests -t webapp` (35 tests, environ 1 min, voir `webapp/LISEZ_MOI.md`).
+
+Pour `tools/` : quarante-cinq tests (dont le balayage des encodeurs, sur un bras simulé). Ils couvrent l'analyse des séquences, le garde-fou de hauteur, le fichier de poses, la lecture des réponses des cartes, le refus des commandes mal formées, et la cinématique (positions connues, aller-retour directe / inverse sur 2000 poses aléatoires, singularités, points hors d'atteinte).
 
 ### Organisation des dossiers
 
 | Dossier | Contenu |
 |---|---|
-| `firmware/` | firmware de l'ESP32 principal : `mks_can` (cartes Makerbase), `encodeurs`, `zero` (zéros et limites), `autodiag`, `jog` (pas à pas), `mouvement` (commande `bouge`), `main` (commandes série) |
-| `firmware_servos/` | firmware de la carte des servos : `sts` (protocole des servos), `memoire` (zéros et limites), `mouvement` (pas à pas et `bouge`), `main` |
-| `tools/` | `bras.py` (six axes, poses, séquences), `jog.py` (pas à pas aux flèches), `commande.py` (commande brute), `cinematique.py` (calcul seul), `test_bras.py`, `test_cinematique.py` |
+| `firmware/` | firmware de l'ESP32 principal : `mks_can` (cartes Makerbase), `encodeurs`, `zero` (zéros et limites), `autodiag`, `jog` (pas à pas), `mouvement` (commande `bouge`), `flux` (consignes continues), `main` (commandes série) |
+| `firmware_servos/` | firmware de la carte des servos : `sts` (protocole des servos), `memoire` (zéros et limites), `mouvement` (pas à pas et `bouge`), `flux` (consignes continues), `main` |
+| `tools/` | `bras.py` (six axes, poses, séquences), `jog.py` (pas à pas aux flèches), `commande.py` (commande brute), `cinematique.py` (calcul seul), `balayage_encodeurs.py` (moteur contre encodeur), et leurs tests `test_*.py` |
+| `webapp/` | application web : `serveur/` (Python), `interface/` (navigateur), `modele/` (apparence 3D), `tests/` |
 | `poses/`, `sequences/` | poses enregistrées et séquences |
 | `logs/` | journaux de `bras.py` |
 | `bringup/` | les programmes d'essai du 2026-11-17, un par étape de la mise en route |

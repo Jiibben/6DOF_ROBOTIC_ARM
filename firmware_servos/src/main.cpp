@@ -28,15 +28,19 @@
 //                         option "t=<secondes>" en dernier : duree du trajet
 //   duree <j4> <j5> <j6>  ne bouge pas : verifie l'ordre et donne la duree
 //                         minimale du trajet
-// Pendant un mouvement, tout caractere recu arrete les servos.
+//   flux                  mode flux : consignes continues du PC (application
+//                         web, webapp/) ; protocole dans include/flux.h.
+//                         "stop" en sort. Les servos restent tenus.
+// Pendant un mouvement "bouge" ou un pas, tout caractere recu arrete les servos.
 
 #include <Arduino.h>
 #include "config.h"
+#include "flux.h"
 #include "memoire.h"
 #include "mouvement.h"
 #include "sts.h"
 
-static const char *IDENTITE = "bras6dof-servos 0.1 (ST3215 J4-J6)";
+static const char *IDENTITE = "bras6dof-servos 0.2 (ST3215 J4-J6, flux)";
 static bool diagOk = false;
 
 static int axeNomme(const String &nom) {
@@ -235,13 +239,19 @@ static void traiter(String ligne) {
       bouge[i] = true;
     }
     mouvementAller(cible, bouge, diagOk, duree, verifier);
+  } else if (ligne == "flux") {
+    fluxExecuter(diagOk);
+  } else if (ligne == "stop") {
+    Serial.println("REP;ok;;pas de flux en cours");
+  } else if (ligne.startsWith("c ")) {
+    // Consigne arrivee apres la sortie du flux : ignoree.
   } else if (ligne.startsWith("libre ")) {
     int i = axeNomme(ligne.substring(6));
     if (i < 0) Serial.println("LIBRE;REFUS : nommer l'axe, ex. libre J6");
     else Serial.printf("LIBRE;%s;%s\n", AXES[i].nom, stsCouple(AXES[i].id, false) ? "libere" : "pas de reponse");
     Serial.println("LIBRE;fin");
   } else if (ligne.length() > 0) {
-    Serial.println("commandes : qui | diag | etat | tiens [axe] | libre <axe> | centre <axe> | zeros | zero [axe [valeur]] | limites [axe min max] | jog <axe> | pas <deg> | va <deg> | limite min|max | fin | bouge <j4> <j5> <j6> [t=s] | duree <j4> <j5> <j6>");
+    Serial.println("commandes : qui | diag | etat | tiens [axe] | libre <axe> | centre <axe> | zeros | zero [axe [valeur]] | limites [axe min max] | jog <axe> | pas <deg> | va <deg> | limite min|max | fin | bouge <j4> <j5> <j6> [t=s] | duree <j4> <j5> <j6> | flux");
   }
 }
 
@@ -262,7 +272,7 @@ void setup() {
     }
   }
   autodiagnostic();
-  Serial.println("commandes : qui | diag | etat | tiens [axe] | libre <axe> | centre <axe> | zeros | zero [axe [valeur]] | limites [axe min max] | jog <axe> | pas <deg> | va <deg> | limite min|max | fin | bouge <j4> <j5> <j6> [t=s] | duree <j4> <j5> <j6>");
+  Serial.println("commandes : qui | diag | etat | tiens [axe] | libre <axe> | centre <axe> | zeros | zero [axe [valeur]] | limites [axe min max] | jog <axe> | pas <deg> | va <deg> | limite min|max | fin | bouge <j4> <j5> <j6> [t=s] | duree <j4> <j5> <j6> | flux");
 }
 
 void loop() {

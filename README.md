@@ -29,6 +29,8 @@ EPFL BA5 project.
 ├── firmware_servos/        Waveshare board: J4–J6 servos
 ├── tools/                  PC tools (bras.py, jog.py, commande.py,
 │                           cinematique.py, tests) and update_bom.py
+├── webapp/                 browser app: joint and straight-line control, 3D
+│                           view, simulation (see webapp/LISEZ_MOI.md)
 ├── bringup/  poses/  sequences/  logs/
 ├── LLM_HANDOFF_firmware/   CLAUDE.md, FIRMWARE_PLAN.md, Cowork update notes
 └── software/               research/ = October research notes (still useful);

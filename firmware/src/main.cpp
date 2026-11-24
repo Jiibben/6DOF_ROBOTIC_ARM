@@ -35,7 +35,10 @@
 //   va <degres>           va a cet angle d'articulation
 //   limite min|max        la position actuelle devient la limite
 //   fin                   fin de seance ; l'axe reste tenu sur place
-// Pendant un mouvement, tout caractere recu arrete le moteur.
+//   flux                  mode flux : consignes continues du PC (application
+//                         web, webapp/) ; protocole dans include/flux.h.
+//                         "stop" en sort. Les moteurs restent tenus.
+// Pendant un mouvement "bouge" ou un pas, tout caractere recu arrete le moteur.
 // Outil PC pour piloter aux fleches : tools/jog.py.
 // Remise a zero : amener le bras tout droit aux fleches (moteurs tenus),
 // attendre qu'il soit immobile, puis envoyer "zero".
@@ -44,12 +47,13 @@
 #include "autodiag.h"
 #include "config.h"
 #include "encodeurs.h"
+#include "flux.h"
 #include "jog.h"
 #include "mks_can.h"
 #include "mouvement.h"
 #include "zero.h"
 
-static const char *IDENTITE = "bras6dof-principal 0.1 (CAN J1-J3 + encodeurs)";
+static const char *IDENTITE = "bras6dof-principal 0.2 (CAN J1-J3 + encodeurs, flux)";
 
 // Vrai si le dernier autodiagnostic n'a trouve aucune erreur. Servira a
 // refuser les mouvements quand ils existeront.
@@ -303,6 +307,12 @@ static void traiter(String ligne) {
     jogLimite(1);
   } else if (ligne == "fin") {
     jogFin();
+  } else if (ligne == "flux") {
+    fluxExecuter(diagOk);
+  } else if (ligne == "stop") {
+    Serial.println("REP;ok;;pas de flux en cours");
+  } else if (ligne.startsWith("c ")) {
+    // Consigne arrivee apres la sortie du flux : ignoree.
   } else if (ligne.startsWith("libre ") || ligne == "libre") {
     // Un seul axe a la fois, nomme explicitement.
     String nom = ligne.substring(5);
@@ -331,7 +341,7 @@ static void traiter(String ligne) {
   } else if (ligne == "zero" || ligne.startsWith("zero ")) {
     commandeZero(ligne);
   } else if (ligne.length() > 0) {
-    Serial.println("commandes : qui | diag | etat | libre <axe> | tiens [axe] | zeros | zero [axe [valeur]] | limites [axe min max] | bouge <j1> <j2> <j3> [t=s] | duree <j1> <j2> <j3> | jog <axe> | pas <deg> | va <deg> | limite min|max | fin");
+    Serial.println("commandes : qui | diag | etat | libre <axe> | tiens [axe] | zeros | zero [axe [valeur]] | limites [axe min max] | bouge <j1> <j2> <j3> [t=s] | duree <j1> <j2> <j3> | jog <axe> | pas <deg> | va <deg> | limite min|max | fin | flux");
   }
 }
 
@@ -351,7 +361,7 @@ void setup() {
     presente[i] = mksLireActive(AXES[i].idCan, active);
   }
   lancerDiag();
-  Serial.println("commandes : qui | diag | etat | libre <axe> | tiens [axe] | zeros | zero [axe [valeur]] | limites [axe min max] | bouge <j1> <j2> <j3> [t=s] | duree <j1> <j2> <j3> | jog <axe> | pas <deg> | va <deg> | limite min|max | fin");
+  Serial.println("commandes : qui | diag | etat | libre <axe> | tiens [axe] | zeros | zero [axe [valeur]] | limites [axe min max] | bouge <j1> <j2> <j3> [t=s] | duree <j1> <j2> <j3> | jog <axe> | pas <deg> | va <deg> | limite min|max | fin | flux");
 }
 
 void loop() {

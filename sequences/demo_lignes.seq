@@ -1,0 +1,25 @@
+# Demonstration des lignes droites : un rectangle horizontal, puis une
+# montee et une descente verticales, outil vers le bas.
+#
+# A jouer depuis l'application web (webapp/) : l'instruction "ligne" n'est
+# pas connue de tools/bras.py. Les etapes sont enchainees sans arret, les
+# coins du rectangle sont arrondis ; "attends" immobilise le bras.
+# Points en mm, dans le repere du modele (X vers l'avant, Z vers le haut).
+# MODELE NON VERIFIE SUR LE BRAS : a essayer d'abord en simulation.
+
+angles 0 35 75 0 -70 0    # pose de travail : outil vers le bas, en X=337 Z=225
+                          # (J5 negatif depuis le 2026-11-24 : il tourne a l'envers du modele)
+attends 0.5
+
+ligne 277  120 225 v=40   # rectangle de 80 x 240 mm
+ligne 357  120 225 v=40
+ligne 357 -120 225 v=40
+ligne 277 -120 225 v=40
+ligne 337    0 225 v=40
+attends 0.5
+
+ligne 337 0 305 v=30      # montee et descente de 80 mm
+ligne 337 0 225 v=30
+attends 0.5
+
+pose droit

@@ -35,8 +35,10 @@ struct Axe {
 
 static const Axe AXES[] = {
     // nom  id  type canal reduction lecture encodeur plafond
-    // Plafonds : J1 decide par Jibs (2026-11-18), J2 et J3 = courses du
-    // modele 3D (FIRMWARE_PLAN.md, section 12).
+    // Plafonds : J1 decide par Jibs (2026-11-18). J2 et J3 = premier contact
+    // entre deux pieces dans le CAD moins 5 degres (J2 : 100,5 -> 95 ; J3 :
+    // 135 -> 130 ; webapp/modele/geometrie_cad.json, 2026-11-24). J2 valait
+    // 100 jusqu'au 2026-11-24.
     // Reductions : valeurs de CONCEPTION (reducteur x poulies), exactes par
     // construction, retenues le 2026-11-18 a la place des valeurs mesurees a
     // l'encodeur (37,2 / 87,2 / 37,8), dont l'ecart vient surtout de la
@@ -46,7 +48,7 @@ static const Axe AXES[] = {
     //        donne 87 a 89. Le guide de montage dit 42 dents, soit 70 : ancien)
     //   J3 : 10 x 72 / 20  = 36     (mechanics/ASSEMBLY_GUIDE.md, confirme par Jibs)
     {"J1", 1, 2, 5, 36.25f, +1, -1, 180.0f},
-    {"J2", 2, 4, 6, 88.33f, +1, +1, 100.0f},
+    {"J2", 2, 4, 6, 88.33f, +1, +1, 95.0f},
     {"J3", 3, 4, 7, 36.0f, -1, -1, 130.0f},
 };
 static const size_t NB_AXES = sizeof(AXES) / sizeof(AXES[0]);
@@ -139,3 +141,44 @@ static const float MVT_CORRECTION_MAX_DEG = 5.0f;
 static const float MVT_CORRECTION_PART = 0.10f;
 static const uint8_t MVT_CORRECTION_PASSES = 2;
 static const uint16_t MVT_VITESSE_CORRECTION_TR_MIN = 20;
+
+// --- Mode flux (commande "flux") : consignes continues du PC ---
+// Utilise par l'application web (webapp/). Le PC envoie une consigne
+// d'angles horodatee toutes les 20 ms ; le firmware les joue avec un petit
+// retard, en interpolant, et corrige en continu d'apres les encodeurs.
+// Meme loi et memes noms que dans webapp/serveur/faux_bras.py, ou elle a
+// ete essayee en simulation. JAMAIS ESSAYE SUR LE BRAS au 2026-11-21 :
+// toutes ces valeurs sont des valeurs de depart, A CONFIRMER.
+static const uint32_t FLUX_PERIODE_MS = 20;       // un cycle de suivi
+static const uint32_t FLUX_RETARD_MS = 120;       // retard de lecture des consignes
+static const uint32_t FLUX_AVANCE_MS = 60;        // cible du moteur : la consigne dans 60 ms
+static const uint32_t FLUX_SILENCE_MS = 400;      // sans consigne du PC : arret et tenue
+static const size_t FLUX_TAMPON = 24;             // consignes gardees en memoire
+// Vitesse envoyee a la carte = vitesse de la consigne + FLUX_GAIN_SUIVI x
+// ecart de position du moteur (1/s). Le moteur ne rattrape donc jamais sa
+// cible en cours de route : pas d'a-coups.
+static const float FLUX_GAIN_SUIVI = 6.0f;
+// Plafond de la vitesse envoyee : celle a laquelle J2 tient partout.
+static const uint16_t FLUX_VITESSE_MAX_TR_MIN = MVT_VITESSE_MAX_TR_MIN;
+// Variation maximale de la vitesse envoyee d'un cycle au suivant.
+static const float FLUX_PAS_VITESSE_TR_MIN = 3.0f;
+// Rampe de la carte pendant le flux : 236 = 1000 tr/min/s. La douceur vient
+// des consignes du PC, pas de la carte ; une rampe lente (2) ferait freiner
+// le moteur avant chaque cible intermediaire. Si le mouvement est hache,
+// essayer 0 (pas de rampe).
+static const uint8_t FLUX_ACCELERATION = 236;
+// Rattrapage continu : l'ecart entre la consigne et l'encodeur de
+// l'articulation decale peu a peu la cible du moteur (1/s). 0 = suivre le
+// moteur seul, sans se recaler sur l'encodeur.
+static const float FLUX_GAIN_CORRECTION = 2.0f;
+static const float FLUX_BANDE_CORRECTION_DEG = 0.10f;  // ecart ignore
+// Decalage maximal accumule : au-dela, moteur et encodeur divergent.
+static const float FLUX_CORRECTION_MAX_DEG = 12.0f;
+static const float FLUX_ECART_DEPART_DEG = 2.0f;   // premiere consigne : pres de la position
+static const float FLUX_ERREUR_MAX_DEG = 5.0f;     // ecart consigne / encodeur = arret
+static const float FLUX_SURVITESSE = 1.25f;        // consigne refusee au-dela de vmax x 1,25
+static const float FLUX_SAUT_ENCODEUR_DEG = 3.0f;  // saut entre deux lectures = lecture rejetee
+static const int32_t FLUX_BANDE_POINTS = 20;       // a l'arret : pas d'ordre en dessous
+static const uint32_t FLUX_ATTENTE_CAN_MS = 6;     // accuse d'un ordre F5
+static const uint8_t FLUX_ECHECS_MAX = 5;          // lectures ratees de suite = arret
+static const uint8_t FLUX_TELEMETRIE_TOUS_LES = 2; // une ligne "T;" tous les 2 cycles

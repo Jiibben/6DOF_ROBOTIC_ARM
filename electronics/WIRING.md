@@ -387,3 +387,14 @@ counts are the installed set. Two notes for later:
    check it answers at 500 kbit/s before adding the next.
 8. Plug the servo chain last; verify servo IDs 4–6 respond at 12 V (J4 = ID 4, J5 = ID 6, J6 = ID 5). If
    nothing answers, swap the TX/RX wires at the adapter before anything else.
+
+## Mechanical mounting (2026-11-23)
+
+- The TCA9548A I2C multiplexer is currently soldered on a 64 x 42 mm veroboard (not a standalone module on the plate). The veroboard sits in a printed socket (`Electronics_Veroboard_Socket_64x42.stl`). A future PCB must include a slot for the mux.
+- The ESP32 sits pins up in a printed socket (`Electronics_ESP32_Socket_PinsUp.stl`).
+- Both sockets are screwed from above with countersunk M3 screws into M3 threads tapped in the 3 mm aluminium plate. Hole table: `mechanics/lasercut/Electronics_Plate_trous.md`.
+- The CAN module (29.5 x 11 mm) and the buck converter (44 x 21 mm) each sit in a printed socket, same fixing as above.
+- The Waveshare servo board sits on 4 threaded M2.5 standoffs, screwed from below the plate.
+- AS BUILT: the inline fuse holders (10 A on 24 V, 7.5 A on 12 V) described in this document are NOT fitted. The only overcurrent protection is the current limit of the two power supplies.
+- AS BUILT: 4 Wago connectors only (24V+, 24V-, 12V+, 12V-), not screwed to the plate.
+- Electrical wiring is unchanged.

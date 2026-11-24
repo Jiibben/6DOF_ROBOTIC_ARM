@@ -44,3 +44,11 @@ bool mksDeplacerRelatif(uint8_t id, int32_t points, uint16_t trMin, uint8_t acc)
 bool mksAttendreFin(uint8_t id, uint32_t delaiMs, uint8_t &code, bool &interrompu);
 // Arret immediat ; le moteur reste active et tient sa position.
 bool mksArreter(uint8_t id);
+
+// Deplacement vers une position absolue, dans l'echelle des ORDRES
+// (= signeLecture x lecture 31H, essais du 2026-11-17, FIRMWARE_PLAN.md
+// section 19). La carte accepte un nouvel ordre pendant le mouvement : la
+// cible et la vitesse changent a la volee (manuel, F5H).
+// Renvoie 1 = accepte, 0 = refuse par la carte, -1 = pas d'accuse dans le
+// delai (attenteMs).
+int mksAllerAbsolu(uint8_t id, int32_t points, uint16_t trMin, uint8_t acc, uint32_t attenteMs);

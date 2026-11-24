@@ -1,0 +1,27 @@
+# Trois cotes d'un carre autour du bras, outil vers le bas : le cote droit,
+# le devant, le cote gauche. Le quatrieme cote (derriere) n'est pas fait :
+# J1 ne fait pas le tour, pour ne pas enrouler les cables.
+#
+# Carre de 500 mm de cote centre sur l'axe de J1, a 180 mm de haut. L'outil
+# passe donc a 250 mm de l'axe au milieu des cotes et a 354 mm dans les
+# coins, pour 430 mm de portee maximale outil vers le bas. Plus petit, le
+# coude devrait se plier au-dela de sa limite (J3 est deja a 110 degres au
+# depart, pour une limite a 117,87).
+#
+# A jouer depuis l'application web (webapp/) : "ligne" n'est pas connue de
+# tools/bras.py. Les coins sont arrondis, "attends" immobilise le bras.
+# Courses pendant la sequence : J1 de -93 a +87, J2 jusqu'a 44, J3 jusqu'a
+# 110, J5 jusqu'a -64, J6 de -87 a +93 (il compense J1 pour que la tete de
+# l'outil garde son orientation). J4 ne bouge pas.
+# Points en mm, dans le repere du modele (X vers l'avant, Y a gauche).
+# MODELE NON VERIFIE SUR LE BRAS : a essayer d'abord en simulation.
+
+angles -92.9 19.6 109.9 0 -50.5 92.9   # a droite du bras : X=0 Y=-250 Z=180
+attends 0.5
+
+ligne 250 -250 180 v=40   # cote droit, vers l'avant
+ligne 250  250 180 v=40   # le devant, de droite a gauche
+ligne   0  250 180 v=40   # cote gauche, retour a la hauteur de l'axe
+attends 0.5
+
+pose droit

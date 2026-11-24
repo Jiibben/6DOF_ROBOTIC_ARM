@@ -16,29 +16,21 @@ Suivi en deux temps (regle de Jibs du 2026-11-18) : quand Jibs lance une piece, 
 | Base J1 | `petg/Base_J1_Belt_Tension_Anchor.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
 | Base J1 | `petg/Base_J1_AS5600_Magnet_Spacer.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
 | Base J1 | `petg/Base_J1_AS5600_Spider_Bracket.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
-| Base | `petg/Base_Electronics_Spacer_Block_40x40x20_x4.stl` | 4 |  |  |  |  | [ ] | [ ] |  |
+| Base | `petg/Base_Electronics_Spacer_Block_40x40x35_x4.stl` | 4 | non | **oui** |  | a l'envers (face cote profile sur le plateau), sans supports | [ ] | [ ] | 2026-11-23 : cales de 35 mm au lieu de 20, lamage M4 de 21 mm, memes vis. Voir `REPRINT_LOG.md`. |
 | Base (TPU) | `tpu/Base_TPU_Foot_D26x6_x4.stl` | 4 |  |  |  |  | [ ] | [ ] |  |
 | Epaule J2 | `petg/Shoulder_J2_AS5600_Encoder_Bracket.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
 | Epaule J2 | `petg/Shoulder_J2_Pulley_53T_bore20.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
 | Epaule J2 | `petg/Shoulder_J2_Clamp_Collar_Half_x2.stl` | 2 |  |  |  |  | [ ] | [ ] |  |
 | Epaule J2 | `petg/Shoulder_J2_Magnet_Cap.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
-| Epaule J2 | `petg/Shoulder_J2_Tensioner_Cam_Core_6804.stl` | 1 |  | **oui** |  |  | [ ] | [ ] | demande du 2026-11-18 (tendeur d'epaule complet) |
-| Epaule J2 | `petg/Shoulder_J2_Tensioner_Cam_Cap_6804.stl` | 1 |  | **oui** |  |  | [ ] | [ ] | demande du 2026-11-18 (tendeur d'epaule complet) |
-| Epaule J2 | `petg/Shoulder_J2_Tensioner_Idler_Sleeve_6804x3.stl` | 1 |  | **oui** |  |  | [ ] | [ ] | demande du 2026-11-18 (tendeur d'epaule complet) |
-| Epaule J2 | `petg/Shoulder_J2_Cable_Clip_Pontet_D9_D7_x2.stl` | 2 | non | oui |  | imprimer debout (axe du cable vertical), sans supports | [ ] | [ ] | nouveau le 2026-11-18 : pontet de cables D9 + D7, 2 vis M3 x 8 sur les inserts du bearing_holder_v2 |
 | Biceps | `petg/Biceps_Casing_OnePiece.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
-| Biceps | `petg/Biceps_Cable_Guide_L_x2.stl` | 2 | non | **oui** |  | imprimer debout sur la tranche (profil en L a plat), sans supports | [ ] | [ ] | nouveau le 2026-11-18 : equerre guide-cables, 2 fentes sur 2 vis M3 du bord de plaque (entraxe 25), passage reglable 4 a 11 mm. Vis M3 x 12 + rondelles a la place des M3 x 10. Paires de vis libres : les 2 du bas et les 3 du haut cote coude ; pres du carter du reducteur la course est limitee. ; confirme a imprimer par Jibs le 2026-11-18 |
 | Coude J3 | `petg/Elbow_J3_B1_Bearing_Seat.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
 | Coude J3 | `petg/Elbow_J3_Spindle_Turntable.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
 | Coude J3 | `petg/Elbow_J3_Preload_Cap.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
-| Coude J3 | `petg/Elbow_J3_Forearm_Output_Flange.stl` | 1 |  | **oui** |  |  | [ ] | [ ] | demande du 2026-11-18 |
 | Coude J3 | `petg/Elbow_J3_AS5600_Holder.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
 | Avant-bras J4 | `petg/Forearm_Casing_OnePiece.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
 | Avant-bras J4 | `petg/Forearm_J4_Spindle_Tension_Cap.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
 | Avant-bras J4 | `petg/Forearm_J4_Servo_Cradle.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
 | Poignet J5 | `petg/Wrist_J5_Yoke_Base.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
-| Poignet J5 | `petg/Wrist_J5_Right_Cheek.stl` | 1 |  | **oui** |  |  | [ ] | [ ] | demande du 2026-11-18 |
-| Poignet J5 | `petg/Wrist_J5_Left_Cheek.stl` | 1 |  | **oui** |  |  | [ ] | [ ] | demande du 2026-11-18 |
 | Poignet J5 | `petg/Wrist_J5_Knuckle_Body.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
 | Poignet J5 | `petg/Wrist_J5_Knuckle_Lid.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
 | Poignet J5 | `petg/Wrist_J5_Hollow_Drive_Plug.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
@@ -47,7 +39,15 @@ Suivi en deux temps (regle de Jibs du 2026-11-18) : quand Jibs lance une piece, 
 | Poignet J5 | `petg/Wrist_J5_Left_Outer_Bearing_Cap.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
 | Poignet J6 | `petg/Wrist_J6_Tool_Carrier.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
 | Poignet J6 | `petg/Wrist_J6_Tool_Output_Flange.stl` | 1 |  |  |  |  | [ ] | [ ] |  |
-| Poignet J6 | `petg/Wrist_J6_Tool_Frame_XYZ.stl` | 1 | non | a valider |  | a plat (platine et fleches X/Y sur le plateau, mat Z vertical), sans supports | [ ] | [ ] | nouveau le 2026-11-18 : repere XYZ pour visualiser la cinematique, 4 vis M3 x 8 sur les inserts de la bride d'outil |
+| Base J1 | `petg/Base_J1_AS5600_Magnet_Spacer_plus4p25mm.stl` | 1 | non | **oui** |  |  | [ ] | [ ] | 2026-11-23 : cale d'aimant J1 de 18,25 mm (la +5 montee est trop pres, -0,75 mm). Voir `REPRINT_LOG.md`. |
+| Epaule J2 | `petg/Shoulder_J2_Magnet_Cap_plus1mm.stl` | 1 | non | **oui** |  | poche d'aimant vers le plateau | [ ] | [ ] | 2026-11-23 : capuchon de 5,4 mm (le +2 monte touche presque, -1 mm). |
+| Coude J3 | `petg/Elbow_J3_Preload_Cap_plus1mm.stl` | 1 | non | **oui** |  | poche d'aimant et lamages vers le plateau, supports dans les lamages | [ ] | [ ] | 2026-11-23 : capuchon de 13 mm (le +2 monte est trop pres, gain 2, -1 mm). |
+| Electronique | `petg/Electronics_ESP32_Socket_PinsUp.stl` | 1 | non | **oui** | Core One | a plat, 2 perimetres, 10 %, sans supports | [x] | [ ] | v2 du 2026-11-23 : poche rallongee de 2 mm (51,7 x 28,9), largeur validee par Jibs sur la v1. 2 trous M3 FRAISES cote ESP (vis a tete fraisee M3 x 10 dans la plaque alu taraudee M3, percage 2,5 mm), entraxe 30. Document Fusion `ESP32_Socket_PinsUp` passe en v2 le 2026-11-23, STL reexporte depuis Fusion (meme geometrie). |
+| Electronique | `petg/Electronics_Veroboard_Socket_64x42.stl` | 1 | non | **oui** | Core One | a plat, 2 perimetres, 10 %, sans supports | [x] | [ ] | nouveau le 2026-11-23 : socle de veroboard 64 x 42 (poche 64,6 x 42,6), meme principe que le socle ESP32 : levre fixe d'un cote, 2 crochets de l'autre, 2 trous M3 fraises entraxe 40 pour vis a tete fraisee M3 x 8 dans la plaque taraudee. Document Fusion `Veroboard_Socket_64x42` cree le 2026-11-23 (dossier electronics), STL reexporte depuis Fusion, socle place dans `electronics_plate_layout`. |
+| Electronique | `petg/Electronics_Buck_Socket_44x21.stl` | 1 | non | **oui** | Core One | a plat, 2 perimetres, 10 %, sans supports | [x] | [ ] | nouveau le 2026-11-23 : socle du buck 44 x 21 (poche 44,6 x 21,6). Levre centrale d'un bout, 1 crochet central de l'autre, bouts bas pour laisser passer les fils. 2 trous M3 fraises entraxe 24, vis a tete fraisee M3 x 8 dans la plaque taraudee. Document Fusion `Buck_Socket_44x21`. |
+| Electronique | `petg/Electronics_CAN_Module_Socket_29p5x11.stl` | 1 | non | **oui** | Core One | a plat, 2 perimetres, 10 %, sans supports | [x] | [ ] | v2 du 2026-11-23 : socle du module CAN 29,5 x 11 (poche 30,1 x 11,6). Levre fixe sur un grand cote, 1 crochet sur l'autre, au milieu de la longueur ; les deux petits cotes sont libres (butee basse au niveau de la carte) pour les duponts et le bornier a vis. 2 trous M3 fraises entraxe 16, vis M3 x 8. Document Fusion `CAN_Module_Socket_29p5x11`. La v1 (clips sur les petits cotes) est abandonnee. |
+
+Le 2026-11-23, Jibs a confirme que toutes les pieces demandees jusque-la sont imprimees (tendeur d'epaule, pontets, guides de cables du biceps, flasque du coude, joues du poignet, repere XYZ) : leurs lignes ont ete retirees. Il ne reste a imprimer que les 4 socles d'electronique, tranches ensemble dans `Downloads\gcode\Socles_electronique_ESP32_veroboard_CAN_buck.gcode` (1 h 16, 28 g).
 
 ## Hors assemblage principal
 
