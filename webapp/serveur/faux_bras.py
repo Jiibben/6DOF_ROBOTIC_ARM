@@ -33,6 +33,10 @@ FLUX_ECART_DEPART = 2.0       # deg : la premiere consigne doit etre ici
 FLUX_ERREUR_MAX = 5.0         # deg : ecart consigne / mesure = arret
 FLUX_SURVITESSE = 1.25        # consigne refusee au-dela de vmax x ce facteur
 FLUX_TELEMETRIE_TOUS_LES = 2  # une ligne "T;" tous les 2 cycles (25 Hz)
+# Anti stick-slip, servos seulement (firmware_servos/include/config.h) :
+FLUX_FROTTEMENT_DEG = 0.44    # deg : cible poussee devant, dans le sens de la vitesse
+FLUX_RECUL_TOLERE_PAS = 4     # pas : un petit recul en mouvement devient un maintien
+FLUX_VITESSE_MIN_PAS = 6      # pas/s : vitesse plancher envoyee
 
 
 class Axe:
@@ -182,12 +186,21 @@ class Suivi:
             cible = cote_moteur(avance[i])
             if (cible - moteur) * v <= 0:
                 v = 0.0   # la cible est de l'autre cote : vitesse minimale
+            if not self.capteur_separe and not immobile and abs(v) > 1.0:
+                cible += math.copysign(FLUX_FROTTEMENT_DEG, v)   # anti stick-slip (servos)
             v = max(self.vitesse[i] - axe.pas_vitesse, min(self.vitesse[i] + axe.pas_vitesse, abs(v)))
             v = min(v, axe.vmax / axe.k)
             self.vitesse[i] = v
             if immobile and abs(cible - moteur) * axe.k <= axe.bande:
                 self.vitesse[i] = 0.0
                 continue   # en place : rien a envoyer
+            if not self.capteur_separe:
+                # Servos : pas de va-et-vient pour un petit recul, et vitesse plancher.
+                ecart_pas = cible * axe.k - axe.pos
+                if not immobile and ecart_pas != 0 and abs(ecart_pas) <= FLUX_RECUL_TOLERE_PAS \
+                        and (ecart_pas > 0) != (v > 0):
+                    cible = axe.pos / axe.k
+                v = max(v, FLUX_VITESSE_MIN_PAS / axe.k)
             axe.ordre(cible * axe.k, v * axe.k)
         self.cycles += 1
         if self.cycles % FLUX_TELEMETRIE_TOUS_LES:

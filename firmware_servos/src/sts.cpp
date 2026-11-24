@@ -122,6 +122,8 @@ bool stsLirePosition(uint8_t id, uint16_t &position) {
 
 bool stsAllerA(uint8_t id, uint16_t position, uint16_t vitesse, uint8_t acceleration) {
   if (position > 4095) return false;
+  // Une vitesse 0 peut signifier « sans limite » chez le servo : jamais envoyee.
+  if (vitesse == 0) vitesse = 1;
   uint8_t v[7] = {acceleration, (uint8_t)(position & 0xFF), (uint8_t)(position >> 8), 0, 0,
                   (uint8_t)(vitesse & 0xFF), (uint8_t)(vitesse >> 8)};
   return ecrire(id, REG_ACCELERATION, v, 7);

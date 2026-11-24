@@ -188,6 +188,8 @@ void fluxExecuter(bool diagOk) {
       float v = (suite[i] - ref[i]) / dt + FLUX_GAIN_SUIVI * (ref[i] + correction[i] - deg);  // deg/s
       float cible = avance[i] + correction[i];
       if ((cible - deg) * v <= 0) v = 0;   // cible de l'autre cote : vitesse minimale
+      // Anti stick-slip : en mouvement, la cible est poussee devant, dans le sens de v.
+      if (!immobile && fabsf(v) > 1.0f) cible += copysignf(FLUX_FROTTEMENT_DEG, v);
       float pasParS = fabsf(v) * PAS_PAR_DEGRE;
       pasParS = constrain(pasParS, vitesse[i] - FLUX_PAS_VITESSE, vitesse[i] + FLUX_PAS_VITESSE);
       pasParS = constrain(pasParS, 0.0f, (float)MVT_VITESSE);
@@ -200,7 +202,11 @@ void fluxExecuter(bool diagOk) {
         vitesse[i] = 0;
         continue;  // en place : rien a envoyer
       }
-      uint16_t ordre = (uint16_t)max((long)MVT_VITESSE_MIN, lroundf(pasParS));
+      // En mouvement, un petit recul demande devient un maintien (pas de va-et-vient).
+      const long ecartPas = brut - (long)pos;
+      if (!immobile && ecartPas != 0 && labs(ecartPas) <= FLUX_RECUL_TOLERE_PAS && (ecartPas > 0) != (v > 0))
+        brut = (long)pos;
+      uint16_t ordre = (uint16_t)max((long)FLUX_VITESSE_MIN, lroundf(pasParS));
       enRoute[i] = true;
       if (!stsAllerA(a.id, (uint16_t)brut, ordre, FLUX_ACCELERATION)) {
         cycleComplet = false;
