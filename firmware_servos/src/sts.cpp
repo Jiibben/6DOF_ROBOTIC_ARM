@@ -120,6 +120,16 @@ bool stsLirePosition(uint8_t id, uint16_t &position) {
   return true;
 }
 
+bool stsLireMouvement(uint8_t id, uint16_t &position, int16_t &vitesse, int16_t &charge) {
+  uint8_t d[6], err = 0;
+  if (!lire(id, REG_POSITION, 6, d, err)) return false;
+  position = (d[0] | (d[1] << 8)) & 0x0FFF;
+  vitesse = signe15(d[2] | (d[3] << 8));
+  uint16_t ch = d[4] | (d[5] << 8);
+  charge = (ch & 0x0400) ? -(int16_t)(ch & 0x03FF) : (int16_t)(ch & 0x03FF);
+  return true;
+}
+
 bool stsAllerA(uint8_t id, uint16_t position, uint16_t vitesse, uint8_t acceleration) {
   if (position > 4095) return false;
   // Une vitesse 0 peut signifier « sans limite » chez le servo : jamais envoyee.

@@ -167,6 +167,7 @@ void fluxExecuter(bool diagOk) {
       continue;
     }
     uint32_t debutCycle = millis();
+    uint32_t debutUs = micros();
     prochain += FLUX_PERIODE_MS;
     if ((int32_t)(debutCycle - prochain) > (int32_t)(4 * FLUX_PERIODE_MS)) prochain = debutCycle;
     if (debutCycle - dernierRecu > FLUX_SILENCE_MS) {
@@ -184,17 +185,26 @@ void fluxExecuter(bool diagOk) {
     reference(t + FLUX_AVANCE_MS, avance);
     const float dt = FLUX_PERIODE_MS / 1000.0f;
     bool cycleComplet = true;
+    // Diagnostic (ligne "D;") : par axe, ce qui a ete lu et envoye pendant ce cycle.
+    long dMot[NB_AXES] = {}, dEnc[NB_AXES] = {}, dRes[NB_AXES] = {}, dVit[NB_AXES] = {}, dCor[NB_AXES] = {},
+         dLu[NB_AXES] = {};
+    int dEch[NB_AXES] = {};
     for (size_t i = 0; i < NB_AXES && !raison.length(); i++) {
       const Axe &a = AXES[i];
       int64_t lu;
       float deg;
-      if (!mksLirePosition(a.idCan, lu) || !angle(i, deg) ||
-          fabsf(deg - mesure[i]) > FLUX_SAUT_ENCODEUR_DEG) {
+      bool luOk = mksLirePosition(a.idCan, lu);
+      dLu[i] = (long)((micros() - debutUs) / 100);          // instant de la lecture, en 0,1 ms depuis le debut du cycle
+      if (luOk) dMot[i] = (long)(lu * a.signeLecture);
+      bool encOk = luOk && angle(i, deg);
+      if (!luOk || !encOk || fabsf(deg - mesure[i]) > FLUX_SAUT_ENCODEUR_DEG) {
+        dEch[i] = !luOk ? 1 : !encOk ? 2 : 3;               // 1 carte muette, 2 encodeur illisible, 3 saut rejete
         cycleComplet = false;
         if (++echecs >= FLUX_ECHECS_MAX) raison = String(a.nom) + " : carte ou encodeur muet, ou lecture incoherente";
         continue;  // le moteur poursuit vers sa derniere cible, toute proche
       }
       mesure[i] = deg;
+      dEnc[i] = lroundf(deg * 100.0f);
       double moteur = (double)(lu * a.signeLecture) / pointsParDegre(i);
       if (deg < limiteValeur(i, 0) - LIMITE_TOLERANCE_DEG || deg > limiteValeur(i, 1) + LIMITE_TOLERANCE_DEG) {
         raison = String(a.nom) + " : hors limites a " + String(deg, 2) + " deg";
@@ -229,6 +239,8 @@ void fluxExecuter(bool diagOk) {
       int32_t points = (int32_t)lround(ciblePoints);
       bool immobile = suite[i] == ref[i] && avance[i] == ref[i];
       int64_t reste = (int64_t)points - lu * a.signeLecture;
+      dRes[i] = (long)reste;
+      dCor[i] = lroundf(correction[i] * 1000.0f);
       if (immobile && llabs(reste) <= FLUX_BANDE_POINTS) {
         enRoute[i] = false;
         vitesse[i] = 0;
@@ -236,6 +248,8 @@ void fluxExecuter(bool diagOk) {
       }
       uint16_t ordre = (uint16_t)max(1L, lroundf(trMin));
       int accuse = mksAllerAbsolu(a.idCan, points, ordre, FLUX_ACCELERATION, FLUX_ATTENTE_CAN_MS);
+      dVit[i] = ordre;
+      if (accuse <= 0) dEch[i] = accuse < 0 ? 4 : 5;        // 4 sans accuse, 5 refuse par la carte
       enRoute[i] = true;
       if (accuse < 0) sansAccuse++;
       if (accuse == 0) {
@@ -249,6 +263,16 @@ void fluxExecuter(bool diagOk) {
     cycles++;
     uint32_t dureeCycle = millis() - debutCycle;
     if (dureeCycle > cycleMax) cycleMax = dureeCycle;
+    if (FLUX_DIAGNOSTIC) {
+      // D;t;us; puis par axe : moteur (points), encodeur (0,01 deg), reste a la cible (points),
+      // vitesse envoyee (tr/min, 0 = pas d'ordre), correction (0,001 deg), echec (0 = aucun), lecture (0,1 ms)
+      char d[176];
+      int n = snprintf(d, sizeof(d), "D;%ld;%lu", (long)t, (unsigned long)(debutUs % 1000000UL));
+      for (size_t i = 0; i < NB_AXES && n < (int)sizeof(d) - 50; i++)
+        n += snprintf(d + n, sizeof(d) - n, ";%ld;%ld;%ld;%ld;%ld;%d;%ld", dMot[i], dEnc[i], dRes[i], dVit[i],
+                      dCor[i], dEch[i], dLu[i]);
+      Serial.println(d);
+    }
     if (cycles % FLUX_TELEMETRIE_TOUS_LES == 0) {
       long avanceTampon = (long)((double)consigne(nombre - 1).t - t);
       Serial.printf("T;%ld;%.2f;%.2f;%.2f;%ld;%lu\n", (long)t, mesure[0], mesure[1], mesure[2],

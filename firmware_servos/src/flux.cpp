@@ -145,6 +145,7 @@ void fluxExecuter(bool diagOk) {
       continue;
     }
     uint32_t debutCycle = millis();
+    uint32_t debutUs = micros();
     prochain += FLUX_PERIODE_MS;
     if ((int32_t)(debutCycle - prochain) > (int32_t)(4 * FLUX_PERIODE_MS)) prochain = debutCycle;
     if (debutCycle - dernierRecu > FLUX_SILENCE_MS) {
@@ -162,10 +163,17 @@ void fluxExecuter(bool diagOk) {
     reference(t + FLUX_AVANCE_MS, avance);
     const float dt = FLUX_PERIODE_MS / 1000.0f;
     bool cycleComplet = true;
+    // Diagnostic (ligne "D;") : par axe, ce qui a ete lu et envoye pendant ce cycle.
+    long dPos[NB_AXES] = {}, dBut[NB_AXES] = {}, dVit[NB_AXES] = {}, dVs[NB_AXES] = {}, dCh[NB_AXES] = {};
+    int dEch[NB_AXES] = {};
     for (size_t i = 0; i < NB_AXES && !raison.length(); i++) {
       const Axe &a = AXES[i];
       uint16_t pos;
-      if (!stsLirePosition(a.id, pos) || !angleAxe(i, pos, mesure[i])) {
+      int16_t vServo = 0, charge = 0;
+      bool luOk = stsLireMouvement(a.id, pos, vServo, charge);
+      if (luOk) { dPos[i] = pos; dVs[i] = vServo; dCh[i] = charge; }
+      if (!luOk || !angleAxe(i, pos, mesure[i])) {
+        dEch[i] = 1;
         cycleComplet = false;
         if (++echecs >= FLUX_ECHECS_MAX) raison = String(a.nom) + " : servo muet";
         continue;  // le servo poursuit vers sa derniere cible, toute proche
@@ -207,8 +215,11 @@ void fluxExecuter(bool diagOk) {
       if (!immobile && ecartPas != 0 && labs(ecartPas) <= FLUX_RECUL_TOLERE_PAS && (ecartPas > 0) != (v > 0))
         brut = (long)pos;
       uint16_t ordre = (uint16_t)max((long)FLUX_VITESSE_MIN, lroundf(pasParS));
+      dBut[i] = brut;
+      dVit[i] = ordre;                                       // 0 = aucun ordre envoye ce cycle
       enRoute[i] = true;
       if (!stsAllerA(a.id, (uint16_t)brut, ordre, FLUX_ACCELERATION)) {
+        dEch[i] = 4;
         cycleComplet = false;
         if (++echecs >= FLUX_ECHECS_MAX) raison = String(a.nom) + " : ordre sans accuse du servo";
       }
@@ -218,6 +229,15 @@ void fluxExecuter(bool diagOk) {
     cycles++;
     uint32_t dureeCycle = millis() - debutCycle;
     if (dureeCycle > cycleMax) cycleMax = dureeCycle;
+    if (FLUX_DIAGNOSTIC) {
+      // D;t;us; puis par axe : position (pas), but envoye (pas), vitesse envoyee (pas/s, 0 = pas d'ordre),
+      // vitesse lue sur le servo (pas/s), charge (0,1 %), echec (0 aucun, 1 lecture, 4 ordre sans accuse)
+      char d[160];
+      int n = snprintf(d, sizeof(d), "D;%ld;%lu", (long)t, (unsigned long)(debutUs % 1000000UL));
+      for (size_t i = 0; i < NB_AXES && n < (int)sizeof(d) - 40; i++)
+        n += snprintf(d + n, sizeof(d) - n, ";%ld;%ld;%ld;%ld;%ld;%d", dPos[i], dBut[i], dVit[i], dVs[i], dCh[i], dEch[i]);
+      Serial.println(d);
+    }
     if (cycles % FLUX_TELEMETRIE_TOUS_LES == 0) {
       long avanceTampon = (long)((double)consigne(nombre - 1).t - t);
       Serial.printf("T;%ld;%.2f;%.2f;%.2f;%ld;%lu\n", (long)t, mesure[0], mesure[1], mesure[2],

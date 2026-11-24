@@ -128,3 +128,6 @@ static const int32_t FLUX_RECUL_TOLERE_PAS = 0;    // 0 = neutralise (essaye a 4
 static const uint16_t FLUX_VITESSE_MIN = 20;       // = MVT_VITESSE_MIN, valeur d'origine (essaye a 6 avec la poussee)
 static const uint8_t FLUX_ECHECS_MAX = 5;         // echanges rates de suite = arret
 static const uint8_t FLUX_TELEMETRIE_TOUS_LES = 2;
+// Diagnostic du flux : une ligne "D;" par cycle (flux.cpp), rangee par la webapp dans
+// logs/diag_servos_*.csv. false = aucune ligne en plus.
+static const bool FLUX_DIAGNOSTIC = true;

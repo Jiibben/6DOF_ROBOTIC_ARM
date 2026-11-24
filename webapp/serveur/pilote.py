@@ -79,6 +79,7 @@ class Pilote(threading.Thread):
         # mouvement, arrivees des lignes T; par carte, pauses du ramasse-miettes.
         self.cadence, self.cadence_T, self.pauses_gc = {}, {}, []
         self.cycles_csv = None      # logs/cycles_AAAA-MM-JJ.csv : temps de chaque cycle actif
+        self.diag_csv = {}          # logs/diag_<carte>_AAAA-MM-JJ.csv : lignes "D;" des cartes
         self._dernier_debut = None
         self._t_ecriture = 0.0      # duree des ecritures serie du cycle en cours
         self._t_gc = None
@@ -121,6 +122,26 @@ class Pilote(threading.Thread):
             valeurs = list(self.q_ref) + list(self.q_mes) + list(self.ecart)
             self.telemetrie.write(f"{datetime.now():%H:%M:%S.%f}"[:-3] + f";{t_ms};{self.mouvement};" +
                                   ";".join("%.3f" % v for v in valeurs) + "\n")
+        except OSError:
+            pass
+
+    def _noter_diag(self, carte, ligne):
+        """Lignes "D;" (diagnostic du flux, une par cycle de carte), recopiees telles
+        quelles dans logs/diag_<carte>_AAAA-MM-JJ.csv avec l'heure et le mouvement.
+        Pas de flush par ligne. Un firmware sans diagnostic n'en envoie aucune."""
+        try:
+            f = self.diag_csv.get(carte["nom"])
+            if f is None:
+                reglages.DOSSIER_JOURNAUX.mkdir(exist_ok=True)
+                chemin = reglages.DOSSIER_JOURNAUX / f"diag_{carte['nom']}_{datetime.now():%Y-%m-%d}.csv"
+                nouveau = not chemin.exists()
+                f = self.diag_csv[carte["nom"]] = open(chemin, "a")
+                if nouveau:
+                    par_axe = (("mot", "enc", "res", "vit", "cor", "ech", "lu") if carte["nom"] == "principal"
+                               else ("pos", "but", "vit", "vservo", "charge", "ech"))
+                    f.write("heure;mouvement;t_ms;us;" + ";".join(
+                        f"{c}{i + 1}" for i in carte["axes"] for c in par_axe) + "\n")
+            f.write(f"{datetime.now():%H:%M:%S.%f}"[:-3] + f";{self.mouvement};{ligne[2:]}\n")
         except OSError:
             pass
 
@@ -485,6 +506,10 @@ class Pilote(threading.Thread):
         self.cadence, self.cadence_T, self.pauses_gc = {}, {}, []
         if self.cycles_csv is not None:
             self.cycles_csv.flush()
+        for f in self.diag_csv.values():
+            f.flush()
+        if self.telemetrie is not None:
+            self.telemetrie.flush()
 
     def _raz_mouvement(self):
         self.mouvement = "tenue"
@@ -557,6 +582,9 @@ class Pilote(threading.Thread):
                     for i in carte["axes"]:
                         self.ecart[i] = self.q_mes[i] - ref[i]
                     break
+            return
+        if tete == "D":
+            self._noter_diag(carte, ligne)
             return
         self._journal(f"< {carte['nom']:9s} {ligne}")
         if tete == "QUI":

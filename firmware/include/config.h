@@ -182,3 +182,6 @@ static const int32_t FLUX_BANDE_POINTS = 20;       // a l'arret : pas d'ordre en
 static const uint32_t FLUX_ATTENTE_CAN_MS = 6;     // accuse d'un ordre F5
 static const uint8_t FLUX_ECHECS_MAX = 5;          // lectures ratees de suite = arret
 static const uint8_t FLUX_TELEMETRIE_TOUS_LES = 2; // une ligne "T;" tous les 2 cycles
+// Diagnostic du flux : une ligne "D;" par cycle (flux.cpp), lue par la webapp et rangee dans
+// logs/diag_principal_*.csv. false = aucune ligne en plus.
+static const bool FLUX_DIAGNOSTIC = true;
