@@ -119,7 +119,7 @@ static const int FLUX_BANDE_PAS = 1;              // a l'arret : pas d'ordre en 
 // bloque jusqu'a 2 s puis rattrapait d'un coup. En mouvement, la cible est
 // decalee de cette valeur dans le sens de la vitesse, pour que la friction
 // statique soit vaincue. A l'arret, rien ne change.
-static const float FLUX_FROTTEMENT_DEG = 0.44f;   // 5 pas
+static const float FLUX_FROTTEMENT_DEG = 0.88f;   // 10 pas (test du 2026-11-24 : 0,44 deg laissait les arrets, essai a 0,88)
 // Un ordre qui ferait repartir le servo en arriere de moins de cette distance
 // en mouvement est remplace par un maintien sur place (pas de va-et-vient).
 static const int32_t FLUX_RECUL_TOLERE_PAS = 4;
