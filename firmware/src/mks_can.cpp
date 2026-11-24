@@ -151,19 +151,37 @@ bool mksActiver(uint8_t id, bool actif) {
   return echanger(id, ACTIVER, &d, 1, ACTIVER, r) && r.data_length_code >= 3 && r.data[1] == 1;
 }
 
+// Subdivision de chaque carte (84H), indexee par CanID. La vitesse envoyee est
+// multipliee par subdivision / 16 : la doc calibre la vitesse sur 16 microsteps
+// (RPM = vitesse x 16 / MStep pour 8 et 128). Pour 32 et 64, la doc dit
+// "identique a 16" : c'est l'hypothese a verifier sur le bras.
+// Non lue a la mise sous tension : remettre "microstep" apres chaque redemarrage.
+static uint16_t subdivisionDe[4] = {16, 16, 16, 16};
+
+static uint16_t vitesseEnvoyee(uint8_t id, uint16_t trMin) {
+  uint16_t ms = (id < 4) ? subdivisionDe[id] : 16;
+  uint32_t v = ((uint32_t)trMin * ms + 8) / 16;   // arrondi
+  if (v < 1) v = 1;
+  if (v > 0x0FFF) v = 0x0FFF;                       // champ de 12 bits
+  return (uint16_t)v;
+}
+
 // 84H : subdivision (microsteps par pas). Le manuel accepte 1 a 256 ; on
 // n'envoie ici que des puissances de 2 jusqu'a 128. true si la carte accepte.
 bool mksSubdivision(uint8_t id, uint8_t n) {
   static const uint8_t SUBDIVISION = 0x84;
   twai_message_t r;
   uint8_t d = n;
-  return echanger(id, SUBDIVISION, &d, 1, SUBDIVISION, r) && r.data_length_code >= 3 && r.data[1] == 1;
+  bool ok = echanger(id, SUBDIVISION, &d, 1, SUBDIVISION, r) && r.data_length_code >= 3 && r.data[1] == 1;
+  if (ok && id < 4) subdivisionDe[id] = n;
+  return ok;
 }
 
 bool mksDeplacerRelatif(uint8_t id, int32_t points, uint16_t trMin, uint8_t acc) {
   if (points == 0 || points > 8388607 || points < -8388607) return false;
   uint32_t brut = (uint32_t)points & 0xFFFFFF;  // entier signe sur 24 bits
-  uint8_t d[6] = {(uint8_t)((trMin >> 8) & 0x0F), (uint8_t)(trMin & 0xFF), acc,
+  uint16_t v = vitesseEnvoyee(id, trMin);
+  uint8_t d[6] = {(uint8_t)((v >> 8) & 0x0F), (uint8_t)(v & 0xFF), acc,
                   (uint8_t)(brut >> 16), (uint8_t)(brut >> 8), (uint8_t)brut};
   twai_message_t r;
   // Premiere reponse : 1 = deplacement commence.
@@ -200,7 +218,8 @@ int mksAllerAbsolu(uint8_t id, int32_t points, uint16_t trMin, uint8_t acc, uint
   // Vitesse 0 et position 0 ensemble = trame d'arret : jamais de vitesse 0.
   if (trMin == 0 || points > 8388607 || points < -8388607) return 0;
   uint32_t brut = (uint32_t)points & 0xFFFFFF;  // entier signe sur 24 bits
-  uint8_t d[6] = {(uint8_t)((trMin >> 8) & 0x0F), (uint8_t)(trMin & 0xFF), acc,
+  uint16_t v = vitesseEnvoyee(id, trMin);
+  uint8_t d[6] = {(uint8_t)((v >> 8) & 0x0F), (uint8_t)(v & 0xFF), acc,
                   (uint8_t)(brut >> 16), (uint8_t)(brut >> 8), (uint8_t)brut};
   twai_message_t r;
   if (!echanger(id, DEPLACER_ABSOLU, d, 6, DEPLACER_ABSOLU, r, attenteMs) || r.data_length_code < 3)
