@@ -30,6 +30,8 @@ bool mksLireActive(uint8_t id, bool &active);
 bool mksLireBlocage(uint8_t id, bool &bloque);
 bool mksLireMode(uint8_t id, uint8_t &mode);         // 5 = SR_vFOC
 bool mksLireCourant(uint8_t id, uint16_t &mA);       // plafond regle (Ma)
+// Change le plafond de courant sans le sauvegarder (revient a la valeur enregistree a la coupure).
+bool mksReglerCourant(uint8_t id, uint16_t mA);
 // Active (arbre verrouille) ou libere le moteur. true si la carte confirme.
 bool mksActiver(uint8_t id, bool actif);
 // Subdivision (microsteps par pas, commande 84H) : 1, 2, 4, ... 128.

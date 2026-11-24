@@ -290,6 +290,25 @@ static void traiter(String ligne) {
     }
     if (!fait) Serial.println("LIMITE;REFUS : usage limites <axe> <min> <max>");
     limitesAfficher();
+  } else if (ligne.startsWith("courant ")) {
+    // "courant J1 2000" : plafond de courant de la carte 42D de J1, en mA, non sauvegarde.
+    // J1 seulement (800 a 3000 mA, maximum de la carte) : le courant nominal du moteur
+    // n'est pas connu, monter par paliers et surveiller sa temperature.
+    char nom[8] = "";
+    int mA = 0;
+    if (sscanf(ligne.c_str(), "courant %7s %d", nom, &mA) != 2 || strcasecmp(nom, AXES[0].nom) != 0 ||
+        mA < 800 || mA > 3000) {
+      Serial.println("COURANT;REFUS;syntaxe : courant J1 <800..3000 mA>");
+    } else {
+      uint16_t avant = 0, apres = 0;
+      bool lu0 = mksLireCourant(AXES[0].idCan, avant);
+      bool ok = mksReglerCourant(AXES[0].idCan, (uint16_t)mA);
+      delay(100);
+      bool lu1 = mksLireCourant(AXES[0].idCan, apres);
+      Serial.printf("COURANT;%s;avant %s mA;demande %d;%s;relu %s mA\n", AXES[0].nom,
+                    lu0 ? String(avant).c_str() : "?", mA, ok ? "accepte" : "REFUS ou pas de reponse",
+                    lu1 ? String(apres).c_str() : "?");
+    }
   } else if (ligne.startsWith("microstep ")) {
     commandeMicrostep(ligne);
   } else if (ligne.startsWith("bouge ") || ligne.startsWith("duree ")) {

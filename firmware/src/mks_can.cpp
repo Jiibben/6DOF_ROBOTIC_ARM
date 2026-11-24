@@ -136,6 +136,15 @@ bool mksLireMode(uint8_t id, uint8_t &mode) {
   return true;
 }
 
+// 83H avec un octet 00 en plus : plafond de courant NON sauvegarde (perdu a la
+// coupure du 24 V). true si la carte repond 2 (regle, non sauvegarde) ou 1.
+bool mksReglerCourant(uint8_t id, uint16_t mA) {
+  twai_message_t r;
+  uint8_t d[3] = {(uint8_t)(mA >> 8), (uint8_t)(mA & 0xFF), 0x00};
+  return echanger(id, REGLAGE_COURANT, d, 3, REGLAGE_COURANT, r) && r.data_length_code >= 3 &&
+         (r.data[1] == 2 || r.data[1] == 1);
+}
+
 bool mksLireCourant(uint8_t id, uint16_t &mA) {
   twai_message_t r;
   uint8_t quoi = REGLAGE_COURANT;
