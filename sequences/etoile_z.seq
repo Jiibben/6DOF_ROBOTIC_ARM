@@ -1,0 +1,18 @@
+# Etoile a cinq branches dans le plan vertical (Y, Z), a X = 337 mm : outil vers le bas.
+# Environ 200 mm de large, centre a Z = 215 mm, a faire depuis l'application web (webapp/).
+# Trace en un seul trait (pentagramme), les coins sont arrondis.
+# Points en mm, dans le repere du modele (X vers l'avant, Y lateral, Z vers le haut).
+# MODELE NON VERIFIE SUR LE BRAS, ET J2 / J3 PAS ENCORE RECALIBRES : a essayer d'abord en simulation.
+
+angles 0 35 75 0 -70 0    # pose de travail : outil vers le bas, en X=337 Z=225
+attends 0.5
+
+ligne 337    0 315 v=40   # pointe du haut
+ligne 337  -59 134 v=40   # pointe bas gauche
+ligne 337   95 246 v=40   # pointe droite haute
+ligne 337  -95 246 v=40   # pointe gauche haute
+ligne 337   59 134 v=40   # pointe bas droite
+ligne 337    0 315 v=40   # retour a la pointe du haut
+attends 0.5
+
+pose droit

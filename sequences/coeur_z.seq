@@ -1,0 +1,82 @@
+# Coeur dans le plan vertical (Y, Z), a X = 360 mm, outil horizontal (axe Z outil = +X),
+# perpendiculaire a Z. Environ 230 mm de large, centre a Z = 225 mm. Un seul trait.
+# Points en mm (X avant, Y lateral, Z haut). Pose de depart choisie sous les limites des cartes.
+# MODELE NON VERIFIE SUR LE BRAS : a jouer d'abord en simulation si besoin.
+
+angles -2.83 22.06 106.91 4.50 39.06 -3.49
+attends 0.5
+ligne 360.0 0.0 279.3 v=40
+ligne 360.0 0.1 280.4 v=40
+ligne 360.0 0.6 283.6 v=40
+ligne 360.0 2.0 288.7 v=40
+ligne 360.0 4.6 295.2 v=40
+ligne 360.0 8.7 302.5 v=40
+ligne 360.0 14.4 309.9 v=40
+ligne 360.0 21.7 316.8 v=40
+ligne 360.0 30.5 322.6 v=40
+ligne 360.0 40.7 326.8 v=40
+ligne 360.0 51.7 328.8 v=40
+ligne 360.0 63.2 328.6 v=40
+ligne 360.0 74.7 326.0 v=40
+ligne 360.0 85.6 321.1 v=40
+ligne 360.0 95.4 314.0 v=40
+ligne 360.0 103.6 305.2 v=40
+ligne 360.0 109.8 295.0 v=40
+ligne 360.0 113.7 283.8 v=40
+ligne 360.0 115.0 272.1 v=40
+ligne 360.0 113.7 260.1 v=40
+ligne 360.0 109.8 248.2 v=40
+ligne 360.0 103.6 236.5 v=40
+ligne 360.0 95.4 225.2 v=40
+ligne 360.0 85.6 214.3 v=40
+ligne 360.0 74.7 203.8 v=40
+ligne 360.0 63.2 193.7 v=40
+ligne 360.0 51.7 183.8 v=40
+ligne 360.0 40.7 174.3 v=40
+ligne 360.0 30.5 165.1 v=40
+ligne 360.0 21.7 156.3 v=40
+ligne 360.0 14.4 148.0 v=40
+ligne 360.0 8.7 140.5 v=40
+ligne 360.0 4.6 133.9 v=40
+ligne 360.0 2.0 128.5 v=40
+ligne 360.0 0.6 124.5 v=40
+ligne 360.0 0.1 122.0 v=40
+ligne 360.0 0.0 121.2 v=40
+ligne 360.0 -0.1 122.0 v=40
+ligne 360.0 -0.6 124.5 v=40
+ligne 360.0 -2.0 128.5 v=40
+ligne 360.0 -4.6 133.9 v=40
+ligne 360.0 -8.7 140.5 v=40
+ligne 360.0 -14.4 148.0 v=40
+ligne 360.0 -21.7 156.3 v=40
+ligne 360.0 -30.5 165.1 v=40
+ligne 360.0 -40.7 174.3 v=40
+ligne 360.0 -51.7 183.8 v=40
+ligne 360.0 -63.2 193.7 v=40
+ligne 360.0 -74.7 203.8 v=40
+ligne 360.0 -85.6 214.3 v=40
+ligne 360.0 -95.4 225.2 v=40
+ligne 360.0 -103.6 236.5 v=40
+ligne 360.0 -109.8 248.2 v=40
+ligne 360.0 -113.7 260.1 v=40
+ligne 360.0 -115.0 272.1 v=40
+ligne 360.0 -113.7 283.8 v=40
+ligne 360.0 -109.8 295.0 v=40
+ligne 360.0 -103.6 305.2 v=40
+ligne 360.0 -95.4 314.0 v=40
+ligne 360.0 -85.6 321.1 v=40
+ligne 360.0 -74.7 326.0 v=40
+ligne 360.0 -63.2 328.6 v=40
+ligne 360.0 -51.7 328.8 v=40
+ligne 360.0 -40.7 326.8 v=40
+ligne 360.0 -30.5 322.6 v=40
+ligne 360.0 -21.7 316.8 v=40
+ligne 360.0 -14.4 309.9 v=40
+ligne 360.0 -8.7 302.5 v=40
+ligne 360.0 -4.6 295.2 v=40
+ligne 360.0 -2.0 288.7 v=40
+ligne 360.0 -0.6 283.6 v=40
+ligne 360.0 -0.1 280.4 v=40
+attends 0.5
+
+pose droit
