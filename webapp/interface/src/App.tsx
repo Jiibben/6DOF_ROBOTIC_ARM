@@ -138,7 +138,9 @@ function Outil({ e, modele, actif }: { e: Etat; modele: Modele; actif: boolean }
     if (r.ok) montrerApercu(apercu ? r : null);
   };
   const [x, y, z] = pos;
-  const carre = (c: number) => [[x, y + c / 2, z], [x + c, y + c / 2, z], [x + c, y - c / 2, z], [x, y - c / 2, z], [x, y, z]];
+  // Vers le bras (x - c), pas vers l'exterieur : depuis la pose de travail, 80 mm plus loin
+  // demanderait a J5 de depasser sa limite.
+  const carre = (c: number) => [[x, y + c / 2, z], [x - c, y + c / 2, z], [x - c, y - c / 2, z], [x, y - c / 2, z], [x, y, z]];
   return (
     <div className="bloc">
       <div className="coordonnees">
