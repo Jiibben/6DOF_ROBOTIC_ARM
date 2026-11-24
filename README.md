@@ -234,7 +234,6 @@ This project was built with AI coding agents as engineering collaborators, and i
 
 - **The author**: concept, mechanical design in Fusion, sourcing, printing, assembly, wiring, every decision, and every test on the physical arm. Zeros, limits and motion directions were set or confirmed by hand and by eye.
 - **Claude Code** (Anthropic's coding agent): most of the code in this repository — both firmwares, the PC tools, the web app, the tests — and the first draft of the documentation, written and revised in conversation with the author. Commits made this way carry a `Co-Authored-By` line.
-- **A second agent operating Autodesk Fusion**, under the author's direction: CAD edits, STL/DXF exports and the per-link meshes used by the 3D view.
 
 **How it was kept under engineering control**
 
