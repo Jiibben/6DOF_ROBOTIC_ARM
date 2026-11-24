@@ -31,3 +31,6 @@ bool stsCouple(uint8_t id, bool actif);
 // Ecrit dans la memoire du servo. decalage recoit la valeur relue.
 bool stsRecentrer(uint8_t id);
 bool stsLireDecalage(uint8_t id, int16_t &decalage);
+// Kp de la boucle de position (registre 21, EPROM). Ecriture relue par l'appelant.
+bool stsLireKp(uint8_t id, uint8_t &kp);
+bool stsEcrireKp(uint8_t id, uint8_t kp);

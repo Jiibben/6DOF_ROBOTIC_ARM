@@ -131,6 +131,36 @@ static void traiter(String ligne) {
       Serial.printf("TIENS;%s;%s;%s\n", AXES[i].nom, ok ? "tenu" : "ECHEC", detail.c_str());
     }
     Serial.println("TIENS;fin");
+  } else if (ligne == "kp" || ligne.startsWith("kp ")) {
+    // "kp" : lit le Kp de J4 a J6. "kp J5 40" : ecrit 40 (0 a 254) et relit.
+    char nom[8] = "";
+    int v = -1;
+    int n = sscanf(ligne.c_str(), "kp %7s %d", nom, &v);
+    if (n < 1) {
+      for (size_t i = 0; i < NB_AXES; i++) {
+        uint8_t kp = 0;
+        bool ok = stsLireKp(AXES[i].id, kp);
+        Serial.printf("KP;%s;%s\n", AXES[i].nom, ok ? String(kp).c_str() : "muet");
+      }
+    } else if (n == 2 && v >= 0 && v <= 254) {
+      int i = axeNomme(String(nom));
+      if (i < 0) {
+        Serial.println("KP;REFUS : axe inconnu (J4, J5 ou J6)");
+      } else if (jogAxe() >= 0) {
+        Serial.println("KP;REFUS : seance pas a pas en cours, envoyer fin");
+      } else {
+        uint8_t avant = 0, apres = 0;
+        bool lu0 = stsLireKp(AXES[i].id, avant);
+        bool ecrit = stsEcrireKp(AXES[i].id, (uint8_t)v);
+        delay(200);
+        bool lu1 = stsLireKp(AXES[i].id, apres);
+        Serial.printf("KP;%s;avant %s;ecrit %d;%s;relu %s\n", AXES[i].nom,
+                      lu0 ? String(avant).c_str() : "?", v, ecrit ? "accepte" : "sans accuse",
+                      lu1 ? String(apres).c_str() : "?");
+      }
+    } else {
+      Serial.println("KP;REFUS : syntaxe : kp   ou   kp J5 40 (0 a 254)");
+    }
   } else if (ligne.startsWith("centre ")) {
     int i = axeNomme(ligne.substring(7));
     EtatServo avant, apres;

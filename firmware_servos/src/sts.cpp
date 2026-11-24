@@ -150,3 +150,21 @@ bool stsLireDecalage(uint8_t id, int16_t &decalage) {
   decalage = (v & 0x0800) ? -(int16_t)(v & 0x07FF) : (int16_t)(v & 0x07FF);
   return true;
 }
+
+// Gains internes de la boucle de position (EPROM) : Kp registre 21, Kd 22.
+// Ecriture : deverrouiller (registre 55 = 0), ecrire, reverrouiller (= 1).
+static const uint8_t REG_KP = 21;
+static const uint8_t REG_VERROU = 55;
+
+bool stsLireKp(uint8_t id, uint8_t &kp) {
+  uint8_t err = 0;
+  return lire(id, REG_KP, 1, &kp, err);
+}
+
+bool stsEcrireKp(uint8_t id, uint8_t kp) {
+  uint8_t deverrou = 0, verrou = 1;
+  if (!ecrire(id, REG_VERROU, &deverrou, 1)) return false;
+  bool ok = ecrire(id, REG_KP, &kp, 1);
+  ecrire(id, REG_VERROU, &verrou, 1);
+  return ok;
+}
