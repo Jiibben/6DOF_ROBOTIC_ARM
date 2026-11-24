@@ -119,12 +119,12 @@ static const int FLUX_BANDE_PAS = 1;              // a l'arret : pas d'ordre en 
 // bloque jusqu'a 2 s puis rattrapait d'un coup. En mouvement, la cible est
 // decalee de cette valeur dans le sens de la vitesse, pour que la friction
 // statique soit vaincue. A l'arret, rien ne change.
-static const float FLUX_FROTTEMENT_DEG = 0.88f;   // 10 pas (test du 2026-11-24 : 0,44 deg laissait les arrets, essai a 0,88)
+static const float FLUX_FROTTEMENT_DEG = 0.0f;    // 0 = neutralise. Essais du 2026-11-24 (demo a 0,5, arrets reels de J5 par passage) : sans 8, a 0,44 deg 36, a 0,88 deg 57
 // Un ordre qui ferait repartir le servo en arriere de moins de cette distance
 // en mouvement est remplace par un maintien sur place (pas de va-et-vient).
-static const int32_t FLUX_RECUL_TOLERE_PAS = 4;
+static const int32_t FLUX_RECUL_TOLERE_PAS = 0;    // 0 = neutralise (essaye a 4 avec la poussee : voir ci-dessus)
 // Vitesse plancher envoyee en flux : 20 pas/s (MVT_VITESSE_MIN) = 1,76 deg/s,
 // trop rapide pour de petits pas ; 6 pas/s = 0,53 deg/s.
-static const uint16_t FLUX_VITESSE_MIN = 6;
+static const uint16_t FLUX_VITESSE_MIN = 20;       // = MVT_VITESSE_MIN, valeur d'origine (essaye a 6 avec la poussee)
 static const uint8_t FLUX_ECHECS_MAX = 5;         // echanges rates de suite = arret
 static const uint8_t FLUX_TELEMETRIE_TOUS_LES = 2;

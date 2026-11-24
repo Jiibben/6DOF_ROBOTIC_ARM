@@ -34,9 +34,9 @@ FLUX_ERREUR_MAX = 5.0         # deg : ecart consigne / mesure = arret
 FLUX_SURVITESSE = 1.25        # consigne refusee au-dela de vmax x ce facteur
 FLUX_TELEMETRIE_TOUS_LES = 2  # une ligne "T;" tous les 2 cycles (25 Hz)
 # Anti stick-slip, servos seulement (firmware_servos/include/config.h) :
-FLUX_FROTTEMENT_DEG = 0.44    # deg : cible poussee devant, dans le sens de la vitesse
-FLUX_RECUL_TOLERE_PAS = 4     # pas : un petit recul en mouvement devient un maintien
-FLUX_VITESSE_MIN_PAS = 6      # pas/s : vitesse plancher envoyee
+FLUX_FROTTEMENT_DEG = 0.0     # deg : 0 = neutralise (voir firmware_servos/include/config.h)
+FLUX_RECUL_TOLERE_PAS = 0     # pas : 0 = neutralise
+FLUX_VITESSE_MIN_PAS = 20     # pas/s : vitesse plancher envoyee (valeur d'origine du firmware)
 
 
 class Axe:
