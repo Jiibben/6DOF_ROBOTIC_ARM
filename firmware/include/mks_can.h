@@ -32,6 +32,10 @@ bool mksLireMode(uint8_t id, uint8_t &mode);         // 5 = SR_vFOC
 bool mksLireCourant(uint8_t id, uint16_t &mA);       // plafond regle (Ma)
 // Active (arbre verrouille) ou libere le moteur. true si la carte confirme.
 bool mksActiver(uint8_t id, bool actif);
+// Subdivision (microsteps par pas, commande 84H) : 1, 2, 4, ... 128.
+// true si la carte accepte. Le reglage change l'echelle du moteur : ne pas
+// l'utiliser sans verifier diag et un petit deplacement.
+bool mksSubdivision(uint8_t id, uint8_t n);
 
 // --- Ordres de mouvement ---
 // Deplacement relatif en points du capteur de la carte (16384 par tour

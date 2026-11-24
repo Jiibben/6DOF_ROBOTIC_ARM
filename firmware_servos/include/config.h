@@ -27,7 +27,7 @@ static const Axe AXES[] = {
     // Plafond de J5 : premier contact de la noix avec la fourche dans le CAD
     // (-99 / +98) moins 5 degres, cote le plus serre (2026-11-24,
     // webapp/modele/geometrie_cad.json). Il valait 170.
-    {"J4", 4, -1, 180.0f},  // rotation du poignet (-1 depuis le 2026-11-24 : sens du modele, test a confirmer)
+    {"J4", 4, +1, 180.0f},  // rotation du poignet (+1 : le sens reel doit suivre la 3D, voir tools/cinematique.py)
     // CORRIGE par Jibs le 2026-11-18 : les ID 5 et 6 etaient inverses.
     // L'inclinaison du poignet est le servo 6, le porte-outil le servo 5.
     {"J5", 6, +1, 93.0f},   // inclinaison du poignet

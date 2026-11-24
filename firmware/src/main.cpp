@@ -241,6 +241,28 @@ static void commandeZero(const String &ligne) {
   Serial.println("ZERO;REFUS : axe inconnu (J1, J2 ou J3)");
 }
 
+// microstep J2 64 : regle la subdivision (84H) de la carte MKS de l'axe.
+// Seulement 1, 2, 4, ... 128. A verifier ensuite par diag et un petit deplacement.
+static void commandeMicrostep(const String &ligne) {
+  char nom[8] = "";
+  int n = 0;
+  if (sscanf(ligne.c_str(), "microstep %7s %d", nom, &n) != 2) {
+    Serial.println("MICROSTEP;REFUS;syntaxe : microstep J2 64");
+    return;
+  }
+  if (n < 1 || n > 128 || (n & (n - 1)) != 0) {
+    Serial.println("MICROSTEP;REFUS;valeur : 1, 2, 4, ... 128");
+    return;
+  }
+  for (size_t i = 0; i < NB_AXES; i++) {
+    if (strcasecmp(nom, AXES[i].nom) != 0) continue;
+    bool ok = mksSubdivision(AXES[i].idCan, (uint8_t)n);
+    Serial.printf("MICROSTEP;%s;%d;%s\n", AXES[i].nom, n, ok ? "OK" : "REFUS ou pas de reponse");
+    return;
+  }
+  Serial.println("MICROSTEP;REFUS;axe inconnu (J1, J2 ou J3)");
+}
+
 static void traiter(String ligne) {
   ligne.trim();
   if (ligne == "qui") {
@@ -268,6 +290,8 @@ static void traiter(String ligne) {
     }
     if (!fait) Serial.println("LIMITE;REFUS : usage limites <axe> <min> <max>");
     limitesAfficher();
+  } else if (ligne.startsWith("microstep ")) {
+    commandeMicrostep(ligne);
   } else if (ligne.startsWith("bouge ") || ligne.startsWith("duree ")) {
     bool verifier = ligne.startsWith("duree ");
     if (!verifier && jogAxe() >= 0) {

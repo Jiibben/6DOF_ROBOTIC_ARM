@@ -151,6 +151,15 @@ bool mksActiver(uint8_t id, bool actif) {
   return echanger(id, ACTIVER, &d, 1, ACTIVER, r) && r.data_length_code >= 3 && r.data[1] == 1;
 }
 
+// 84H : subdivision (microsteps par pas). Le manuel accepte 1 a 256 ; on
+// n'envoie ici que des puissances de 2 jusqu'a 128. true si la carte accepte.
+bool mksSubdivision(uint8_t id, uint8_t n) {
+  static const uint8_t SUBDIVISION = 0x84;
+  twai_message_t r;
+  uint8_t d = n;
+  return echanger(id, SUBDIVISION, &d, 1, SUBDIVISION, r) && r.data_length_code >= 3 && r.data[1] == 1;
+}
+
 bool mksDeplacerRelatif(uint8_t id, int32_t points, uint16_t trMin, uint8_t acc) {
   if (points == 0 || points > 8388607 || points < -8388607) return false;
   uint32_t brut = (uint32_t)points & 0xFFFFFF;  // entier signe sur 24 bits
