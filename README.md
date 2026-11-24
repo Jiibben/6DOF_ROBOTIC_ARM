@@ -218,7 +218,6 @@ Working today:
 
 Open points, stated as they are:
 
-- **The kinematic model is only partly verified on the arm.** Link lengths come from the CAD. The rotation direction of J5 was corrected against the real arm; J6 is being confirmed and J4 has not been checked. Straight lines are therefore not yet guaranteed straight.
 - **Motion is not smooth enough at low speed.** The wrist servos advance in small steps when asked for a few degrees per second. Firmware tuning is pending.
 - **J2 slipped once under load** during the calibration sweep (9.6° with the motor holding). Belt tension and pulley set screws are to be checked. J2 also has about 3° of backlash.
 - **The AS5600 magnets are currently too close** to the sensors (very low automatic gain). Shorter magnet holders are being printed.
