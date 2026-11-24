@@ -29,7 +29,7 @@ Three closed-loop steppers drive the base, shoulder and elbow over CAN; three se
 - [Status and known limitations](#status-and-known-limitations)
 - [How AI was used](#how-ai-was-used)
 - [Documentation map](#documentation-map)
-- [Reuse](#reuse)
+- [Reuse and licence](#reuse-and-licence)
 
 ## What it does
 
@@ -187,6 +187,7 @@ The tests prove the software is consistent with itself and with the CAD. They do
 ```
 6DOF_ROBOTIC_ARM/
 ├── README.md                 this file
+├── LICENSE                   MIT (code) · LICENSE-CC-BY-4.0.txt (everything else)
 ├── GUIDE_UTILISATION.md      user guide (FR): start-up, commands, zeros, limits, known issues
 ├── NOTES_RAPPORT.md          technical notes for the report (FR): control law, design choices
 ├── JOURNAL_2026-11-17_18.md  bring-up journal (FR), including the mistakes made
@@ -203,7 +204,7 @@ The tests prove the software is consistent with itself and with the CAD. They do
 ├── bringup/                  the small programs used to bring up each subsystem in turn
 ├── docs/media/               pictures and video used in this README
 ├── logs/                     calibration reports and early command logs
-├── LLM_HANDOFF_firmware/     rules and context given to the AI agents, session handoff notes
+├── LLM_HANDOFF_firmware/     rules and context given to the AI agent, session handoff notes
 ├── .claude/skills/           reusable agent procedure for the encoder calibration sweep
 └── software/                 research notes; an archived earlier design that was not built
 ```
@@ -216,11 +217,9 @@ Working today:
 - Streaming mode, straight lines and blended sequences run on the real arm.
 - Simulator, planner, collision detection and calibration sweep, all covered by tests.
 
-Open points, stated as they are:
+Main open points:
 
 - **Motion is not smooth enough at low speed.** The wrist servos advance in small steps when asked for a few degrees per second. Firmware tuning is pending.
-- **J2 slipped once under load** during the calibration sweep (9.6° with the motor holding). Belt tension and pulley set screws are to be checked. J2 also has about 3° of backlash.
-- **The AS5600 magnets are currently too close** to the sensors (very low automatic gain). Shorter magnet holders are being printed.
 - **Joint limits of J2 need re-learning** after its zero was corrected by 25°.
 - **No brakes, no gripper yet.**
 
@@ -228,7 +227,7 @@ The full list, with dates, is in `GUIDE_UTILISATION.md` ("Limites connues") and 
 
 ## How AI was used
 
-This project was built with AI coding agents as engineering collaborators, and it is documented as such.
+The software in this project was built with an AI coding agent as an engineering collaborator, and it is documented as such.
 
 **Who did what**
 
@@ -237,11 +236,11 @@ This project was built with AI coding agents as engineering collaborators, and i
 
 **How it was kept under engineering control**
 
-- **Written rules the agents must follow** (`LLM_HANDOFF_firmware/CLAUDE.md`): no motion without an explicit request, the author present with the emergency stop in reach, power off before flashing, never release a motor without a per-axis order, ask rather than guess.
+- **Written rules the agent must follow** (`LLM_HANDOFF_firmware/CLAUDE.md`): no motion without an explicit request, the author present with the emergency stop in reach, power off before flashing, never release a motor without a per-axis order, ask rather than guess.
 - **Verified versus assumed is tracked everywhere.** Each guide states what was tried on the arm, what was only tried in simulation, and what is still a hypothesis.
 - **Hardware-free verification first.** A simulated arm behind the real serial protocol and 81 automated tests let code be exercised before it reaches a motor.
 - **Safety is not delegated to generated code.** Limits and stops are enforced in the firmware, and the operator holds the emergency stop.
-- **Handoff notes between sessions and between agents** (`LLM_HANDOFF_firmware/MISES_A_JOUR_COWORK/`), plus a dated journal that records mistakes as well as results.
+- **Handoff notes between sessions** (`LLM_HANDOFF_firmware/`), plus a dated journal that records mistakes as well as results.
 
 **What this looked like in practice**
 
@@ -249,7 +248,7 @@ This project was built with AI coding agents as engineering collaborators, and i
 - A wrist servo could only bend 30° one way. Telemetry and the servo's register map pointed to its counting range rather than the mechanics; the author approved an untested recentring command, it was tried on one servo with torque off, then applied to the other two.
 - When the author reported jitter, the answer came from recorded telemetry rather than guesswork, and the README above says the issue is still open.
 
-The takeaway is not that an AI built a robot. It is that one student could cover mechanics, electronics, embedded control, a web application and calibration tooling in one semester by directing agents, checking their work against the hardware, and keeping the responsibility for every physical decision.
+The takeaway is not that an AI built a robot. It is that one student could cover mechanics, electronics, embedded control, a web application and calibration tooling in one semester by directing an AI agent, checking its work against the hardware, and keeping the responsibility for every physical decision.
 
 ## Documentation map
 
@@ -270,10 +269,15 @@ Keeping things current:
 - **Mechanics**: STL and DXF files are exported from the Fusion models named at the top of `mechanics/ASSEMBLY_GUIDE.md`.
 - **3D model of the web app**: one STL per link in `webapp/modele/maillages/`, declared in `webapp/modele/apparence.json`.
 
-## Reuse
+## Reuse and licence
 
 Another student can start from the simulator in five minutes, read the two French guides, and reuse the firmwares with the same boards. The values that depend on one particular arm (zeros, limits, magnet positions) are stored on the boards and listed in `GUIDE_UTILISATION.md` section 6; they must be redone on any other build.
 
-No licence file has been added yet, so default copyright applies: ask the author before reusing substantial parts.
+Everything here can be reused with credit:
+
+- **Code** (`firmware/`, `firmware_servos/`, `tools/`, `webapp/`, `bringup/`, and the scripts elsewhere): MIT licence, see `LICENSE`.
+- **Everything else** (CAD exports in `mechanics/` and `webapp/modele/maillages/`, schematics, guides, pictures and video): Creative Commons Attribution 4.0, see `LICENSE-CC-BY-4.0.txt`.
+
+Third-party libraries bundled in the built interface (React, three.js and others) keep their own licences.
 
 Author: [Jiibben](https://github.com/Jiibben) — EPFL, bachelor semester 5.
