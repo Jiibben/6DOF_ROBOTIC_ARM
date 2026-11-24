@@ -1,0 +1,7 @@
+# Test du sens de J4 : poignet de -45 deg (signe negatif), puis retour a 0.
+# Les autres axes ne bougent pas.
+
+angles = = = -45 = =
+attends 1.5
+angles = = = 0 = =
+attends 1
