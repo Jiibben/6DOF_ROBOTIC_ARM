@@ -325,7 +325,7 @@ def build() -> schemdraw.Drawing:
          align=('right', 'center'))
     wire('GND', buck['gnd'], star['buck'], lw=LW_POWER)
 
-    esp = block(d, 39, 9, 46, 36, 'ESP32', 'DevKit (38-pin)',
+    esp = block(d, 39, 9, 46, 36, 'ESP32', 'DevKit (30-pin)',
                 title_xy=(42.5, 21.5), fill=FILL['mcu'], title_size=11, pins=[
                     ('gnd', 'GND', 'L', 31, 'GND'),
                     ('vin', 'VIN / 5V', 'L', 14, '5V'),

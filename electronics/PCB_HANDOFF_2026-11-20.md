@@ -31,7 +31,7 @@ Elements sur la carte :
 
 | Element | Etat |
 |---|---|
-| ESP32 DevKit 38 broches, enfiche sur barrettes femelles | ecartement des rangees inconnu (25,4 ou 22,86 mm) |
+| ESP32 DevKit 30 broches, enfiche sur barrettes femelles | ecartement des rangees inconnu (25,4 ou 22,86 mm) |
 | Module CAN SN65HVD230 | **pas de broches ni de trou de fixation** (voir Q2 et Q3) |
 | Multiplexeur TCA9548A | brochage et dimensions a obtenir |
 | Convertisseur 12 V -> 5 V **LM2596** (confirme par Jibs) | **un seul trou de vis** (voir Q4) |

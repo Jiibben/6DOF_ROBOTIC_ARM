@@ -268,7 +268,7 @@ WAGO, and the DECA A20-series contact block rating table.
 4. **No electrolytic capacitor chosen.** The row's link points back at the
    sheet. Spec: 1000 µF, ≥ 25 V (35 V is comfortable), low-ESR, 105 °C.
 5. **Small parts not listed:** 8× 2.2 kΩ, 1× 120 Ω (R_T), ESP32 DevKitC
-   (WROOM-32, 38-pin). Probably on hand; listed so nothing is missing on
+   (WROOM-32, 30-pin). Probably on hand; listed so nothing is missing on
    build day.
 
 ### 4.2 Parts that need a look at the board before wiring
@@ -335,7 +335,7 @@ counts are the installed set. Two notes for later:
    with ≥ 1.5 mm² wiring, or give the ESP32 branch its own small fuse off
    the 12 V rail.
 3. **ESP32 module variant.** GPIO16/17 are used by PSRAM on WROVER modules.
-   The pin plan assumes a WROOM-32 DevKitC (38-pin).
+   The pin plan assumes a WROOM-32 DevKit (30-pin).
 4. **GPIO5 is a strapping pin** (must be high at boot). It is now the TWAI RX
    pin, driven by the SN65HVD230 R output, which idles high while the bus is
    recessive, so this works; do not add an external pull-down.

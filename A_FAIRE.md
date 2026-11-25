@@ -39,7 +39,6 @@ C'est la seule liste de ce qui reste à faire. Claude la lit quand Jibs demande 
 - [ ] Au câblage des servos : la borne GND de X3 met la masse de l'adaptateur Waveshare en parallèle avec son fil vers l'étoile (`WIRING.md` 2.5 et 2.7). Bien serrer le fil de puissance vers l'étoile, sinon le retour des servos passerait par la carte.
 - [ ] Au passage des servos sur la carte : `firmware_servos/include/config.h` utilise GPIO 18/19, la carte câble GPIO 17 (TX) et 16 (RX).
 - [ ] Essai possible sans la carte : bouton EN de l'ESP32 maintenu, mesurer CANH − CANL. De 1,5 à 3 V, le bus est tenu actif pendant le reset, ce qui expliquerait le mouvement au flash du 24 ; R9 le corrige sur la carte.
-- [ ] Corriger « 38 broches » en « 30 broches » dans `LLM_HANDOFF_firmware/FIRMWARE_PLAN.md` (section 1) et `electronics/WIRING.md`, si Jibs est d'accord.
 
 ## Réglages et vérifications sur le bras
 
@@ -61,6 +60,7 @@ C'est la seule liste de ce qui reste à faire. Claude la lit quand Jibs demande 
 
 ## Fait récemment
 
+- [x] 2026-11-25 : l'ESP32 principal est un DevKit à 30 broches (confirmé par Jibs), « 38 broches » corrigé dans `FIRMWARE_PLAN.md`, `CLAUDE.md`, `00_LIRE_EN_PREMIER.md`, `WIRING.md`, `PCB_HANDOFF` et le schéma de câblage (régénéré). Laissés tels quels : le journal du 17-18 et l'archive de conception d'octobre.
 - [x] 2026-11-25 : dépôt rangé à la demande de Jibs. PCB (`electronics/pcb/`) et passation commités, branche `flux-diagnostic-anti-stick-slip` fusionnée dans `main` ; 58 copies `.conflict` enlevées (celles des journaux étaient des débuts exacts des fichiers courants) ; section « Carrier board » et images de la carte dans le `README.md`.
 - [x] 2026-11-25 : PCB, besoin clarifié (CAN, buck et 12 V hors de la carte), schéma et carte générés par scripts dans `electronics/pcb/` ; revue par cinq agents, corrections reportées dans la v0.2 ; ERC et DRC à 0 défaut, Gerber exportés. Puis v0.3 et v0.4 à la demande de Jibs : rangée de droite de l'ESP32 en trois positions, R9 déplacée, bornier des servos à 4 pôles ; contrôle final (DRC à 0 défaut, liaisons recalculées depuis le cuivre conformes à `WIRING.md`), revue de la v0.4 par cinq agents sans défaut bloquant, puis v0.5 (R9 retournée, CAN TX raccourcie), Gerber refaits.
 - [x] 2026-11-25 : poignets sans arrêts (loi d'origine, Kp des servos J5 64 et J6 96).

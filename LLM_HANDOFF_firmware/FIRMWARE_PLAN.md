@@ -4,7 +4,7 @@ Notes commencees le 2026-11-17, completees pendant la mise en route des 17 et 18
 
 ## 1. Qui pilote quoi
 
-- ESP32 DevKit 38 broches = chef d'orchestre. Aucune puissance ne passe par lui.
+- ESP32 DevKit 30 broches = chef d'orchestre. Aucune puissance ne passe par lui.
 - J1, J2, J3 : moteurs pas a pas avec cartes Makerbase MKS SERVO (57D / 42D), commandes par bus CAN via un module SN65HVD230.
 - J4 a J6 : 3 servos ST3215 (J4 = ID 4, J5 = ID 6, J6 = ID 5). Aujourd'hui ils sont pilotes par la carte Waveshare "Servo Driver with ESP32" (son propre ESP32, GPIO 18 / 19, 1 Mbit/s, sections 27 et 28), coordonnee avec l'ESP32 principal par le PC en USB.
 - Cible : les brancher sur l'ESP32 principal par le "Bus Servo Adapter (A)" Waveshare (commande, en attente de livraison).

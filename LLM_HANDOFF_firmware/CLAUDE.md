@@ -6,7 +6,7 @@ Contexte pour Claude Code. Le detail du cablage et du plan firmware est dans `FI
 
 - Bras robot 6 axes concu dans Autodesk Fusion (projet "6DOF ARM"), pieces imprimees en PETG, plaques decoupees au laser.
 - Le dossier du projet sur le Drive (`6DOF_ROBOTIC_ARM`) fait foi. Mecanique dans `mechanics/` : STL (`3dprint/petg`, `3dprint/tpu`, suivi dans `3dprint/TO_PRINT.md`), DXF (`lasercut`), guide de montage.
-- Electronique : ESP32 DevKit 38 broches, 3 moteurs pas a pas avec cartes Makerbase MKS SERVO en CAN (J1 a J3), 3 servos ST3215 (J4 = ID 4, J5 = ID 6, J6 = ID 5) sur la carte Waveshare, 3 encodeurs AS5600 via un multiplexeur TCA9548A (canaux 5, 6, 7).
+- Electronique : ESP32 DevKit 30 broches, 3 moteurs pas a pas avec cartes Makerbase MKS SERVO en CAN (J1 a J3), 3 servos ST3215 (J4 = ID 4, J5 = ID 6, J6 = ID 5) sur la carte Waveshare, 3 encodeurs AS5600 via un multiplexeur TCA9548A (canaux 5, 6, 7).
 
 ## Regles de travail de Jibs
 

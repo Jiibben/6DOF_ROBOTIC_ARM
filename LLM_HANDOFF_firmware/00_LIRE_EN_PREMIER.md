@@ -23,7 +23,7 @@ Documents plus anciens dans le Drive, dossier `6DOF_ROBOTIC_ARM/electronics` : `
 | J5 poignet | servo ST3215, ID 6 | bus serie des servos | interne au servo |
 | J6 rotation outil | servo ST3215, ID 5 | bus serie des servos | interne au servo |
 
-- Deux cartes, coordonnees par le PC en USB : l'ESP32 DevKit 38 broches (CAN sur GPIO 4 TX / GPIO 5 RX, encodeurs en I2C) et la carte Waveshare "Servo Driver with ESP32" (servos sur ses GPIO 18 / 19, 1 Mbit/s). Cible : tout sur l'ESP32 principal quand le "Bus Servo Adapter (A)" arrive.
+- Deux cartes, coordonnees par le PC en USB : l'ESP32 DevKit 30 broches (CAN sur GPIO 4 TX / GPIO 5 RX, encodeurs en I2C) et la carte Waveshare "Servo Driver with ESP32" (servos sur ses GPIO 18 / 19, 1 Mbit/s). Cible : tout sur l'ESP32 principal quand le "Bus Servo Adapter (A)" arrive.
 - 3 servos ST3215, un par axe. Attention : J5 = ID 6 et J6 = ID 5. Le quatrieme servo (pince) est abandonne pour l'instant.
 - Alimentations : 24 V (moteurs pas a pas), 12 V (servos, et buck 12 -> 5 V pour l'ESP32). Fusibles et arret d'urgence sur les deux rails.
 
