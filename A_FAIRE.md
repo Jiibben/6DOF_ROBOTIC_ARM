@@ -1,0 +1,54 @@
+# À faire : bras 6DOF
+
+Dernière mise à jour : 2026-11-25, fin de la séance du 24 au 25 novembre.
+
+C'est la seule liste de ce qui reste à faire. Claude la lit quand Jibs demande où on en est, et la met à jour dès qu'un point est fait, abandonné ou ajouté (skill `reste-a-faire`). Le détail des mesures est dans les journaux (`JOURNAL_2026-11-24_25.md`) et dans `GUIDE_UTILISATION.md`.
+
+## En priorité, à la prochaine séance
+
+1. [ ] **Sens de J4** : Jibs joue `j4_plus45` et `j4_moins45` depuis la webapp et dit si le poignet tourne comme dans la 3D (état actuel : firmware +1, modèle −1). Ensuite rejouer le cœur.
+2. [ ] **Oscillation de J1** (6,5 à 7 Hz, bras tendu, 3 à 6,5°/s) : c'est l'hésitation visible. La mécanique visible est écartée (contrôle de Jibs le 25). Suite :
+   - [ ] un flash de la carte principale qui rend réglables par commande le gain de suivi de J1, sa correction lente et le réglage interne de la carte 42D (CAN 96H) ; bras soutenu ;
+   - [ ] essais un par un avec `tools/diagnostic_flux/essai_j1.py` et `analyse_j1_diag.py` (référence bras tendu : moteur 0,033 à 0,065°, encodeur 0,062 à 0,125°) ;
+   - [ ] `FLUX_ACCELERATION` = 0, jamais essayé ;
+   - [ ] en dernier recours : éviter cette plage de vitesse ou filtrer la consigne de J1.
+3. [ ] **Pousser la branche** `flux-diagnostic-anti-stick-slip` (rien de poussé après `45b74ab`), puis décider de la fusion dans `main`.
+
+## Matériel
+
+- [ ] Reculer les aimants de J1 (gain 5) et J2 (gain 7) de 0,5 à 1 mm (plage correcte 40 à 90), puis refaire le zéro de chaque axe et le balayage des encodeurs.
+- [ ] J2 : il a glissé de 9,6° sous la charge le 24, et il saute à l'inversion à pleine allure (jusqu'à 1,4°, outil 13,5 mm plus bas une fois). Contrôler sa courroie et ses poulies.
+- [ ] J1 : 1,73° d'écart moteur / sortie selon le sens (balayage du 24). Ni la courroie ni les poulies d'après Jibs : regarder le réducteur 10:1.
+- [ ] Lire le courant nominal sur l'étiquette du NEMA17 de J1.
+- [ ] Compter les dents de toutes les poulies et relever le rapport marqué sur chaque réducteur, bras hors tension (attendu : J1 40 et 145, J2 30 et 53, J3 20 et 72).
+- [ ] Tourner chaque articulation à la main en regardant l'aimant : il ne doit ni décrire un cercle ni pencher.
+- [ ] Monter la poulie de J1 rallongée de 4 mm (puis `HAUTEUR_EPAULE` = 246,68) et les cales de 35 mm (puis `Z_TABLE_MM` = −84).
+
+## Réglages et vérifications sur le bras
+
+- [ ] Limites de J2 : à revérifier en bout de course (son zéro a changé de 25° le 24). Limites de J3 : à revérifier après le nouveau zéro (3711).
+- [ ] Revérifier les poses de `poses/poses.json` à faible vitesse ; `sequences/demo.seq` a encore J5 dans l'ancien sens.
+- [ ] Sens de J6 (−1 « à l'essai » depuis le 24) et sens de X du modèle (hypothèse de Cowork) : à confirmer.
+- [ ] Relire `limites` sur la carte des servos : le plafond de J5 doit être passé de 170 à 93 avec les flashes du 24 et du 25 (la carte principale affiche bien ±95 pour J2).
+
+## Logiciel et firmware
+
+- [ ] Remettre `FLUX_DIAGNOSTIC` à `false` sur les deux cartes quand l'enquête sur J1 est finie.
+- [ ] Décider du sort de deux bouts de code laissés inactifs : la mise à l'échelle des vitesses par microsteps (`firmware/src/mks_can.cpp`, jamais validée) et les constantes anti stick-slip des servos (neutralisées).
+- [ ] Cœur (`sequences/coeur_z.seq`) : remplacer l'approche articulaire par une approche en ligne droite depuis une pose de dégagement.
+- [ ] Dessin sur tableau blanc : à faire comme une fonction à part (demande de Jibs le 24). À discuter d'abord : distance et orientation du plan, hauteur et pression du stylo.
+- [ ] Reporter dans `GUIDE_UTILISATION.md` (section 6 et commandes) : zéro de J3 3711, Kp des servos (J5 64, J6 96), retard de lecture 100 ms, commandes `kp`, `courant`, `microstep`, journaux `diag_*.csv`, variable `BRAS_JOURNAUX`.
+- [ ] Journaux : choisir entre `logs/` (dossier Drive, qui fabrique des copies `.conflict`) et `~/bras6dof_journaux` ; `logs/telemetrie_2026-11-24.csv` contient des lignes de simulation entre 15 h 37 et 15 h 46.
+- [ ] `electronics/PCB_HANDOFF_2026-11-20.md` est modifié et non commité (pas par les séances de Claude) : à Jibs de voir.
+- [ ] Peu prioritaire, le PC étant hors de cause pour les saccades : sortir `trace_outil()` du verrou, test de collision du jog un cycle sur trois, limite d'accélération articulaire du jog.
+
+## Fait récemment
+
+- [x] 2026-11-25 : poignets sans arrêts (loi d'origine, Kp des servos J5 64 et J6 96).
+- [x] 2026-11-25 : retard de lecture des consignes à 100 ms sur les deux cartes.
+- [x] 2026-11-25 : diagnostic `D;` par cycle sur les deux cartes, journaux `diag_*.csv`.
+- [x] 2026-11-25 : cause de l'hésitation identifiée (J1) ; courant de J1 à 3000 mA essayé, sans effet.
+- [x] 2026-11-25 : mécanique visible de J1 contrôlée par Jibs (courroie tendue, pas de saut, pas de frottement, pas de jeu sensible).
+- [x] 2026-11-24 : aimant de J3 déplacé (gain 72) et zéro de J3 repris.
+- [x] 2026-11-24 : les recentrages des servos (zéros à 2048) survivent à une coupure du 12 V.
+- [x] 2026-11-24 : les tests n'écrivent plus dans le vrai `logs/`.
