@@ -1,0 +1,7 @@
+# Fichiers que KiCad recree tout seul
+fp-info-cache
+*.kicad_prl
+*-backups/
+__pycache__/
+# Doublon de carte_porteuse_gerbers.zip
+fabrication/

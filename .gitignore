@@ -14,3 +14,10 @@ mechanics/3dprint/_ancien_2026-10/
 mechanics/lasercut/_ancien_2026-10/
 # Application web : dependances de l'interface (npm install)
 webapp/interface/node_modules/
+# Copies creees par la synchronisation du Drive quand un fichier change pendant l'envoi
+*.conflict[0-9]*
+# Journaux bruts des seances (telemetrie de plus de 100 Mo) : gardes sur le Drive, pas sur GitHub.
+# Les rapports de logs/balayage_encodeurs/ et les journaux de commandes bras_*.log restent suivis.
+logs/telemetrie_*.csv
+logs/cycles_*.csv
+logs/webapp_*.log

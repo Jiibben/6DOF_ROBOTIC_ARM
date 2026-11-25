@@ -1,6 +1,6 @@
 # À faire : bras 6DOF
 
-Dernière mise à jour : 2026-11-25, fin de la séance du 24 au 25 novembre.
+Dernière mise à jour : 2026-11-25, séance PCB (carte v0.5, commande PCBWay déposée), puis rangement du dépôt : tout est commité et fusionné dans `main`, pas encore poussé.
 
 C'est la seule liste de ce qui reste à faire. Claude la lit quand Jibs demande où on en est, et la met à jour dès qu'un point est fait, abandonné ou ajouté (skill `reste-a-faire`). Le détail des mesures est dans les journaux (`JOURNAL_2026-11-24_25.md`) et dans `GUIDE_UTILISATION.md`.
 
@@ -12,7 +12,7 @@ C'est la seule liste de ce qui reste à faire. Claude la lit quand Jibs demande 
    - [ ] essais un par un avec `tools/diagnostic_flux/essai_j1.py` et `analyse_j1_diag.py` (référence bras tendu : moteur 0,033 à 0,065°, encodeur 0,062 à 0,125°) ;
    - [ ] `FLUX_ACCELERATION` = 0, jamais essayé ;
    - [ ] en dernier recours : éviter cette plage de vitesse ou filtrer la consigne de J1.
-3. [ ] **Pousser la branche** `flux-diagnostic-anti-stick-slip` (rien de poussé après `45b74ab`), puis décider de la fusion dans `main`.
+3. [ ] **Pousser `main`** sur GitHub : la branche `flux-diagnostic-anti-stick-slip` et le PCB y sont fusionnés en local depuis le 2026-11-25, rien n'est poussé après `45b74ab`. À Jibs de le demander.
 
 ## Matériel
 
@@ -23,6 +23,23 @@ C'est la seule liste de ce qui reste à faire. Claude la lit quand Jibs demande 
 - [ ] Compter les dents de toutes les poulies et relever le rapport marqué sur chaque réducteur, bras hors tension (attendu : J1 40 et 145, J2 30 et 53, J3 20 et 72).
 - [ ] Tourner chaque articulation à la main en regardant l'aimant : il ne doit ni décrire un cercle ni pencher.
 - [ ] Monter la poulie de J1 rallongée de 4 mm (puis `HAUTEUR_EPAULE` = 246,68) et les cales de 35 mm (puis `Z_TABLE_MM` = −84).
+
+## PCB (carte porteuse, `electronics/pcb/`)
+
+État, décisions et résultat des revues : `electronics/PCB_HANDOFF_2026-11-20.md`. Carte v0.5 (85,1 × 64,8 mm) : trois positions pour la rangée de droite de l'ESP32 (22,86, 25,4 et 27,94 mm), deux pour le TCA9548A, bornier des servos X3 à 4 pôles (4e borne libre, NC), R9 entre l'ESP32 et le TCA9548A. La v0.4 a été revue par cinq agents le 25 (connexions, brochages, mécanique, électrique, fabrication) : aucun défaut bloquant. La v0.5 ne change que le sens de R9 et le routage (CAN TX passe de 187 mm et 6 vias à 37 mm sans via ; 18 vias au lieu de 32) ; elle a repassé le DRC (0 défaut) et le contrôle des liaisons depuis le cuivre (`electronics/pcb/controle_liaisons.py`, conforme), sans nouvelle revue par agents. Jibs a posé les pièces sur la feuille imprimée : dimensions et broches conformes.
+
+- [x] 2026-11-25, Jibs : feuille imprimée (v0.3), pièces posées dessus, dimensions et broches conformes. L'imprimante de l'uni réduit à 96 % : y imprimer `electronics/pcb/carte_porteuse_echelle_1_imprimante_uni.pdf`, agrandi de 100/96.
+- [x] 2026-11-25, Jibs : `SC7` est bien en face de `VIN` sur le module TCA9548A, comme sur la carte.
+- [x] 2026-11-25, Jibs : l'emplacement sur la plaque n'est pas un problème, la carte y passe sans gêne ; les 4 trous M3 seront percés à la pose.
+- [ ] Jibs : mesurer SDA–VIN sur le module TCA9548A hors tension. Si 10 kΩ, ne pas monter R1 et R2, ou y mettre 4,7 kΩ.
+- [ ] Acheter ce qui manque : 1 diode 1N5819, 1 résistance 10 kΩ, des borniers verts d'une pièce au pas de 2,54 mm (1 × 2 pôles, 5 × 4 pôles ; plus de 3 pôles depuis la v0.4), 2 barrettes femelles de 15 et 2 de 12.
+- [ ] Jibs, avant de commander : mesurer la broche d'un bornier du campus. Les trous font 1,2 mm ; la broche (diagonale comprise) doit rester sous 1,1 mm environ. Sinon le dire à Claude, qui agrandira les trous.
+- [ ] Commande PCBWay déposée le 2026-11-25 (produit W1130578AS1K1 : v0.5, 5 pièces, vernis vert, 5,00 $ + 6,80 $ de port Global Direct), en attente de la vérification des fichiers par PCBWay. Reste à payer dès que le statut passe à « Awaiting Payment », et à répondre à leurs questions s'il y en a.
+- [ ] Au montage : ouvertures des borniers vers le bord de la carte ; régler le buck entre 5,0 et 5,2 V mesurés sur X1 avant d'enficher l'ESP32 ; tête de vis côté composants au trou voisin du bornier J1.
+- [ ] Au câblage des servos : la borne GND de X3 met la masse de l'adaptateur Waveshare en parallèle avec son fil vers l'étoile (`WIRING.md` 2.5 et 2.7). Bien serrer le fil de puissance vers l'étoile, sinon le retour des servos passerait par la carte.
+- [ ] Au passage des servos sur la carte : `firmware_servos/include/config.h` utilise GPIO 18/19, la carte câble GPIO 17 (TX) et 16 (RX).
+- [ ] Essai possible sans la carte : bouton EN de l'ESP32 maintenu, mesurer CANH − CANL. De 1,5 à 3 V, le bus est tenu actif pendant le reset, ce qui expliquerait le mouvement au flash du 24 ; R9 le corrige sur la carte.
+- [ ] Corriger « 38 broches » en « 30 broches » dans `LLM_HANDOFF_firmware/FIRMWARE_PLAN.md` (section 1) et `electronics/WIRING.md`, si Jibs est d'accord.
 
 ## Réglages et vérifications sur le bras
 
@@ -38,12 +55,14 @@ C'est la seule liste de ce qui reste à faire. Claude la lit quand Jibs demande 
 - [ ] Cœur (`sequences/coeur_z.seq`) : remplacer l'approche articulaire par une approche en ligne droite depuis une pose de dégagement.
 - [ ] Dessin sur tableau blanc : à faire comme une fonction à part (demande de Jibs le 24). À discuter d'abord : distance et orientation du plan, hauteur et pression du stylo.
 - [ ] Reporter dans `GUIDE_UTILISATION.md` (section 6 et commandes) : zéro de J3 3711, Kp des servos (J5 64, J6 96), retard de lecture 100 ms, commandes `kp`, `courant`, `microstep`, journaux `diag_*.csv`, variable `BRAS_JOURNAUX`.
-- [ ] Journaux : choisir entre `logs/` (dossier Drive, qui fabrique des copies `.conflict`) et `~/bras6dof_journaux` ; `logs/telemetrie_2026-11-24.csv` contient des lignes de simulation entre 15 h 37 et 15 h 46.
-- [ ] `electronics/PCB_HANDOFF_2026-11-20.md` est modifié et non commité (pas par les séances de Claude) : à Jibs de voir.
+- [ ] Journaux : choisir entre `logs/` (dossier Drive, qui fabrique des copies `.conflict`) et `~/bras6dof_journaux` ; `logs/telemetrie_2026-11-24.csv` contient des lignes de simulation entre 15 h 37 et 15 h 46. Depuis le 2026-11-25, git ignore les journaux bruts (`logs/telemetrie_*.csv`, `logs/cycles_*.csv`, `logs/webapp_*.log` : la télémétrie du 24 pèse 123 Mo, GitHub refuse au-delà de 100) et les copies `.conflict` ; ils restent sur le Drive.
+- [ ] Jibs : jeter `~/bras6dof_conflits_2026-11-25/` quand il veut. Ce sont les 20 anciennes copies `.conflict` de fichiers source (toutes plus vieilles que le fichier courant) et un ancien `index-rf8Cb_af.js`, sortis du dépôt le 25.
 - [ ] Peu prioritaire, le PC étant hors de cause pour les saccades : sortir `trace_outil()` du verrou, test de collision du jog un cycle sur trois, limite d'accélération articulaire du jog.
 
 ## Fait récemment
 
+- [x] 2026-11-25 : dépôt rangé à la demande de Jibs. PCB (`electronics/pcb/`) et passation commités, branche `flux-diagnostic-anti-stick-slip` fusionnée dans `main` ; 58 copies `.conflict` enlevées (celles des journaux étaient des débuts exacts des fichiers courants) ; section « Carrier board » et images de la carte dans le `README.md`.
+- [x] 2026-11-25 : PCB, besoin clarifié (CAN, buck et 12 V hors de la carte), schéma et carte générés par scripts dans `electronics/pcb/` ; revue par cinq agents, corrections reportées dans la v0.2 ; ERC et DRC à 0 défaut, Gerber exportés. Puis v0.3 et v0.4 à la demande de Jibs : rangée de droite de l'ESP32 en trois positions, R9 déplacée, bornier des servos à 4 pôles ; contrôle final (DRC à 0 défaut, liaisons recalculées depuis le cuivre conformes à `WIRING.md`), revue de la v0.4 par cinq agents sans défaut bloquant, puis v0.5 (R9 retournée, CAN TX raccourcie), Gerber refaits.
 - [x] 2026-11-25 : poignets sans arrêts (loi d'origine, Kp des servos J5 64 et J6 96).
 - [x] 2026-11-25 : retard de lecture des consignes à 100 ms sur les deux cartes.
 - [x] 2026-11-25 : diagnostic `D;` par cycle sur les deux cartes, journaux `diag_*.csv`.

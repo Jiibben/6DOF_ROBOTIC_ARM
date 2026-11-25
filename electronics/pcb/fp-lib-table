@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "bras_pcb")(type "KiCad")(uri "${KIPRJMOD}/bras_pcb.pretty")(options "")(descr "Modules de la carte porteuse du bras"))
+)
