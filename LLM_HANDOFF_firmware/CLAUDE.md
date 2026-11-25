@@ -36,11 +36,13 @@ Contexte pour Claude Code. Le detail du cablage et du plan firmware est dans `FI
 - Couper le 24 V et le 12 V avant de flasher, quelle que soit la carte (decision de Jibs du 2026-11-18). Seule exception : Jibs demande explicitement, pour ce flash-la, de le faire sous tension ; un accord donne pour un flash ne vaut pas pour le suivant. Le bras doit donc etre pose avant chaque flash.
 - Premier mouvement de chaque axe a faire valider par Jibs.
 
-## Etat au 2026-11-18
+## Etat (ecrit le 2026-11-18, points ouverts revus le 2026-11-25)
 
 - Lire d'abord `GUIDE_UTILISATION.md` (mode d'emploi, valeurs en vigueur, limites connues) et `JOURNAL_2026-11-17_18.md` (ce qui a ete fait et les erreurs commises), a la racine du projet. Le detail des mesures est dans `FIRMWARE_PLAN.md`, sections 16 a 33.
 - Deux firmwares ecrits et flashes : `firmware/` (ESP32 principal : J1 a J3 en CAN, encodeurs AS5600) et `firmware_servos/` (carte Waveshare : servos J4 a J6). Memes commandes serie sur les deux.
 - Outils PC dans `tools/` : `bras.py` (six axes, poses, sequences), `jog.py` (pas a pas aux fleches), `commande.py` (commande brute), `cinematique.py` (calcul seul, NON VERIFIE sur le bras). Tests sans materiel : `python3 -m unittest discover -s tools -p "test_*.py"`.
 - Le PC Linux de Jibs compile et flashe avec `uvx platformio` (la commande `pio` installee y est cassee). Utiliser les noms de port `/dev/serial/by-id/...` donnes dans le guide.
 - Architecture actuelle : deux cartes coordonnees par le PC en USB. A regrouper sur un seul ESP32 quand le "Bus Servo Adapter (A)" arrive.
-- Points ouverts principaux : aimants des encodeurs trop loin ; J2 lache a 150 tr/min sous charge (tout est a 60) ; cinematique a verifier sur le bras ; recentrage des servos jamais essaye ; arret d'urgence jamais essaye.
+- Application web dans `webapp/` (mode flux, simulateur, 3D) : `webapp/LISEZ_MOI.md`. Seance du 24 au 25 novembre (saccades du mode flux) : `JOURNAL_2026-11-24_25.md`. Carte porteuse : `electronics/PCB_HANDOFF_2026-11-20.md`.
+- Procedures a suivre avant d'agir, dans `.claude/skills/` : `flasher-carte`, `zeros-et-limites`, `balayage-encodeurs`, `essai-flux`, `pcb-carte-porteuse`, `fin-de-seance`, `reste-a-faire`.
+- Points ouverts : la seule liste a jour est `A_FAIRE.md`, a la racine. Principaux au 2026-11-25 : oscillation de J1 en mode flux ; aimants de J1 et J2 trop pres (ils etaient trop loin le 18) ; limites de J2 et J3 a reverifier apres la reprise de leurs zeros ; J2 lache a 150 tr/min sous charge (tout est a 60) ; cinematique jamais comparee a une mesure exterieure ; arret d'urgence jamais essaye volontairement. Le recentrage des servos, lui, a ete fait le 24.

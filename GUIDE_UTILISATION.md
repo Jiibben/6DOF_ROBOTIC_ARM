@@ -130,6 +130,8 @@ Avant de jouer, toute la séquence est vérifiée sans bouger : syntaxe, poses c
 
 Chaque ordre envoyé et chaque réponse reçue sont notés avec l'heure dans `logs/bras_AAAA-MM-JJ.log`.
 
+La webapp écrit ses propres journaux : `webapp_*.log` (événements, échanges série, cadence), `telemetrie_*.csv` (consigne et mesure de chaque axe toutes les 20 ms), `cycles_*.csv` (durée des cycles du PC) et, quand le firmware a `FLUX_DIAGNOSTIC` à `true`, `diag_<carte>_*.csv` (une ligne par cycle de la carte). Ils vont dans `logs/`, ou dans le dossier donné par la variable `BRAS_JOURNAUX` : `BRAS_JOURNAUX=~/bras6dof_journaux python3 webapp/lancer.py --reel` les garde hors du Drive, dont la synchronisation fabrique sinon des copies `.conflict`. Git ignore ces journaux bruts.
+
 ### Envoyer une commande brute : `tools/commande.py`
 
 ```
@@ -222,6 +224,10 @@ Le pas à pas ne connaît que les plafonds de la configuration, pas les limites 
 
 Enregistrées dans la mémoire permanente de chaque carte ; elles survivent à une coupure et à un flash. Ce tableau sert de sauvegarde.
 
+**Zéro de J3 repris le 2026-11-24 au soir** : son aimant a été déplacé (gain 2 → 72) et le zéro refait, 3711 au lieu de 1890 (valeur notée dans `JOURNAL_2026-11-24_25.md`, pas relue sur la carte depuis). Ses limites n'ont pas été revérifiées en bout de course après ce changement, et le balayage des encodeurs du 24 à 1 h 12 date d'avant.
+
+**Autres réglages en vigueur au 2026-11-25** : Kp des servos J4 32 (usine), J5 64, J6 96, écrits dans la mémoire des servos (commande `kp`) et absents du dépôt ; retard de lecture des consignes du mode flux 100 ms sur les deux cartes (`FLUX_RETARD_MS`) ; `FLUX_DIAGNOSTIC` à `true` sur les deux cartes, à remettre à `false` quand l'enquête sur J1 est finie ; plafond de courant de J1 1600 mA ; 16 microsteps sur J1 à J3.
+
 **Zéros de J1 à J3 repris le 2026-11-24** : Jibs a mis le bras droit à la main, moteurs relâchés, et cette position a été enregistrée (anciens, du 2026-11-23 : 3557, 54, 1911). Dans cette position les anciens zéros donnaient J1 −0,79°, **J2 −25,40°**, J3 +1,85° : le zéro de J2 était faux de 25°, cause non établie (zéro du 23 pris bras pas droit, ou aimant de J2 qui a tourné sur son arbre depuis). Si l'écart revient, c'est le capuchon d'aimant de J2 qui glisse. Les limites n'ont pas été réapprises : comptées à partir du zéro, celles de J2 se sont donc déplacées de 25° sur le bras, et sont à revérifier en bout de course avant de s'y fier.
 
 Zéros précédents de J1 à J3 : repris le 2026-11-23, après le rapprochement des aimants (anciens : 1166, 1486, 1096). Les limites de J1 à J3 ci-dessous datent d'avant : Jibs a décidé le 2026-11-23 de les garder telles quelles (elles sont comptées à partir du zéro). Elles n'ont pas été revérifiées en bout de course depuis.
@@ -230,7 +236,7 @@ Zéros précédents de J1 à J3 : repris le 2026-11-23, après le rapprochement 
 |---|---|---|---|---|
 | J1 | 3566 | -97,48° | +106,09° | antihoraire, bras au nord et NEMA17 au sud |
 | J2 | 3861 | -94,49° | +94,58° | le bras descend |
-| J3 | 1890 | -121,56° | +117,87° | le bras descend |
+| J3 | 3711 | -121,56° | +117,87° | le bras descend |
 | J4 | 2048 | -180° | +180° | pas encore relevé |
 | J5 | 2048 | -90,36° | +91,86° | à l'envers du modèle : un J5 négatif plie l'outil vers l'avant (relevé le 2026-11-24) |
 | J6 | 2048 | -180° | +180° | pas encore relevé |
@@ -240,7 +246,7 @@ Pour tout remettre, envoyer sur la carte concernée :
 ```
 zero J1 3566        limites J1 -97.48 106.09
 zero J2 3861        limites J2 -94.49 94.58
-zero J3 1890        limites J3 -121.56 117.87
+zero J3 3711        limites J3 -121.56 117.87
 zero J4 2048        limites J4 -180 180
 zero J5 2048        limites J5 -90.36 91.86
 zero J6 2048        limites J6 -180 180
@@ -273,7 +279,10 @@ Les deux cartes se pilotent par le port série, à 115200 bauds, une commande pa
 | `bouge <a> <b> <c> [t=S]` | mouvement des trois axes de la carte ; `=` pour un axe inchangé |
 | `duree <a> <b> <c>` | ne bouge pas : vérifie l'ordre et donne sa durée minimale |
 | `centre <axe>` | carte des servos seulement : recentre un servo (section 8) |
-| `flux` | mode flux : le PC envoie des consignes en continu (`c <t_ms> <a> <b> <c>`), la carte les suit sans arrêt et corrige en continu ; `stop` en sort. Utilisé par `webapp/`. Protocole : `firmware/include/flux.h`. Ajouté le 2026-11-21, **pas encore essayé sur le bras** |
+| `kp` / `kp <axe> <valeur>` | carte des servos seulement : lit le Kp de J4 à J6, ou l'écrit (0 à 254) dans la mémoire du servo et le relit |
+| `courant J1 <mA>` | carte principale seulement : plafond de courant de J1, de 800 à 3000 mA. Non sauvegardé : revient à 1600 mA à la coupure du 24 V |
+| `microstep <axe> <n>` | carte principale seulement : subdivision de la carte moteur. Fait dériver J1 à J3 de 2 à 3° : bras soutenu. Les vitesses sont calées sur 16 |
+| `flux` | mode flux : le PC envoie des consignes en continu (`c <t_ms> <a> <b> <c>`), la carte les suit sans arrêt et corrige en continu ; `stop` en sort. Utilisé par `webapp/`. Protocole : `firmware/include/flux.h`. Ajouté le 2026-11-21, utilisé sur le vrai bras depuis le 2026-11-24 (mesures dans `JOURNAL_2026-11-24_25.md`) |
 
 Réponses : `DIAG;élément;OK|AVERT|ERREUR;détail`, `ETAT;axe;…`, et pour tout mouvement une ligne finale `REP;ok;…` ou `REP;refus;…` qui donne les angles et la raison.
 

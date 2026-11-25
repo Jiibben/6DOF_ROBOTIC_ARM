@@ -4,7 +4,7 @@ Points techniques à reprendre dans le rapport au professeur. Chaque note dit ce
 
 ## 1. Loi de commande du mode flux (noté le 2026-11-21)
 
-**État : compilé et essayé en simulation seulement. Jamais essayé sur le bras. Tous les gains sont des valeurs de départ.**
+**État au 2026-11-21 : compilé et essayé en simulation seulement, tous les gains sont des valeurs de départ. Depuis : utilisé sur le vrai bras à partir du 2026-11-24, retard de lecture ramené de 120 à 100 ms ; mesures et réglages dans `JOURNAL_2026-11-24_25.md`.**
 
 ### En une phrase
 
@@ -20,7 +20,7 @@ Trois étages, du plus lent au plus rapide :
 
 ### Loi de suivi, J1 à J3 (`firmware/src/flux.cpp`)
 
-Les consignes reçues sont rangées dans un tampon et jouées 120 ms plus tard, avec interpolation linéaire : les irrégularités de la liaison USB ne se voient pas. Le PC les horodate à l'instant prévu de son cycle (toutes les 20 ms exactement), pas à l'heure réelle : s'il prend quelques millisecondes de retard, la carte voit quand même des consignes régulières. Avant cette correction du 2026-11-21, un retard de 12 ms du PC pendant un mouvement à pleine vitesse faisait refuser la consigne (« trop rapide ») et arrêtait le bras, en simulation. On note `ref(t)` la consigne interpolée, `T` = 20 ms.
+Les consignes reçues sont rangées dans un tampon et jouées 100 ms plus tard (120 ms à l'origine), avec interpolation linéaire : les irrégularités de la liaison USB ne se voient pas. Le PC les horodate à l'instant prévu de son cycle (toutes les 20 ms exactement), pas à l'heure réelle : s'il prend quelques millisecondes de retard, la carte voit quand même des consignes régulières. Avant cette correction du 2026-11-21, un retard de 12 ms du PC pendant un mouvement à pleine vitesse faisait refuser la consigne (« trop rapide ») et arrêtait le bras, en simulation. On note `ref(t)` la consigne interpolée, `T` = 20 ms.
 
 Deux capteurs par axe :
 
@@ -46,7 +46,7 @@ ordre à la carte : aller à « cible » à la vitesse |v|
 | `Kp` | `FLUX_GAIN_SUIVI` | 6 /s |
 | `Ki` | `FLUX_GAIN_CORRECTION` | 2 /s |
 | Période `T` | `FLUX_PERIODE_MS` | 20 ms |
-| Retard de lecture des consignes | `FLUX_RETARD_MS` | 120 ms |
+| Retard de lecture des consignes | `FLUX_RETARD_MS` | 100 ms (120 à l'origine) |
 | Avance de la cible | `FLUX_AVANCE_MS` | 60 ms |
 | Écart ignoré par le terme I | `FLUX_BANDE_CORRECTION_DEG` | 0,10° |
 | Variation maximale de la vitesse par cycle | `FLUX_PAS_VITESSE_TR_MIN` | 3 tr/min |

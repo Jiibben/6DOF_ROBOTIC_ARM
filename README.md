@@ -179,17 +179,52 @@ Details: `GUIDE_UTILISATION.md` section 2 and `webapp/LISEZ_MOI.md` section 9.
 
 ## Calibration and measured behaviour
 
+Every number below was measured on the real arm and comes from a file in this repository. What was not measured is listed at the end.
+
+### Transmission and encoders
+
 `tools/balayage_encodeurs.py` drives each stepper axis across its whole range in small steps, in both directions, and records motor position against joint encoder. Results of the sweep of 2026-11-24 (`logs/balayage_encodeurs/`):
 
 | Axis | Range swept | Backlash | Encoder accuracy (linear trend removed) | Gear ratio seen by the encoder |
 |---|---|---|---|---|
-| J1 | −97.0° to +105.6° | 1.73° mean | 0.71° worst, 0.31° RMS | 36.22 (design 36.25) |
-| J2 | −84.5° to +84.6° | about 3°, seen when the arm crosses vertical | about 0.9° worst | not conclusive |
-| J3 | −121.1° to +117.4° | 0.22° mean | 0.91° worst, 0.40° RMS | 36.06 (design 36) |
+| J1 | −97.0° to +105.6° | 1.73° mean (0.97° to 2.10° along the travel) | 0.71° worst, 0.31° RMS | 36.22 (design 36.25) |
+| J2 | −84.5° to +84.6° | about 3°, seen as a step when the arm crosses vertical | about 0.9° worst | not conclusive |
+| J3 | −121.1° to +117.4° | 0.22° mean (0.03° to 0.48°) | 0.91° worst, 0.40° RMS | 36.06 (design 36) |
 
-In streaming mode on the real arm, every axis followed its setpoint within 1° during the sequence shown above.
+- **Gear ratios**: the design values of J1 and J3 are confirmed to better than 0.2 %.
+- **J1 backlash is probably in its gearbox.** Belt tension and pulleys were checked by hand and look sound; the remaining suspect is the 10:1 gearbox of the NEMA 17.
+- **J2 reads differently.** Gravity keeps its backlash on one side, so it shows as a step at vertical instead of a difference between directions. During the sweep the shoulder also slipped once by 9.6° under load at 55°, with the motor holding: the slip is between motor and joint, and the belt and pulleys of J2 are still to be inspected.
+- **Magnet distance** (AS5600 automatic gain, 0 to 128, correct between 40 and 90): J1 5 and J2 7, both too close and still to be moved back; J3 72 after its magnet was moved on 2026-11-24. That move came after the sweep, so the J3 line above has not been remeasured.
 
-Speeds are deliberately capped for now: about 10°/s on J1 and J3, 4°/s on J2, 35°/s on the wrist.
+### Streaming mode
+
+Reference run: `sequences/demo_lignes.seq` at half speed, from the telemetry and the per-cycle firmware diagnostics of 2026-11-24 and 25 (`JOURNAL_2026-11-24_25.md`).
+
+| Quantity | Measured |
+|---|---|
+| PC setpoint period | 20.0 ms, 99th percentile 20.6 ms |
+| Board cycle time | 11 ms on the main board, 2 ms on the servo board |
+| Playback delay | 100 ms; 80, 100 and 120 ms give the same line quality |
+| Tracking error | under 1° on every axis during `carre_3_cotes` |
+| J1, arm stretched, 3 to 6.5°/s | oscillates at 6.5 to 7 Hz: 0.06° to 0.13° at the joint encoder, about half of that at the motor. Absent with the arm vertical; unchanged from 1600 to 3000 mA |
+| J1 after a change of direction | lags by 0.3° to 0.55° for 2 to 3 s while the backlash is taken up |
+| J2 at a reversal, full speed only | jumps by up to 1.4° against the setpoint |
+| J5 / J6 real stops per pass | 8 to 14 / 25 to 30 with the factory position gain; 0 to 6 / 0 to 3 after raising it (Kp 64 on J5, 96 on J6) |
+| Servo board at 50 Hz, after the fix | no stop of 80 ms or more and no failed read in 5826 cycles |
+
+Seen from the tool, through the kinematic model: the J1 oscillation is about ±0.55 mm of ripple along the line at half speed and ±1 mm at full speed; the J1 lag after a reversal is 2.6 to 3.3 mm at one corner, the largest error of each pass; the J2 jump dropped the tool by 13.5 mm once.
+
+A "real stop" is a reading frozen for at least 80 ms while the setpoint of that axis moves faster than 3°/s. Below that speed a frozen reading is only the sensor resolution (0.088° per step on the servos).
+
+### Limits in force
+
+Speeds are deliberately capped for now: 9.4°/s on J1, 3.85°/s on J2, 9.5°/s on J3 (60 rpm at the motor, minus 5 %) and 33°/s on the wrist. J2 fell under load at 150 rpm during bring-up, which is why it is the slowest axis; it also limits straight lines along X to about 7 mm/s at half speed.
+
+### Not measured yet
+
+- **Position of the tool in space.** The millimetre figures above are joint readings passed through the kinematic model. Nothing external (ruler, dial gauge, camera) has checked the model against the arm, so there is no absolute accuracy or repeatability figure.
+- **Payload**, and the behaviour of the arm when power is cut on purpose.
+- **J2 and J3 at the level of the J1 analysis**: at half speed their ripple is at the noise floor of the sensors.
 
 ## Tests
 
@@ -207,6 +242,7 @@ The tests prove the software is consistent with itself and with the CAD. They do
 ```
 6DOF_ROBOTIC_ARM/
 ├── README.md                 this file
+├── CLAUDE.md                 entry point for the AI agent: loads the project rules
 ├── LICENSE                   MIT (code) · LICENSE-CC-BY-4.0.txt (everything else)
 ├── GUIDE_UTILISATION.md      user guide (FR): start-up, commands, zeros, limits, known issues
 ├── NOTES_RAPPORT.md          technical notes for the report (FR): control law, design choices
@@ -229,7 +265,8 @@ The tests prove the software is consistent with itself and with the CAD. They do
 ├── docs/media/               pictures and video used in this README
 ├── logs/                     calibration reports and early command logs
 ├── LLM_HANDOFF_firmware/     rules and context given to the AI agent, session handoff notes
-├── .claude/skills/           reusable agent procedures: encoder calibration sweep, to-do list
+├── .claude/skills/           seven written procedures for the AI agent (flashing, zeros,
+│                             sweep, streaming trials, board, end of session, to-do list)
 └── software/                 research notes; an archived earlier design that was not built
 ```
 
@@ -261,17 +298,30 @@ The software in this project was built with an AI coding agent as an engineering
 
 **How it was kept under engineering control**
 
-- **Written rules the agent must follow** (`LLM_HANDOFF_firmware/CLAUDE.md`): no motion without an explicit request, the author present with the emergency stop in reach, power off before flashing, never release a motor without a per-axis order, ask rather than guess.
+- **Written rules the agent must follow** (`LLM_HANDOFF_firmware/CLAUDE.md`, loaded at the start of every session): no motion without an explicit request, the author present with the emergency stop in reach, power off before flashing, never release a motor without a per-axis order, ask rather than guess.
 - **Verified versus assumed is tracked everywhere.** Each guide states what was tried on the arm, what was only tried in simulation, and what is still a hypothesis.
 - **Hardware-free verification first.** A simulated arm behind the real serial protocol and 87 automated tests let code be exercised before it reaches a motor.
 - **Safety is not delegated to generated code.** Limits and stops are enforced in the firmware, and the operator holds the emergency stop.
 - **Handoff notes between sessions** (`LLM_HANDOFF_firmware/`), plus a dated journal that records mistakes as well as results.
 
+**The workflows that were set up**
+
+| Workflow | What the agent does | What keeps it honest |
+|---|---|---|
+| **Logs written for analysis** | The web app records one line per 20 ms cycle (setpoint, measured angle and error of the six axes), the firmwares add one diagnostic line per cycle (motor side against joint encoder), and every serial exchange and stop cause goes to a dated log. One day of tests is over 100 MB. The agent does not read it: it writes a small script that reduces a time window to a few numbers (ripple, real stops, lag, dominant frequency). | The scripts are in `tools/diagnostic_flux/`, so any figure can be recomputed. Each figure is compared with what the operator saw on the arm. |
+| **Scripted trials on the real arm** | Test scripts drive the web app through the same WebSocket as the browser: connect, enable, play a reference sequence, disable. They stop at the first error message. | The operator starts every trial and holds the emergency stop. One change per flash, two passes per setting, and a difference under 15 % between two settings is treated as noise. |
+| **Calibration sweep** | One command produces a report, the raw measurements and a summary that the next run is compared with, which answers "is it better since I moved the magnet?". | The zero is checked by eye before any sweep; the script stops on a slip or an unexpected reading. |
+| **Circuit board from scripts** | Schematic, footprints and routing are generated, then checked three ways: design rules, comparison with the schematic, and connections recomputed from the copper alone against the wiring document. Five review agents with separate briefs (connections, pinouts, mechanics, electrical, fabrication) read the result. | The independent check was run on deliberately broken copies of the board to prove that it catches faults. The parts were placed on a 1:1 print by the author before ordering. |
+| **Delegated reading and review** | Bulk reading of documents and logs goes to a smaller model; reviews go to agents that get the files, not the expected conclusion. | Their reports are treated as data: figures are spot-checked against the source before being reused, as was done for the numbers in this README. |
+| **Written procedures** | Seven procedures in `.claude/skills/` are loaded when the matching task comes up: flashing a board, redoing zeros and limits, the encoder sweep, a streaming trial, regenerating the board, closing a session, the to-do list. | Most were written after the incident they prevent, and say why. |
+| **Memory between sessions** | Handoff notes, a to-do list (`A_FAIRE.md`) read before answering "what is left", and dated journals. | The journals record what failed, including the agent's own mistakes. |
+
 **What this looked like in practice**
 
 - The AI wrote a calibration sweep and launched it after a zero that the encoders reported as perfect. The author saw the arm was not straight and stopped it: the shoulder zero was 25° off. The fix was procedural as much as technical: the script gained a "go to zero and wait" mode, and the agent procedure now requires a visual check before any sweep.
 - A wrist servo could only bend 30° one way. Telemetry and the servo's register map pointed to its counting range rather than the mechanics; the author approved an untested recentring command, it was tried on one servo with torque off, then applied to the other two.
-- When the author reported jitter, the answer came from recorded telemetry rather than guesswork, and the README above says the issue is still open.
+- When the author reported jitter, the answer came from recorded telemetry rather than guesswork. The telemetry cleared the PC (20.0 ms period), the playback delay and two of the three stepper axes, and isolated a 6.5 to 7 Hz oscillation of the base. That issue is still open, and this README says so.
+- The agent's first measure of "stops" counted the resolution of the sensor at low speed, and an evening of conclusions about two axes was wrong because of it. The metric was redefined, the earlier runs were recomputed, and the retraction is written in the journal. A fix that looked good on the average error (it reduced the mean gap) had in fact raised the stops of one wrist axis from 8 to 36 per pass; it was disabled.
 
 The takeaway is not that an AI built a robot. It is that one student could cover mechanics, electronics, embedded control, a web application and calibration tooling in one semester by directing an AI agent, checking its work against the hardware, and keeping the responsibility for every physical decision.
 

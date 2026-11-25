@@ -6,10 +6,10 @@
 
 | Élément | État |
 |---|---|
-| Simulation, planification, interface | essayées : 35 tests automatiques, plus des essais dans un navigateur sans écran (rendu logiciel) |
+| Simulation, planification, interface | essayées : 41 tests automatiques, plus des essais dans un navigateur sans écran (rendu logiciel) |
 | Maillages du bras et détection de collision (2026-11-24) | essayés en simulation seulement ; fidèles au CAD, **pas comparés au vrai bras** |
-| Firmwares `firmware/` et `firmware_servos/` avec le mode « flux » | compilent sans avertissement ; **jamais flashés, jamais essayés sur le bras** |
-| Liaison série avec de vraies cartes | essayée seulement contre le faux bras, à travers un pseudo-terminal |
+| Firmwares `firmware/` et `firmware_servos/` avec le mode « flux » | compilent sans avertissement ; flashés et utilisés sur le vrai bras depuis le 2026-11-24 (`JOURNAL_2026-11-24_25.md`) |
+| Liaison série avec de vraies cartes | utilisée avec les vraies cartes depuis le 2026-11-24 ; les tests la couvrent contre le faux bras, à travers un pseudo-terminal |
 | Modèle cinématique (`tools/cinematique.py`) | toujours **non vérifié sur le bras** : sens de J4 à J6 inconnus, zéros de J5 et J6 provisoires |
 
 Tant que le modèle n'est pas vérifié, le jog articulaire et les séquences d'angles se comportent comme prévu sur le vrai bras, mais les lignes droites, la position de l'outil affichée et le garde-fou de hauteur reposent sur des hypothèses.
@@ -75,7 +75,7 @@ Si le mouvement de J1 à J3 est haché : essayer `FLUX_ACCELERATION = 0` dans `f
 
 Protocole : `firmware/include/flux.h`. Loi de suivi : `firmware/src/flux.cpp`, identique à `webapp/serveur/faux_bras.py` où elle a été essayée en simulation.
 
-- Les consignes sont horodatées, rangées dans un tampon et jouées 120 ms plus tard avec interpolation : les irrégularités de l'USB ne se voient pas.
+- Les consignes sont horodatées, rangées dans un tampon et jouées 100 ms plus tard avec interpolation : les irrégularités de l'USB ne se voient pas.
 - J1 à J3 : ordre F5 des cartes Makerbase (position absolue, modifiable en cours de route), à une vitesse égale à celle de la consigne, corrigée de l'écart de position. Le moteur ne rattrape jamais sa cible en cours de trajet, donc pas d'à-coups.
 - **Correction continue** : l'écart entre la consigne et l'encodeur AS5600 de l'articulation décale peu à peu la cible du moteur, en mouvement comme à l'arrêt. Cela remplace les passes de correction en fin de `bouge`. Sur les servos, elle n'agit qu'à l'arrêt (frottements).
 - Sécurités, toutes dans les cartes : consigne hors limites ou trop rapide refusée, arrêt si l'écart consigne / encodeur dépasse 5°, si le décalage accumulé dépasse 12° (moteur et encodeur divergent), si une carte ou un capteur ne répond plus, ou si le PC se tait plus de 0,4 s. En sortie, les moteurs sont arrêtés et restent tenus.

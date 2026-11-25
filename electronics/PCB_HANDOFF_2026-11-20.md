@@ -66,7 +66,9 @@ Borniers prevus : entree 12 V ; CAN H, L, GND vers J1 ; 3 encodeurs x 4 vis (3V3
 - **Ecartement des rangees du TCA9548A : 20,32 mm** (8 pas), confirme deux fois par Jibs le 2026-11-25. Sa premiere description (« patte, 6 trous vides, patte ») donnerait 17,78 mm, valeur du module courant : controler quand meme en imprimant l'empreinte a l'echelle 1 sur papier et en posant le module dessus, avant toute commande.
 - **Pattes du TCA9548A utilisees** (cablage valide, `WIRING.md` §2.8 et `FIRMWARE_PLAN.md` section 3) : VIN = 3V3 ; GND ; SDA = GPIO 21 ; SCL = GPIO 22 ; A0, A1, A2 = GND (adresse 0x70) ; SD5/SC5 = J1, SD6/SC6 = J2, SD7/SC7 = J3 ; RST non cable ; canaux 0 a 4 libres. Tirages 2,2 kohm vers 3V3 : 2 par canal utilise (6) + 2 cote ESP32. **Jibs veut garder les 8 resistances sur le PCB** (2026-11-25), meme si le module porte deja des tirages cote maitre.
 
-## Questions posees, en attente de reponse
+## Questions posees le 2026-11-20
+
+Etat au 2026-11-25 (reponses dans la section precedente) : Q1 oui, bornier sur la carte (4 poles depuis la v0.4) ; Q3 et Q4, le module CAN et le buck restent hors de la carte, sur leurs socles ; Q5, la carte passe sur la plaque et ses 4 trous seront perces a la pose ; Q6, KiCad 9.0.8 est installe. **Q2 reste ouverte** : les noms graves sur le module CAN reel n'ont pas ete lus (suivi dans `A_FAIRE.md`).
 
 1. **Q1. Sortie adaptateur servos.** L'adaptateur (A) est une carte Waveshare separee (12 V + bus des servos). L'ESP32 doit lui etre relie par 3 fils : TX, RX, GND. Faut-il prevoir ce bornier sur le PCB des maintenant ?
 2. **Q2. Module CAN.** Combien de trous a la petite carte, et quels noms sont ecrits a cote ? Attendu : 3V3, GND, CTX, CRX, CANH, CANL.
