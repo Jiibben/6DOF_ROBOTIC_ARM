@@ -5,6 +5,8 @@
 #include "mks_can.h"
 #include "zero.h"
 
+namespace principal {
+
 static BilanDiag bilan;
 
 static void ligne(const String &element, const char *niveau, const String &detail) {
@@ -149,3 +151,5 @@ BilanDiag autodiagnostic() {
                 bilan.avertissements);
   return bilan;
 }
+
+}  // namespace principal

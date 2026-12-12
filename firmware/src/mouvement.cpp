@@ -3,6 +3,8 @@
 #include "mks_can.h"
 #include "zero.h"
 
+namespace principal {
+
 // Angle de l'articulation lu sur l'encodeur. false si illisible.
 static bool angle(size_t i, float &deg) {
   LectureEncodeur l;
@@ -212,3 +214,5 @@ void mouvementAller(const float cible[NB_AXES], const bool bouge[NB_AXES], bool 
   }
   rep(true, detail + " deg ; corrections : " + String(passes) + ", la plus grande " + String(plusGrande, 2) + " deg");
 }
+
+}  // namespace principal

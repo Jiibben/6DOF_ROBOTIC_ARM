@@ -158,7 +158,7 @@ class Pilote(threading.Thread):
                 liaisons = []
                 try:
                     for nom, port, _, _ in reglages.CARTES:
-                        liaisons.append(PortSerie(port, reglages.DEBIT))
+                        liaisons.append(PortSerie(port, reglages.DEBIT, nom))
                 except Exception as e:
                     for l in liaisons:
                         l.fermer()

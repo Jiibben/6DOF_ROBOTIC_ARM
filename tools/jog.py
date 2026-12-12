@@ -6,8 +6,9 @@ Lancement (depuis la racine du projet) :
     uvx --from pyserial python3 tools/jog.py J5
     uvx --from pyserial python3 tools/jog.py J2 --port /dev/ttyUSB0
 
-J1 a J3 passent par l'ESP32 principal, J4 a J6 par la carte des servos ; le
-port est choisi d'apres l'axe.
+J1 a J3 passent par le programme principal, J4 a J6 par celui des servos ;
+les deux tournent sur le meme ESP32 et partagent son port USB (tools/port_bras.py,
+lignes des servos prefixees "s:"). La carte logique est choisie d'apres l'axe.
 
 Touches :
     fleche haut / bas      un pas dans le sens positif / negatif
@@ -36,35 +37,21 @@ import termios
 import time
 import tty
 
-import serial
+import port_bras
 
 PAS = [0.2, 1.0, 5.0, 15.0, 45.0]
 
-# Noms fixes des deux cartes (ttyUSB0 / ttyUSB1 peuvent s'inverser).
-PORT_PRINCIPAL = "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0"
-PORT_SERVOS = ("/dev/serial/by-id/"
-               "usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0")
-CARTES = {  # axe -> (port, identite attendue)
-    "J1": (PORT_PRINCIPAL, "QUI;bras6dof-principal"),
-    "J2": (PORT_PRINCIPAL, "QUI;bras6dof-principal"),
-    "J3": (PORT_PRINCIPAL, "QUI;bras6dof-principal"),
-    "J4": (PORT_SERVOS, "QUI;bras6dof-servos"),
-    "J5": (PORT_SERVOS, "QUI;bras6dof-servos"),
-    "J6": (PORT_SERVOS, "QUI;bras6dof-servos"),
+CARTES = {  # axe -> carte logique (tools/port_bras.py)
+    "J1": "principal", "J2": "principal", "J3": "principal",
+    "J4": "servos", "J5": "servos", "J6": "servos",
 }
 
 
-def ouvrir(port):
-    # Sans toucher aux lignes DTR/RTS, pour ne pas redemarrer l'ESP32.
-    s = serial.Serial()
-    s.port = port
-    s.baudrate = 115200
-    s.timeout = 0.05
-    s.dtr = False
-    s.rts = False
-    s.open()
+def ouvrir(carte, port):
+    # Sans toucher aux lignes DTR/RTS, pour ne pas redemarrer l'ESP32 (port_bras).
+    s = port_bras.Liaison(carte, port)
     time.sleep(0.3)
-    s.reset_input_buffer()
+    s.vider()
     return s
 
 
@@ -93,21 +80,20 @@ def touche(delai=0.0):
 def envoyer(s, commande, fin, delai=120.0, interruptible=False):
     """Envoie une commande et renvoie les lignes recues jusqu'a celle qui
     commence par 'fin'. Si interruptible, une touche arrete le mouvement."""
-    s.reset_input_buffer()
-    s.write(commande.encode() + b"\n")
-    lignes, tampon, debut = [], b"", time.time()
+    s.vider()
+    s.ecrire(commande)
+    lignes, debut = [], time.time()
     while time.time() - debut < delai:
-        tampon += s.read(256)
-        while b"\n" in tampon:
-            ligne, tampon = tampon.split(b"\n", 1)
-            ligne = ligne.decode(errors="replace").strip()
-            if ligne:
-                lignes.append(ligne)
+        recues = s.lire()
+        if not recues:
+            time.sleep(0.02)
+        for ligne in recues:
+            lignes.append(ligne)
             if ligne.startswith(fin):
                 return lignes
         if interruptible and touche() is not None:
             _attente.clear()
-            s.write(b"\n")  # tout caractere arrete le moteur
+            s.arreter()  # tout caractere arrete le moteur
     lignes.append("REP;refus;angle ?;pas de reponse du firmware")
     return lignes
 
@@ -120,14 +106,15 @@ def afficher(texte):
 def main():
     p = argparse.ArgumentParser(description="Pas a pas d'un axe, aux fleches.")
     p.add_argument("axe", help="J1 a J6")
-    p.add_argument("--port", default=None, help="par defaut : choisi d'apres l'axe")
+    p.add_argument("--port", default=port_bras.PORT, help="port USB de l'ESP32 (par defaut : " + port_bras.PORT + ")")
     args = p.parse_args()
     args.axe = args.axe.upper()
     if args.axe not in CARTES:
         sys.exit("Axe inconnu : J1 a J6.")
-    port, identite = CARTES[args.axe]
+    carte = CARTES[args.axe]
+    identite = port_bras.IDENTITES[carte]
 
-    s = ouvrir(args.port or port)
+    s = ouvrir(carte, args.port)
     time.sleep(3)  # l'ouverture du port peut redemarrer la carte
     qui = envoyer(s, "qui", "QUI;", delai=5)
     if not qui[-1].startswith(identite):

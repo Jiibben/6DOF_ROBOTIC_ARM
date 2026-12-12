@@ -3,6 +3,8 @@
 
 #include <Arduino.h>
 
+namespace principal {
+
 enum class Aimant { Ok, NonDetecte, TropLoin, TropPres };
 
 struct LectureEncodeur {
@@ -20,3 +22,5 @@ const char *aimantTexte(Aimant a);
 // Compteurs depuis le demarrage, pour le journal.
 uint32_t encodeursNbLectures();
 uint32_t encodeursNbEchecs();
+
+}  // namespace principal

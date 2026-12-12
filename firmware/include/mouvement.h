@@ -5,6 +5,8 @@
 #include <Arduino.h>
 #include "config.h"
 
+namespace principal {
+
 // cible[i] en degres ; bouge[i] = false laisse l'axe ou il est.
 // Refuse si l'autodiagnostic est en erreur, si un zero ou une limite
 // manque, si une cible sort des limites ou si un moteur est libre.
@@ -22,3 +24,5 @@
 // caractere recu, blocage, sortie des limites, encodeur ou carte muets.
 void mouvementAller(const float cible[NB_AXES], const bool bouge[NB_AXES], bool diagOk,
                     float duree = 0, bool seulementVerifier = false);
+
+}  // namespace principal

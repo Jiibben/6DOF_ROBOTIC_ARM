@@ -1,6 +1,8 @@
 #include "mks_can.h"
 #include "config.h"
 
+namespace principal {
+
 // Trame : ID = ID de la carte, donnees = [code, valeurs..., somme],
 // somme = (ID + octets precedents) & 0xFF, poids fort en premier.
 // La reponse porte le meme ID et le meme code que la question.
@@ -236,3 +238,5 @@ int mksAllerAbsolu(uint8_t id, int32_t points, uint16_t trMin, uint8_t acc, uint
   // 1 = commence, 2 = termine, 5 = synchronise ; 0 = echec, 3 = fin de course.
   return (r.data[1] == 0 || r.data[1] == 3) ? 0 : 1;
 }
+
+}  // namespace principal

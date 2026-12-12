@@ -5,6 +5,13 @@
 
 #include <Arduino.h>
 #include "driver/twai.h"
+#include "canal.h"
+
+namespace principal {
+
+// Dans ce programme, "Serial" est son canal sur le port USB partage avec les
+// servos (include/canal.h) : lignes sans prefixe.
+static CanalSerie &Serial __attribute__((unused)) = canalPrincipal;
 
 // --- Broches de l'ESP32 (cablage reel, valide) ---
 static const gpio_num_t PIN_CAN_TX = GPIO_NUM_4;  // D4 vers TX du SN65HVD230
@@ -19,7 +26,6 @@ static const uint32_t I2C_HZ = 100000;
 static const uint16_t I2C_DELAI_MS = 50;
 static const uint8_t ADR_MUX = 0x70;              // TCA9548A, A0 A1 A2 a GND
 static const uint8_t ADR_AS5600 = 0x36;
-static const uint32_t DEBIT_SERIE = 115200;
 
 // --- Axes commandes par cet ESP32 ---
 struct Axe {
@@ -132,10 +138,10 @@ static const float LIMITE_TOLERANCE_DEG = 2.0f;
 // trajet parcouru. Au-dela, l'erreur est signalee et non corrigee.
 // La part proportionnelle a ete ajoutee le 2026-11-18 : sur un trajet de
 // 95 deg de J3, l'encodeur de l'articulation et le moteur divergeaient de
-// 7 deg (6 a 8 % du trajet, dans les deux sens). Causes probables, non
-// departagees : justesse de l'AS5600 degradee par l'aimant trop loin, et
-// reduction de J3 mal connue. A REVOIR apres rapprochement des aimants et
-// mesure des reductions sur toute la course.
+// 7 deg (6 a 8 % du trajet, dans les deux sens). Cause : justesse de
+// l'AS5600 degradee par l'aimant trop loin. La reduction de J3 est hors de
+// cause : le balayage complet du 2026-11-24 donne 36,06 pour 36 calcule
+// d'apres le CAD (J1 : 36,22 pour 36,25), voir README.md.
 static const float MVT_CORRECTION_SEUIL_DEG = 0.2f;
 static const float MVT_CORRECTION_MAX_DEG = 5.0f;
 static const float MVT_CORRECTION_PART = 0.10f;
@@ -185,3 +191,5 @@ static const uint8_t FLUX_TELEMETRIE_TOUS_LES = 2; // une ligne "T;" tous les 2 
 // Diagnostic du flux : une ligne "D;" par cycle (flux.cpp), lue par la webapp et rangee dans
 // logs/diag_principal_*.csv. false = aucune ligne en plus.
 static const bool FLUX_DIAGNOSTIC = true;
+
+}  // namespace principal

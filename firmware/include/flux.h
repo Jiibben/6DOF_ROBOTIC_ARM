@@ -20,5 +20,9 @@
 
 #include <Arduino.h>
 
+namespace principal {
+
 // Bloque jusqu'a la sortie du mode flux.
 void fluxExecuter(bool diagOk);
+
+}  // namespace principal

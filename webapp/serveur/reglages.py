@@ -20,14 +20,15 @@ DOSSIER_MAILLAGES = DOSSIER_WEBAPP / "modele" / "maillages"
 
 AXES = ("J1", "J2", "J3", "J4", "J5", "J6")
 
-# --- Liaison avec les cartes (memes ports que tools/bras.py) ---
+# --- Liaison avec les cartes (memes valeurs que tools/port_bras.py) ---
+# Un seul ESP32 depuis le 2026-12-12 : les deux cartes logiques partagent son
+# port USB, les lignes des servos sont prefixees "s:" (firmware/include/canal.h).
 PORT_PRINCIPAL = "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0"
-PORT_SERVOS = ("/dev/serial/by-id/"
-               "usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0")
+PORT_SERVOS = PORT_PRINCIPAL
 # (nom, port, debut attendu de la reponse a "qui", indices des axes)
 CARTES = (("principal", PORT_PRINCIPAL, "QUI;bras6dof-principal", (0, 1, 2)),
           ("servos", PORT_SERVOS, "QUI;bras6dof-servos", (3, 4, 5)))
-DEBIT = 115200
+DEBIT = 460800
 
 # --- Cadences ---
 PERIODE_S = 0.02            # consignes envoyees aux cartes : 50 Hz
@@ -38,7 +39,7 @@ PERIODE_ETAT_S = 0.5        # lecture "etat" des cartes hors flux
 # J1 a J3 : 60 tr/min a l'arbre moteur (firmware/include/config.h,
 # MVT_VITESSE_MAX_TR_MIN), soit 9,93 / 4,08 / 10,0 deg/s, avec 5 % de marge.
 # Acceleration : rampe de 78,7 tr/min/s deja utilisee par "bouge".
-# J4 a J6 : 400 pas/s = 35 deg/s (firmware_servos/include/config.h).
+# J4 a J6 : 400 pas/s = 35 deg/s (firmware/src/servos/config.h, MVT_VITESSE).
 VITESSE_MAX = (9.4, 3.85, 9.5, 33.0, 33.0, 33.0)
 ACCEL_MAX = (12.0, 5.0, 12.0, 90.0, 90.0, 90.0)
 

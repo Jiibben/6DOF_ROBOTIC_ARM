@@ -6,6 +6,8 @@
 #include <Arduino.h>
 #include "driver/twai.h"
 
+namespace principal {
+
 struct EtatBusCan {
   bool actif;
   uint32_t erreursEmission;
@@ -58,3 +60,5 @@ bool mksArreter(uint8_t id);
 // Renvoie 1 = accepte, 0 = refuse par la carte, -1 = pas d'accuse dans le
 // delai (attenteMs).
 int mksAllerAbsolu(uint8_t id, int32_t points, uint16_t trMin, uint8_t acc, uint32_t attenteMs);
+
+}  // namespace principal

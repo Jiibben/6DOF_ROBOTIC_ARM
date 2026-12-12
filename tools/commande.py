@@ -5,47 +5,42 @@
     uvx --from pyserial python3 tools/commande.py servos "tiens J5"
     uvx --from pyserial python3 tools/commande.py servos "centre J4"
 
-Carte : "principal" (J1 a J3) ou "servos" (J4 a J6). La liste des commandes
-est dans GUIDE_UTILISATION.md, section 7. Aucune verification n'est faite
-ici : ce sont les firmwares qui acceptent ou refusent. Une commande de
-mouvement s'execute vraiment.
+Carte : "principal" (J1 a J3) ou "servos" (J4 a J6). Depuis le 2026-12-12 ce
+sont deux programmes du meme ESP32, sur le meme port USB : la commande des
+servos part precedee de "s:" (tools/port_bras.py). La liste des commandes est
+dans GUIDE_UTILISATION.md, section 7. Aucune verification n'est faite ici : ce
+sont les firmwares qui acceptent ou refusent. Une commande de mouvement
+s'execute vraiment.
 """
 import sys
 import time
 
-import serial
-
-PORTS = {
-    "principal": "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0",
-    "servos": ("/dev/serial/by-id/"
-               "usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0"),
-}
+import port_bras
 
 
 def main():
-    if len(sys.argv) != 3 or sys.argv[1] not in PORTS:
+    if len(sys.argv) != 3 or sys.argv[1] not in port_bras.PREFIXES:
         sys.exit(__doc__)
-    s = serial.Serial(PORTS[sys.argv[1]], 115200, timeout=0.2)
-    time.sleep(4)  # l'ouverture du port peut redemarrer la carte
-    s.reset_input_buffer()
-    s.write(sys.argv[2].encode() + b"\n")
+    s = port_bras.Liaison(sys.argv[1])
+    time.sleep(0.5)
+    s.vider()
+    s.ecrire(sys.argv[2])
     # Fin de reponse : une ligne "REP;..." ou "...;fin", sinon 1,5 s de silence.
     debut = dernier = time.time()
-    tampon = b""
-    while time.time() - debut < 120 and time.time() - dernier < 1.5:
-        recu = s.read(1024)
-        if not recu:
-            continue
-        dernier = time.time()
-        tampon += recu
-        *lignes, tampon = tampon.split(b"\n")
-        for l in lignes:
-            texte = l.decode(errors="replace").strip()
-            if texte:
+    try:
+        while time.time() - debut < 120 and time.time() - dernier < 1.5:
+            lignes = s.lire()
+            if not lignes:
+                time.sleep(0.02)
+                continue
+            dernier = time.time()
+            for texte in lignes:
                 print(texte)
-            champs = texte.split(";")
-            if texte.startswith("REP;") or (len(champs) >= 2 and champs[1] == "fin"):
-                return
+                champs = texte.split(";")
+                if texte.startswith("REP;") or (len(champs) >= 2 and champs[1] == "fin"):
+                    return
+    finally:
+        s.fermer()
 
 
 if __name__ == "__main__":

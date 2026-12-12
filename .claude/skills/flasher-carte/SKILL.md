@@ -1,16 +1,18 @@
 ---
 name: flasher-carte
-description: Compiler et flasher un firmware du bras 6DOF (firmware/ pour l'ESP32 principal J1 à J3, firmware_servos/ pour la carte Waveshare J4 à J6), ou faire un reset d'une carte. À utiliser dès qu'il est question de flasher, téléverser, uploader, « mettre le nouveau firmware », changer une constante de config.h et l'essayer sur le bras, faire un reset de l'ESP32, ou envoyer la commande `microstep`. Le bras n'a pas de frein et un reset de la carte principale peut le faire bouger ou tomber : ce skill dit quoi faire couper, quoi faire soutenir et quoi relire après, même quand la demande a l'air d'un simple « flashe-moi ça ».
+description: Compiler et flasher le firmware du bras 6DOF (firmware/ : un seul ESP32 pour J1 à J6 depuis le 2026-12-12 ; firmware_servos/ seulement pour l'ancienne carte Waveshare), ou faire un reset de l'ESP32. À utiliser dès qu'il est question de flasher, téléverser, uploader, « mettre le nouveau firmware », changer une constante de config.h et l'essayer sur le bras, faire un reset de l'ESP32, ou envoyer la commande `microstep`. Le bras n'a pas de frein et un reset de la carte principale peut le faire bouger ou tomber : ce skill dit quoi faire couper, quoi faire soutenir et quoi relire après, même quand la demande a l'air d'un simple « flashe-moi ça ».
 ---
 
 # Flasher une carte du bras
 
-Deux firmwares, deux cartes :
+Depuis le 2026-12-12, un seul ESP32 (sur la carte porteuse) et un seul firmware :
 
 | Dossier | Carte | Axes | Port |
 |---|---|---|---|
-| `firmware/` | ESP32 principal | J1 à J3 (CAN) et encodeurs | `/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0` |
-| `firmware_servos/` | Waveshare « Servo Driver with ESP32 » | J4 à J6 | fixé dans son `platformio.ini` |
+| `firmware/` | ESP32 de la carte porteuse | J1 à J3 (CAN, encodeurs) et J4 à J6 (servos par l'adaptateur Waveshare, GPIO 17/16), dans deux tâches | `/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0`, 460800 bauds |
+| `firmware_servos/` | ancienne Waveshare « Servo Driver with ESP32 », plus utilisée | J4 à J6 | fixé dans son `platformio.ini` |
+
+Les deux programmes partagent le port USB : pour le PC ce sont toujours deux cartes, « principal » et « servos » (lignes préfixées `s:`, `tools/port_bras.py`). **Un flash de `firmware/` redémarre donc les deux à la fois** : J1 à J3 comme avant, et le poignet, que le programme des servos reverrouille à son démarrage.
 
 Répondre à Jibs en français. Utiliser `uvx platformio` (la commande `pio` de son PC est cassée) et les noms de port `by-id` : `ttyUSB0` et `ttyUSB1` peuvent s'inverser.
 
@@ -18,7 +20,7 @@ Répondre à Jibs en français. Utiliser `uvx platformio` (la commande `pio` de 
 
 Il n'y a pas de frein. Le 2026-11-24, un flash de la carte principale fait sous tension a fait passer J2 de −15,6° à +2,7°, et plus tard le bras est tombé à l'horizontale après une coupure. La commande `microstep` a fait dériver J1 à J3 de 2 à 3°. La cause du mouvement au flash n'est pas établie (piste, non prouvée : pendant le reset de l'ESP32, GPIO 4 est tiré vers le bas et tient le bus CAN ; la résistance R9 de la carte porteuse est là pour ça). Tant que ce n'est pas compris, on agit comme si tout reset de la carte principale pouvait lâcher J1 à J3.
 
-La carte des servos, elle, a gardé ses positions pendant ses flashes.
+L'ancienne carte des servos, elle, a gardé ses positions pendant ses flashes ; depuis le regroupement, le poignet redémarre avec l'ESP32 principal (jamais encore observé : à regarder au premier flash).
 
 ## La règle, et sa seule exception
 
@@ -26,7 +28,7 @@ Règle du projet (`GUIDE_UTILISATION.md` section 2, décision de Jibs du 2026-11
 
 Exception : Jibs demande explicitement, pour ce flash-là, de le faire sous tension. Un accord donné pour un flash ne vaut pas pour le suivant : le redemander à chaque fois. Dans ce cas :
 
-- carte des servos : il l'a toléré plusieurs fois, le poignet reste tenu ;
+- ancienne carte des servos : il l'a toléré plusieurs fois, le poignet restait tenu. Depuis le regroupement, tout flash est celui de la carte principale (point suivant) ;
 - carte principale : bras vertical et soutenu à la main pendant tout le flash, à deux ou trois personnes si possible. Le lui dire en toutes lettres avant de lancer : « soutiens le bras, je flashe la carte principale ».
 
 Même précaution (bras soutenu) avant `microstep` et avant tout reset voulu de la carte principale.
@@ -37,7 +39,7 @@ Même précaution (bras soutenu) avant `microstep` et avant tout reset voulu de 
 
 2. **Compiler d'abord, sans rien toucher au bras.**
    ```
-   cd firmware            # ou firmware_servos
+   cd firmware
    uvx platformio run
    ```
    Les firmwares compilent sans avertissement (`-Wall -Wextra`) : un avertissement nouveau est à lire avant d'aller plus loin.
@@ -49,10 +51,9 @@ Même précaution (bras soutenu) avant `microstep` et avant tout reset voulu de 
 5. **Flasher.**
    ```
    cd firmware && uvx platformio run -t upload --upload-port /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0
-   cd firmware_servos && uvx platformio run -t upload
    ```
 
-6. **Vérifier que la carte répond** : `python3 tools/commande.py principal qui` (ou `servos`). La réponse donne le nom et la version du firmware. Si elle ne répond pas, la carte redémarrait encore : relancer une fois.
+6. **Vérifier que la carte répond** : `python3 tools/commande.py principal qui` puis `python3 tools/commande.py servos qui` (les deux programmes du même ESP32). La réponse donne le nom et la version du firmware. Si elle ne répond pas, la carte redémarrait encore : relancer une fois.
 
 7. **Remettre sous tension**, bras dans une position où il tient seul, puis :
    - `python3 tools/bras.py diag` : toutes les lignes `OK` ou `AVERT`. Un axe déplacé hors tension reste marqué INCOHERENT jusqu'à ce `diag` ;

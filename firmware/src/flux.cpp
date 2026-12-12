@@ -5,6 +5,8 @@
 #include "mks_can.h"
 #include "zero.h"
 
+namespace principal {
+
 // Loi de suivi : la meme que webapp/serveur/faux_bras.py (classe Suivi), ou
 // elle a ete essayee en simulation. Si on change l'une, changer l'autre.
 
@@ -291,3 +293,5 @@ void fluxExecuter(bool diagOk) {
   if (raison.length()) rep(false, mesure, "ARRET : " + raison + " (" + bilan + ")");
   else rep(true, mesure, "flux termine (" + bilan + ")");
 }
+
+}  // namespace principal

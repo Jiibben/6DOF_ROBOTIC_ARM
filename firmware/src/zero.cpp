@@ -2,6 +2,8 @@
 #include <Preferences.h>
 #include "config.h"
 
+namespace principal {
+
 static Preferences memoire;
 static bool defini[NB_AXES];
 static uint16_t valeur[NB_AXES];
@@ -66,3 +68,5 @@ bool limiteEnregistrer(size_t axe, int cote, float degres) {
   }
   return ok;
 }
+
+}  // namespace principal

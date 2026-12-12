@@ -17,7 +17,9 @@ Commandes :
     joue FICHIER                  joue une sequence (voir sequences/)
     joue FICHIER --verifie        verifie la sequence sans rien bouger
 
-J1 a J3 vont vers l'ESP32 principal, J4 a J6 vers la carte des servos.
+J1 a J3 vont au programme principal, J4 a J6 au programme des servos. Les
+deux tournent sur le meme ESP32 et partagent son port USB (tools/port_bras.py) :
+pour ce programme, ce sont toujours deux cartes.
 Avant chaque mouvement, chaque carte verifie l'ordre sans bouger et annonce
 sa duree minimale ; les deux recoivent ensuite la meme duree, donc les six
 axes partent et arrivent ensemble. Si une carte refuse, rien ne bouge.
@@ -40,9 +42,10 @@ RACINE = Path(__file__).resolve().parent.parent
 FICHIER_POSES = RACINE / "poses" / "poses.json"
 DOSSIER_JOURNAUX = RACINE / "logs"
 
+# Un seul ESP32 depuis le 2026-12-12 : les deux cartes logiques partagent son
+# port USB (tools/port_bras.py, lignes des servos prefixees "s:").
 PORT_PRINCIPAL = "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0"
-PORT_SERVOS = ("/dev/serial/by-id/"
-               "usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0")
+PORT_SERVOS = PORT_PRINCIPAL
 # (nom, port, debut attendu de la reponse a "qui", axes commandes)
 CARTES = [("principal", PORT_PRINCIPAL, "QUI;bras6dof-principal", ("J1", "J2", "J3")),
           ("servos", PORT_SERVOS, "QUI;bras6dof-servos", ("J4", "J5", "J6"))]
@@ -50,7 +53,7 @@ AXES = ("J1", "J2", "J3", "J4", "J5", "J6")
 
 # --- Garde-fou de hauteur -------------------------------------------------
 # Geometrie du modele 3D (FIRMWARE_PLAN.md, section 12), en mm.
-HAUTEUR_EPAULE = 242.68   # axe de J2 au-dessus du dessous de la base
+HAUTEUR_EPAULE = 246.68   # axe de J2 au-dessus du dessous de la base (meme valeur que tools/cinematique.py)
 L1 = 200.0                # J2 -> J3
 L2 = 236.5                # J3 -> J5
 L3 = 100.7                # J5 -> bride de l'outil
@@ -269,26 +272,24 @@ class Journal:
 
 class Carte:
     def __init__(self, nom, port, identite, axes, journal):
-        import serial  # ici, pour que les tests sans materiel n'en aient pas besoin
+        import port_bras  # ici, pour que les tests sans materiel n'aient pas besoin de pyserial
         self.nom, self.identite, self.axes, self.journal = nom, identite, axes, journal
         try:
-            self.s = serial.Serial(port, 115200, timeout=0.05)
-        except serial.SerialException as e:
+            self.liaison = port_bras.Liaison(nom, port)
+        except Exception as e:
             raise Erreur(f"carte {nom} injoignable ({e}). Branchee ? Un autre programme "
-                         f"(tools/jog.py) utilise-t-il le port ?")
-        self.tampon = b""
+                         f"(tools/jog.py, la webapp) utilise-t-il le port ?")
 
     def envoyer(self, commande):
-        self.s.reset_input_buffer()
-        self.tampon = b""
-        self.s.write(commande.encode() + b"\n")
+        self.liaison.vider()
+        self.liaison.ecrire(commande)
         self.journal.note(self.nom, "> " + commande)
 
     def lignes(self):
         """Lignes completes arrivees depuis le dernier appel."""
-        self.tampon += self.s.read(1024)
-        *completes, self.tampon = self.tampon.split(b"\n")
-        recues = [l.decode(errors="replace").strip() for l in completes if l.strip()]
+        recues = self.liaison.lire()
+        if not recues:
+            time.sleep(0.02)
         for l in recues:
             self.journal.note(self.nom, "< " + l)
         return recues
@@ -305,7 +306,7 @@ class Carte:
         raise Erreur(f"carte {self.nom} : pas de reponse a {commande!r}")
 
     def arreter(self):
-        self.s.write(b"\n")  # tout caractere arrete un mouvement en cours
+        self.liaison.arreter()  # tout caractere arrete un mouvement en cours
         self.journal.note(self.nom, "> (arret)")
 
 

@@ -4,6 +4,8 @@
 #include "mks_can.h"
 #include "zero.h"
 
+namespace principal {
+
 static int axe = -1;
 // Sens dans lequel l'articulation a force : +1, -1, ou 0 si aucun. Les pas
 // dans ce sens sont refuses jusqu'a un pas reussi dans l'autre sens.
@@ -206,3 +208,5 @@ void limitesAfficher() {
   }
   Serial.println("LIMITE;fin");
 }
+
+}  // namespace principal

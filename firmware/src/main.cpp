@@ -1,5 +1,7 @@
 // Firmware du bras 6DOF, ESP32 principal : moteurs J1 a J3 (CAN) et
-// encodeurs d'articulation (I2C).
+// encodeurs d'articulation (I2C). Les servos J4 a J6 tournent sur le meme
+// ESP32, dans une autre tache (src/servos/, lignes prefixees "s:" sur le port
+// USB, include/canal.h).
 //
 // REGLE DE TENUE (decidee avec Jibs le 2026-11-18, FIRMWARE_PLAN.md
 // section 23) : un moteur alimente est toujours tenu. Les cartes
@@ -53,7 +55,9 @@
 #include "mouvement.h"
 #include "zero.h"
 
-static const char *IDENTITE = "bras6dof-principal 0.2 (CAN J1-J3 + encodeurs, flux)";
+namespace principal {
+
+static const char *IDENTITE = "bras6dof-principal 0.3 (CAN J1-J3 + encodeurs, flux ; ESP32 unique avec les servos)";
 
 // Vrai si le dernier autodiagnostic n'a trouve aucune erreur. Servira a
 // refuser les mouvements quand ils existeront.
@@ -389,7 +393,7 @@ static void traiter(String ligne) {
 }
 
 void setup() {
-  Serial.begin(DEBIT_SERIE);
+  // Le port USB est ouvert par canauxDemarrer() (src/demarrage.cpp).
   delay(500);
   Serial.println();
   Serial.printf("QUI;%s\n", IDENTITE);
@@ -428,3 +432,5 @@ void loop() {
   }
   delay(5);
 }
+
+}  // namespace principal

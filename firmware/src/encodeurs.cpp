@@ -2,6 +2,8 @@
 #include <Wire.h>
 #include "config.h"
 
+namespace principal {
+
 // Registres AS5600 : 0x0B STATUS (bit 5 MD aimant detecte, bit 4 ML trop
 // faible, bit 3 MH trop fort), 0x0C-0x0D RAW ANGLE, 0x1A AGC.
 
@@ -59,3 +61,5 @@ const char *aimantTexte(Aimant a) {
 
 uint32_t encodeursNbLectures() { return nbLectures; }
 uint32_t encodeursNbEchecs() { return nbEchecs; }
+
+}  // namespace principal

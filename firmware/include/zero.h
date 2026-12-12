@@ -6,6 +6,8 @@
 
 #include <Arduino.h>
 
+namespace principal {
+
 void zerosCharger();
 bool zeroDefini(size_t axe);
 uint16_t zeroValeur(size_t axe);
@@ -21,3 +23,5 @@ bool angleArticulation(size_t axe, uint16_t brut, float &degres);
 bool limiteDefinie(size_t axe, int cote);
 float limiteValeur(size_t axe, int cote);
 bool limiteEnregistrer(size_t axe, int cote, float degres);
+
+}  // namespace principal

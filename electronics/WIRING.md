@@ -133,9 +133,11 @@ shielded twisted-pair cable." Run a GND conductor with the pair.
 
 ### 2.7 Servo bus (teal)
 
-**Target wiring, not built yet** (adapter not delivered). Today: Waveshare
-"Servo Driver with ESP32" board, servo bus on its GPIO18 (RX) / GPIO19 (TX),
-1 Mbit/s, firmware in `firmware_servos/`.
+**Wired by Jibs on 2026-12-12** through terminal X3 of the carrier board.
+Firmware: `firmware/src/servos/` (GPIO17 TX, GPIO16 RX, 1 Mbit/s), running in
+its own task on the main ESP32; not flashed or tested on the arm yet (see
+`A_FAIRE.md`). Before that: Waveshare "Servo Driver with ESP32" board, servo
+bus on its GPIO18 (RX) / GPIO19 (TX), firmware in `firmware_servos/`.
 
 | ESP32 | Waveshare Bus Servo Adapter (A) | Note |
 |---|---|---|

@@ -73,4 +73,4 @@ Une carte déjà commandée ne se corrige plus : tout changement après le dép�
 
 ## Rappels de montage
 
-Ils sont dans `A_FAIRE.md` : ouvertures des borniers vers le bord, buck réglé entre 5,0 et 5,2 V avant d'enficher l'ESP32, barrette femelle soudée dans la rangée qui correspond au module réel. Au passage des servos sur la carte, `firmware_servos/include/config.h` utilise GPIO 18/19 alors que la carte câble GPIO 17 (TX) et 16 (RX).
+Ils sont dans `A_FAIRE.md` : ouvertures des borniers vers le bord, buck réglé entre 5,0 et 5,2 V avant d'enficher l'ESP32, barrette femelle soudée dans la rangée qui correspond au module réel. Les servos sur la carte : le firmware regroupé (`firmware/src/servos/config.h`, 2026-12-12) utilise bien GPIO 17 (TX) et 16 (RX), comme le bornier X3.
