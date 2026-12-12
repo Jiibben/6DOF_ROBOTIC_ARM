@@ -84,7 +84,7 @@
   "L3": 100.7
  },
  "ecarts_avec_tools_cinematique_py": [
-  "HAUTEUR_EPAULE : 246.68 dans le CAD contre 242.68 dans le code (+4 mm, poulie de J1 rallongee). A appliquer si la nouvelle poulie est montee.",
+  "HAUTEUR_EPAULE : 246.68 dans le CAD. Le code valait 242.68 jusqu'au 2026-11-25 ; applique ce jour-la, la poulie de J1 rallongee de 4 mm etant montee d'apres Jibs.",
   "Decalage lateral de 12.81 mm : l'axe de J4 et de J6 (centre de l'avant-bras et du poignet) n'est pas dans le plan de l'axe de J1, il est decale de 12.81 mm le long de l'axe de J2 (Y). Le modele actuel le suppose nul : la bride reelle est donc 12.81 mm a cote de la position calculee, dans le repere de la tourelle.",
   "Decalage de 1.27 mm de l'axe de J2 par rapport a l'axe de J1, le long de X. Negligeable.",
   "L1, L2, L3 : identiques au code."
@@ -93,7 +93,7 @@
   "dossier": "webapp/modele/maillages/",
   "format": "STL binaire, mm, maillage d'affichage de Fusion, environ 23 Mo au total",
   "reperes": "Chaque maillage est dans le repere de son segment construit avec chaine_mesuree (et non avec la chaine actuelle du code).",
-  "consequence": "Tant que chaine() n'a pas le decalage Y de 12.81 mm sur J4, les segments 4, 5 et 6 sont dessines 12.81 mm a cote du segment 3 (ils tournent bien autour de leur axe). Tant que HAUTEUR_EPAULE vaut 242.68, les segments 2 a 6 sont dessines 4 mm trop bas par rapport a la tourelle.",
+  "consequence": "Tant que chaine() n'a pas le decalage Y de 12.81 mm sur J4, les segments 4, 5 et 6 sont dessines 12.81 mm a cote du segment 3 (ils tournent bien autour de leur axe). HAUTEUR_EPAULE vaut 246.68 depuis le 2026-11-25 : les segments 2 a 6 sont a leur hauteur.",
   "simplifications": "Roulements, moteurs, reducteurs, servos, alims et cartes : corps de moins de 9 mm ignores, corps de plus de 250 faces remplaces par leur boite englobante. Les cables ne sont pas modelises.",
   "contenu_segments": {
    "0": "chassis, deux plaques superieures, support de roulement fixe, moteur J1 et son coulisseau, plaque electronique et ses composants, cales, pieds, arret d'urgence (volume de reference)",

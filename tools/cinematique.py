@@ -25,7 +25,7 @@ bras tendu) est decale de DECALAGE_LATERAL le long de l'axe de J2.
 import math
 import sys
 
-HAUTEUR_EPAULE = 242.68   # axe de J2 au-dessus du dessous de la base
+HAUTEUR_EPAULE = 246.68   # axe de J2 au-dessus du dessous de la base (242,68 + 4 mm : poulie de J1 rallongee, montee d'apres Jibs le 2026-11-25)
 L1 = 200.0                # J2 -> J3
 L2 = 236.5                # J3 -> centre du poignet (axe de J5)
 L3 = 100.7                # centre du poignet -> bride de l'outil

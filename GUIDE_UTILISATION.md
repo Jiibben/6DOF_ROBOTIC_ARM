@@ -6,9 +6,9 @@
 
 | Élément | Rôle | Dossier |
 |---|---|---|
-| ESP32 principal (puce USB CH340) | moteurs J1, J2, J3 par bus CAN, encodeurs AS5600 des trois articulations | `firmware/` |
-| Carte Waveshare « Servo Driver with ESP32 » (puce USB CP2102) | servos ST3215 de J4, J5, J6 | `firmware_servos/` |
-| PC Linux | coordonne les deux cartes par USB | `tools/` |
+| ESP32 de la carte porteuse (puce USB CH340), programme « principal » | moteurs J1, J2, J3 par bus CAN, encodeurs AS5600 des trois articulations | `firmware/src/` |
+| Même ESP32, programme « servos » (depuis le 2026-12-12) | servos ST3215 de J4, J5, J6, par l'adaptateur Waveshare « Bus Servo Adapter (A) » (GPIO 17/16) | `firmware/src/servos/` |
+| PC Linux | coordonne les deux programmes par le même port USB | `tools/` |
 | PC Linux, application web (ajoutée le 2026-11-21) | interface dans le navigateur : articulations, lignes droites, séquences, vue 3D, simulation. Mode d'emploi : `webapp/LISEZ_MOI.md`. Son mode « flux » n'a pas encore été essayé sur le bras | `webapp/` |
 
 | Axe | Mouvement | Actionneur | Mesure de l'angle |
@@ -20,7 +20,7 @@
 | J5 | inclinaison du poignet | servo ID 6 | capteur du servo |
 | J6 | rotation du porte-outil | servo ID 5 | capteur du servo |
 
-Les deux cartes ont les mêmes commandes et la même logique. Les programmes du PC n'ajoutent que la coordination : toutes les sécurités sont dans les firmwares.
+Les deux programmes ont les mêmes commandes et la même logique ; ce guide les appelle encore « les deux cartes ». Jusqu'au 2026-12-12 c'étaient deux ESP32 (les servos étaient sur la carte Waveshare « Servo Driver with ESP32 », `firmware_servos/`). Aujourd'hui ils tournent dans deux tâches du même ESP32 et partagent son port USB, à 460800 bauds : une commande précédée de `s:` va aux servos, toute autre au principal, et les réponses des servos reviennent précédées de `s:` (`firmware/include/canal.h`). Les outils du PC font ce tri eux-mêmes (`tools/port_bras.py`) : on continue d'écrire `tools/commande.py servos etat`. Les programmes du PC n'ajoutent que la coordination : toutes les sécurités sont dans les firmwares.
 
 ## 2. Règles de sécurité
 
@@ -34,7 +34,7 @@ Les deux cartes ont les mêmes commandes et la même logique. Les programmes du 
 
 ## 3. Mise en route
 
-1. Brancher les deux cartes en USB sur le PC.
+1. Brancher l'ESP32 de la carte porteuse en USB sur le PC (un seul câble depuis le 2026-12-12).
 2. Mettre le bras dans une position où il tient seul, puis allumer le 12 V et le 24 V. Les cartes des moteurs verrouillent J1 à J3 ; le firmware des servos verrouille J4 à J6 sur leur position du moment.
 3. Vérifier :
    ```
@@ -45,7 +45,7 @@ Les deux cartes ont les mêmes commandes et la même logique. Les programmes du 
 
 Avertissement connu et sans gravité aujourd'hui : « aimant trop loin » sur les trois encodeurs, à corriger en rapprochant les aimants.
 
-Un seul programme peut utiliser le port série d'une carte à la fois : fermer `tools/jog.py` avant de lancer `tools/bras.py`, et inversement.
+Un seul programme peut utiliser le port série à la fois : fermer `tools/jog.py` avant de lancer `tools/bras.py` ou la webapp, et inversement. Depuis le regroupement, c'est le même port pour les six axes : `tools/jog.py J5` occupe aussi celui de J1 à J3.
 
 ## 4. Commander les six axes : `tools/bras.py`
 
@@ -234,23 +234,27 @@ Zéros précédents de J1 à J3 : repris le 2026-11-23, après le rapprochement 
 
 | Axe | Zéro | Limite basse | Limite haute | Sens positif |
 |---|---|---|---|---|
-| J1 | 3566 | -97,48° | +106,09° | antihoraire, bras au nord et NEMA17 au sud |
-| J2 | 3861 | -94,49° | +94,58° | le bras descend |
-| J3 | 3711 | -121,56° | +117,87° | le bras descend |
-| J4 | 2048 | -180° | +180° | pas encore relevé |
+| J1 | 3046 | -97,48° | +106,09° | antihoraire, bras au nord et NEMA17 au sud |
+| J2 | 3722 | -94,49° | +94,58° | le bras descend |
+| J3 | 3734 | -121,56° | +117,87° | le bras descend |
+| J4 | 2048 | -180° | +180° | suit la vue 3D de la webapp (confirmé par Jibs le 2026-11-25 : firmware +1, modèle −1) |
 | J5 | 2048 | -90,36° | +91,86° | à l'envers du modèle : un J5 négatif plie l'outil vers l'avant (relevé le 2026-11-24) |
 | J6 | 2048 | -180° | +180° | pas encore relevé |
 
-Pour tout remettre, envoyer sur la carte concernée :
+Pour tout remettre, envoyer sur la carte concernée (`tools/commande.py principal "zero J1 3566"`, `tools/commande.py servos "zero J4 2048"`). **Au premier démarrage du firmware regroupé, les zéros et limites de J4 à J6 sont à remettre ainsi** : ils étaient dans la mémoire de l'ancien ESP32 Waveshare. Ceux de J1 à J3 restent dans l'ESP32 principal.
 
 ```
-zero J1 3566        limites J1 -97.48 106.09
-zero J2 3861        limites J2 -94.49 94.58
-zero J3 3711        limites J3 -121.56 117.87
+zero J1 3046        limites J1 -97.48 106.09
+zero J2 3722        limites J2 -94.49 94.58
+zero J3 3734        limites J3 -121.56 117.87
 zero J4 2048        limites J4 -180 180
 zero J5 2048        limites J5 -90.36 91.86
 zero J6 2048        limites J6 -180 180
 ```
+
+**Zéros de J1 à J3 repris le 2026-12-12**, après que Jibs a déplacé les aimants de J1 et J2 : 24 V coupé, bras mis droit à la main par Jibs. Puis le même soir, bras redressé par Jibs (J3 retouché à la main), J1 et J2 relus à +0,09° et +0,18° (gardés) et zéro de J3 refait : 3754 → 3734 (+1,76°). Anciens : 3566, 3861, 3711 ; dans la première pose ils donnaient J1 +45,70°, J2 −12,22°, J3 −3,78° (normal pour J1 et J2 : un aimant remonté change l'origine de son encodeur). Gains des aimants : J1 18, J2 7, J3 58 (Jibs les garde). Les limites sont gardées telles quelles (décision de Jibs) : elles sont enregistrées en degrés depuis le zéro, et le nouveau zéro est de nouveau le bras droit, donc elles désignent les mêmes butées. Toujours pas revérifiées en bout de course (celles de J2 datent d'un zéro faux de 25°).
+
+**2026-12-12, passage à l'ESP32 unique** : zéros 2048 et limites ci-dessus remis sur le nouvel ESP32 ; `bouge 0 0 0` amène le poignet droit (contrôlé à l'œil par Jibs), les décalages internes des servos n'ont pas changé.
 
 Zéros de J4 à J6 repris le 2026-11-23, poignet droit d'après Jibs (anciens : 2660, 1216, 1116) ; limites inchangées, non revérifiées. Zéro de J6 retouché à la main par Jibs le 2026-11-24 : 553 → 577 (2,1°). **Zéros du poignet repris le 2026-11-24**, servos relâchés et poignet remis droit à la main par Jibs : J4 1672 → 631 (l'ancien zéro était faux de 91,5°), J5 361 → 360, J6 inchangé à 577. **Servo de J5 recentré le même jour** (`centre J5`, première utilisation, réussie) : le poignet droit est maintenant au milieu de l'échelle du servo, zéro de J5 = 2048, décalage interne du servo −1602. À vérifier après une coupure du 12 V : si J5 ne lit plus 0° poignet droit, refaire `centre J5`.
 
@@ -327,9 +331,9 @@ Vitesses actuelles : 60 tr/min à l'arbre moteur pour J1 à J3, soit environ 10�
   | J2 | −84,5° à +84,6° (10° de retrait) | environ 3°, visible comme une marche quand le bras passe la verticale | environ 0,9° au pire, glissement retiré | non concluant (faussé par la marche du jeu) |
 
   Les réductions de conception de J1 et J3 sont donc confirmées à mieux que 0,2 %.
-- **J2 a glissé sous la charge (2026-11-24, à voir).** Pendant ce balayage, à 55° (bras penché), l'épaule est descendue toute seule de 9,6° en une seconde environ, entre deux pas, sans que le moteur bouge (compteur de la carte inchangé) : le glissement est entre le moteur et l'articulation (courroie qui saute, poulie qui tourne sur son arbre, réducteur). Une seule fois sur tout le balayage. Le firmware n'a rien signalé : sa surveillance au repos n'avait pas eu le temps d'agir. Le script de balayage s'arrête maintenant sur un tel glissement. À contrôler : tension de la courroie de J2, vis de pression des poulies.
+- **J2 a glissé sous la charge (2026-11-24, à voir).** Pendant ce balayage, à 55° (bras penché), l'épaule est descendue toute seule de 9,6° en une seconde environ, entre deux pas, sans que le moteur bouge (compteur de la carte inchangé) : le glissement est entre le moteur et l'articulation (courroie qui saute, poulie qui tourne sur son arbre, réducteur). Une seule fois sur tout le balayage. Le firmware n'a rien signalé : sa surveillance au repos n'avait pas eu le temps d'agir. Le script de balayage s'arrête maintenant sur un tel glissement. Tension de la courroie de J2 et poulies contrôlées par Jibs le 2026-11-25 : rien d'anormal, la cause reste à trouver. Décision de Jibs le même jour : on part du principe que J2 ne glisse pas tant que cela ne se reproduit pas, et on ne bloque rien sur ce point.
 - **Mode flux après un axe relâché et déplacé à la main (2026-11-24, hypothèse à confirmer).** Après `libre` sur J1 à J3, bras remis droit à la main, `tiens` puis reprise des zéros, le mode flux de la webapp a fait dériver J2 de −12° en six essais, chacun arrêté par les sécurités de la carte (« moteur et encodeur divergent de 12 deg », « écart de 5 deg entre la consigne et l'encodeur »). Entre les essais le moteur tenait parfaitement, et `bouge` avait fonctionné juste avant sur ±84°. Explication la plus probable, non prouvée : le flux est le seul à donner des ordres en position absolue (F5) aux cartes Makerbase ; `bouge` et le pas à pas donnent des ordres relatifs (F4). Après un déplacement à la main moteur désactivé, la référence absolue de la carte ne correspondrait plus au compteur qu'on relit (31H), et le moteur part vers une cible décalée de ce déplacement (25° sur J2). **En attendant : après tout `libre` suivi d'un déplacement à la main, couper et remettre le 24 V (bras soutenu) avant d'utiliser le mode flux.** Correction possible dans le firmware : recaler la carte au moment du `tiens`.
-- **Sens de J6 à l'essai, sens de J4 non vérifié (2026-11-24).** `SIGNES` dans `tools/cinematique.py` : J5 = −1 (constaté par Jibs), J6 = −1 à l'essai (la tête de l'outil tournait mal pendant les lignes droites), J4 = +1 jamais vérifié. À confirmer en regardant si la tête de l'outil garde son orientation pendant `sequences/carre_3_cotes.seq`.
+- **Sens de J6 à l'essai (2026-11-24) ; sens de J4 confirmé le 2026-11-25** (le poignet suit la 3D avec le firmware des servos à +1 et `SIGNES[3]` = −1 ; la suite de ce point date d'avant). `SIGNES` dans `tools/cinematique.py` : J5 = −1 (constaté par Jibs), J6 = −1 à l'essai (la tête de l'outil tournait mal pendant les lignes droites), J4 = +1 jamais vérifié. À confirmer en regardant si la tête de l'outil garde son orientation pendant `sequences/carre_3_cotes.seq`.
 - **Mouvement saccadé en mode flux (2026-11-24, ouvert).** Constaté par Jibs sur `carre_3_cotes`. D'après la télémétrie : consignes du PC régulières (20 ms, aucun retard), écart de suivi inférieur à 1° sur tous les axes ; les servos J5 et J6 avancent par à-coups (0,2 à 0,4° toutes les 0,1 à 0,4 s) aux faibles vitesses demandées (1 à 5°/s). Pour J1 à J3, les encodeurs sont trop grossiers pour conclure ; piste : `FLUX_ACCELERATION = 0` dans `firmware/include/config.h`. Essai sans flash : rejouer avec l'allure à 100 %. Toute correction de fond demande un flash.
 - **Plage des servos.** Un ST3215 couvre un tour mais ne franchit pas son passage de 4095 à 0. La commande `centre <axe>` déplace cette plage pour la centrer sur la position actuelle ; elle écrit dans la mémoire du servo. Essayée pour la première fois le 2026-11-24 sur J5, avec succès (position 361 → 2048, zéro reposé automatiquement, limites gardées) ; par prudence le servo avait été relâché juste avant (`libre J5`), poignet tenu à la main. Refaite le même jour sur J6 et J4, avec succès. On ne sait pas encore si le recentrage survit à une coupure du 12 V.
 - **Jeu mécanique.** Il est corrigé à l'arrivée, pas pendant le trajet. J2 a environ 2° de jeu.
@@ -348,12 +352,12 @@ Vitesses actuelles : 60 tr/min à l'arbre moteur pour J1 à J3, soit environ 10�
 ### Compiler et flasher
 
 ```
-cd firmware            # ou firmware_servos
+cd firmware
 uvx platformio run                      # compiler
-uvx platformio run -t upload            # flasher
+uvx platformio run -t upload --upload-port /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0
 ```
 
-Le port de la carte des servos est fixé dans son `platformio.ini`. Pour l'ESP32 principal, ajouter `--upload-port /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0`. Utiliser ces noms fixes plutôt que `ttyUSB0` et `ttyUSB1`, qui peuvent s'inverser.
+Un seul firmware depuis le 2026-12-12 : il contient les deux programmes, et un flash les redémarre tous les deux (skill `flasher-carte`). `firmware_servos/` ne sert plus qu'à l'ancienne carte Waveshare « Servo Driver with ESP32 ». Moniteur série : `uvx platformio device monitor -b 460800`.
 
 Le programme d'usine de la carte Waveshare est sauvegardé dans `bringup/06_servos_lecture/sauvegarde_usine_waveshare.bin`.
 

@@ -68,8 +68,8 @@ class Sequence(unittest.TestCase):
 
 class Hauteur(unittest.TestCase):
     def test_bras_vertical(self):
-        # coude 442,68 ; poignet 679,18 ; outil au pire 578,48
-        self.assertAlmostEqual(bras.hauteur_outil_mini([0] * 6), 242.68 + 200.0, places=1)
+        # le point le plus bas est le coude : hauteur de l'epaule + 200
+        self.assertAlmostEqual(bras.hauteur_outil_mini([0] * 6), bras.HAUTEUR_EPAULE + 200.0, places=1)
 
     def test_le_pire_sens_de_j3_est_retenu(self):
         self.assertAlmostEqual(bras.hauteur_outil_mini([0, 40, 50, 0, 0, 0]),

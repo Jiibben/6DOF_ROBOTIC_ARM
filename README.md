@@ -52,7 +52,7 @@ Three closed-loop steppers drive the base, shoulder and elbow over CAN; three se
 | J5 wrist pitch | ST3215 bus servo | direct | serial bus | internal |
 | J6 tool roll | ST3215 bus servo | direct | serial bus | internal |
 
-- **Geometry**: shoulder 243 mm above the base, then links of 200, 236.5 and 100.7 mm; 537 mm from shoulder to flange when stretched.
+- **Geometry**: shoulder 247 mm above the base, then links of 200, 236.5 and 100.7 mm; 537 mm from shoulder to flange when stretched.
 - **Controllers**: an ESP32 DevKit (CAN bus, three AS5600 encoders through a TCA9548A multiplexer) and a Waveshare "Servo Driver with ESP32" (servo bus). Both are coordinated by the PC over USB.
 - **Power**: 24 V for the steppers, 12 V for the servos and logic, fuses and an emergency stop on both rails.
 - **Structure**: PETG printed parts, laser-cut aluminium plates, aluminium profile base. The CAD is done in Autodesk Fusion; STL and DXF exports are in `mechanics/`.
@@ -193,7 +193,7 @@ Every number below was measured on the real arm and comes from a file in this re
 
 - **Gear ratios**: the design values of J1 and J3 are confirmed to better than 0.2 %.
 - **J1 backlash is probably in its gearbox.** Belt tension and pulleys were checked by hand and look sound; the remaining suspect is the 10:1 gearbox of the NEMA 17.
-- **J2 reads differently.** Gravity keeps its backlash on one side, so it shows as a step at vertical instead of a difference between directions. During the sweep the shoulder also slipped once by 9.6° under load at 55°, with the motor holding: the slip is between motor and joint, and the belt and pulleys of J2 are still to be inspected.
+- **J2 reads differently.** Gravity keeps its backlash on one side, so it shows as a step at vertical instead of a difference between directions. During the sweep the shoulder also slipped once by 9.6° under load at 55°, with the motor holding: the slip is between motor and joint. Belt and pulleys were inspected afterwards and look sound; the slip has not happened again and is treated as a one-off unless it does.
 - **Magnet distance** (AS5600 automatic gain, 0 to 128, correct between 40 and 90): J1 5 and J2 7, both too close and still to be moved back; J3 72 after its magnet was moved on 2026-11-24. That move came after the sweep, so the J3 line above has not been remeasured.
 
 ### Streaming mode

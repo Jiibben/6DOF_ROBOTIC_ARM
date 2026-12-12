@@ -16,11 +16,13 @@ from serveur import collisions, modele, planif, reglages
 from serveur.modele import cinematique
 from serveur.pilote import Pilote, Refus
 
-# Pose a 9 degres d'un contact de l'avant-bras avec la base, en montant J3,
+# Pose a 10 degres d'un contact de l'avant-bras avec la base, en montant J3,
 # alors que coude, poignet et bride sont au-dessus de la hauteur minimale.
-# A J3_CONTACT l'avant-bras est a 10,06 mm de la base : juste hors de la marge.
+# A J3_CONTACT l'avant-bras est a 10,07 mm de la base : juste hors de la marge.
+# Valeur calee sur HAUTEUR_EPAULE = 246,68 (71,0 quand elle valait 242,68) : a
+# recalculer avec collisions.degagement(q, marge=14) si la geometrie change.
 PRES_DE_LA_BASE = (64.0, 74.0, 62.0, 147.0, -67.0, -166.0)
-J3_CONTACT = 71.0
+J3_CONTACT = 72.45
 
 
 def attendre(condition, delai, quoi):

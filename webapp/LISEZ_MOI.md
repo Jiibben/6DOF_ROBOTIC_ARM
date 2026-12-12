@@ -90,7 +90,7 @@ Les longueurs viennent de `tools/cinematique.py` (`HAUTEUR_EPAULE`, `L1`, `L2`, 
 
 - **Décalage latéral.** L'axe de J4 est à 12,81 mm du plan de l'axe de J1, le long de l'axe de J2 : c'est maintenant dans la cinématique (`DECALAGE_LATERAL`), donc dans le dessin, la position de l'outil et les lignes droites. Son signe dépend du sens de X, voir ci-dessous.
 - **Sens de X, à confirmer.** Cowork a supposé que l'avant du modèle (côté où le bras penche quand J2 est positif, J1 à 0) est le +z de Fusion, c'est-à-dire le côté opposé à l'arrêt d'urgence. Si le vrai bras penche de l'autre côté : mettre `"rot": [0, 0, 180]` sur les sept segments de `apparence.json`, et `DECALAGE_LATERAL = -12.81`.
-- **Hauteur de l'épaule.** Les maillages sont faits pour 246,68 mm (poulie de J1 rallongée de 4 mm) ; le code est resté à 242,68 mm tant que cette poulie n'est pas montée. D'ici là, les segments 2 à 6 sont dessinés 4 mm trop bas par rapport à la tourelle.
+- **Hauteur de l'épaule.** Les maillages sont faits pour 246,68 mm (poulie de J1 rallongée de 4 mm). Le code vaut 246,68 mm depuis le 2026-11-25, la poulie étant montée d'après Jibs ; avant, il valait 242,68 mm et les segments 2 à 6 étaient dessinés 4 mm trop bas.
 - **Table.** Le sol de la vue est la table, à `Z_TABLE_MM` = −69 mm (cales de 20 mm). Le maillage de la base est dessiné avec les cales de 35 mm, pas encore montées : ses pieds dépassent de 15 mm sous le sol. Le jour où elles sont montées, mettre −84 dans `reglages.py`.
 - **Repère XYZ sur la bride.** Le maillage du segment 6 contient le repère du CAD (trois flèches de 60 mm). Il reste dessiné, mais ne compte pas pour les collisions (`"collision_boite"` dans `apparence.json`). Le mieux serait de réexporter ce segment sans lui.
 

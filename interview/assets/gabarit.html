@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arm interview handbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: a reference handbook to study from, calm and exact
+   IDEA a scientific plate / engineering datasheet of the arm: one large annotated drawing, then numbered chapters
+   PICTURE side view of the 6-DOF arm, steppers in prussian, servos in carmine, leader-line callouts per joint
+   COLOUR white ground, ink #10131a, prussian #0b4f8a (steppers, links), carmine #c1121f (servos, warnings); night #0f1217
+   TYPE Literata 600 display + Literata text, Inter for controls and labels
+   LAYOUT title across the top, plate full width beneath; then sticky contents column + 760px reading column; phone stacks */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e7e9ef);--mut:light-dark(#555c69,#a3aab8);
+--pr:light-dark(#0b4f8a,#79b2ec);--ca:light-dark(#c1121f,#ff6b74);--rule:light-dark(#dde1e8,#2a303b);
+--pane:light-dark(#f4f6f9,#171b22);--prt:light-dark(#e9f1f9,#132233);--cat:light-dark(#fcecee,#2a1517);
+--grt:light-dark(#f1f2f4,#1b1f26);--okt:light-dark(#e8f5ee,#12241a);--ok:light-dark(#11734b,#5fd09a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip}
+a{color:var(--pr)}
+.ui,button,input,select,nav{font-family:Inter,system-ui,sans-serif}
+.band{padding-block:clamp(24px,3.5vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{border-bottom:1px solid var(--rule);background:var(--bg);z-index:5}
+@media(min-width:900px){header.top{position:sticky;top:0}}
+.bar{display:flex;align-items:center;gap:18px;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px)}
+.brand{font:600 17px/1.2 Literata,Georgia,serif;white-space:nowrap;color:var(--ink);text-decoration:none}
+nav.scroll{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;flex:1}
+nav.scroll a{flex:none;padding:8px 11px;border-radius:7px;font-size:14px;color:var(--mut);text-decoration:none;white-space:nowrap}
+nav.scroll a:hover,nav.scroll a.on{background:var(--pane);color:var(--ink)}
+nav.scroll a.quiz{color:var(--ca);font-weight:600}
+.hero h1{font:600 clamp(32px,4.6vw,52px)/1.05 Literata,Georgia,serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+.lede{font-size:19px;max-width:64ch;margin:0 0 20px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:0 0 22px;max-width:760px}
+.figs div{border-top:2px solid var(--ink);padding-top:6px}
+.figs b{display:block;font:600 clamp(24px,3vw,32px)/1.1 Literata,Georgia,serif;white-space:nowrap}
+.figs span{font:14px/1.3 Inter,system-ui,sans-serif;color:var(--mut)}
+.plate{border:1px solid var(--rule);border-radius:10px;background:var(--pane);padding:8px;overflow-x:auto}
+.plate svg{display:block;width:100%;min-width:760px;height:auto}
+.plate svg text{font-family:Inter,system-ui,sans-serif}
+.cap{font:14px/1.4 Inter,system-ui,sans-serif;color:var(--mut);margin:8px 2px 0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+button,.btn{font:600 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+button:hover,.btn:hover{border-color:var(--ink)}
+button:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+button.main,.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.ok{background:var(--okt);border-color:var(--ok);color:var(--ok)}
+button.mid{background:var(--prt);border-color:var(--pr);color:var(--pr)}
+button.ko{background:var(--cat);border-color:var(--ca);color:var(--ca)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 80px}
+@media(min-width:1100px){.layout{grid-template-columns:280px minmax(0,780px)}}
+aside.toc{display:none}
+@media(min-width:1100px){aside.toc{display:block;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;padding:28px 6px 20px 0;font:14px/1.35 Inter,system-ui,sans-serif}}
+.toc input{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);margin-bottom:14px}
+.toc details{margin:0 0 6px}
+.toc summary{cursor:pointer;font-weight:600;padding:5px 0;list-style-position:outside}
+.toc details a{display:block;padding:4px 0 4px 10px;color:var(--mut);text-decoration:none;border-left:1px solid var(--rule)}
+.toc details a:hover,.toc details a.on{color:var(--ink);border-left-color:var(--ink)}
+#hits{margin:0 0 16px}
+#hits a{display:block;padding:6px 0;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--rule)}
+#hits small{display:block;color:var(--mut)}
+#msearch{margin:24px 0 0}
+@media(min-width:1100px){#msearch{display:none}}
+#msearch input{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+main{padding-top:20px}
+.sec{border-top:3px solid var(--ink);padding-top:22px;margin-top:56px}
+.sec:first-child{margin-top:20px}
+.sec h1{font:600 clamp(30px,3.6vw,42px)/1.08 Literata,Georgia,serif;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+.sec h2{font:600 26px/1.2 Literata,Georgia,serif;margin:46px 0 12px;letter-spacing:-.01em}
+.sec h3{font:600 20px/1.3 Literata,Georgia,serif;margin:30px 0 8px}
+.sec h4{font:600 17px/1.3 Inter,system-ui,sans-serif;margin:22px 0 6px}
+.sec p,.sec li{max-width:70ch}
+.sec li{margin:4px 0}
+code{font:14.5px/1.5 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;background:var(--grt);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--grt);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.5}
+pre code{background:none;padding:0;overflow-wrap:normal}
+pre a{display:none}
+.sourceCode .kw,.sourceCode .cf{color:var(--pr);font-weight:600}
+.sourceCode .dt,.sourceCode .bu{color:var(--pr)}
+.sourceCode .dv,.sourceCode .fl,.sourceCode .bn,.sourceCode .ch,.sourceCode .st,.sourceCode .ss{color:var(--ca)}
+.sourceCode .co,.sourceCode .do{color:var(--mut);font-style:italic}
+.sourceCode .pp,.sourceCode .im{color:var(--ok)}
+.tw{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;font:15px/1.4 Inter,system-ui,sans-serif;min-width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top}
+th{border-bottom:2px solid var(--ink);font-weight:600}
+math[display=block]{overflow-x:auto;overflow-y:hidden;padding:6px 0;font-size:1.08em}
+.why,.pitfall,.theory,.numbers,.pitch{border-radius:10px;padding:2px 18px;margin:20px 0;border:1px solid}
+.why{background:var(--prt);border-color:color-mix(in srgb,var(--pr) 35%,transparent)}
+.pitfall{background:var(--cat);border-color:color-mix(in srgb,var(--ca) 35%,transparent)}
+.theory{background:var(--grt);border-color:var(--rule)}
+.numbers{background:var(--bg);border-color:var(--ink)}
+.pitch{background:var(--okt);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.why>p:first-child strong:first-child{color:var(--pr)}
+.pitfall>p:first-child strong:first-child{color:var(--ca)}
+.pitch>p:first-child strong:first-child{color:var(--ok)}
+.why p,.pitfall p,.theory p,.numbers p,.pitch p,.why li,.pitfall li,.theory li,.numbers li,.pitch li{max-width:none}
+/* quiz */
+#quiz{display:none;max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 80px}
+body.qz #quiz{display:block}
+body.qz .hero,body.qz .layout{display:none}
+.qgrid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.qgrid{grid-template-columns:minmax(0,1fr) 300px}}
+.qhead h1{font:600 clamp(30px,4vw,44px)/1.05 Literata,Georgia,serif;letter-spacing:-.02em;margin:0 0 8px}
+.qhead p{margin:0 0 18px;color:var(--mut);max-width:70ch}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;font:14px Inter,system-ui,sans-serif}
+.chip{min-height:38px;padding:0 12px;font-weight:500;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{border:1px solid var(--rule);border-radius:12px;padding:clamp(18px,3vw,32px);margin-top:16px;background:var(--bg)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font:14px/1.4 Inter,system-ui,sans-serif;color:var(--mut);margin-bottom:14px}
+.meta b{color:var(--ink)}
+[hidden]{display:none!important}
+.meta .lv-basic{color:var(--ok)}.meta .lv-intermediate{color:var(--pr)}.meta .lv-deep{color:var(--ca)}
+.qtext{font:600 clamp(21px,2.4vw,27px)/1.3 Literata,Georgia,serif;margin:0 0 20px}
+.qtext p{margin:0 0 10px}
+.ans{display:none;border-top:1px solid var(--rule);padding-top:12px}
+.card.open .ans{display:block}
+.ans h3{font:600 15px/1.3 Inter,system-ui,sans-serif;margin:18px 0 4px;color:var(--mut)}
+.ans .qt{background:var(--cat);border-radius:8px;padding:2px 14px}
+.grade{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.keys{font:13px Inter,system-ui,sans-serif;color:var(--mut);margin-top:12px}
+.side h2{font:600 18px/1.3 Literata,Georgia,serif;margin:0 0 10px}
+.prog{font:14px/1.35 Inter,system-ui,sans-serif;margin-bottom:12px}
+.prog .row{display:flex;justify-content:space-between;gap:8px}
+.prog .row span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mut)}
+.meter{height:8px;border-radius:4px;background:var(--grt);overflow:hidden;margin-top:4px;display:flex}
+.meter i{display:block;height:100%}
+.meter .g{background:var(--ok)}.meter .y{background:var(--pr)}.meter .r{background:var(--ca)}
+.list details{border-bottom:1px solid var(--rule);padding:10px 0}
+.list summary{cursor:pointer;font-weight:600}
+.list .meta{margin:6px 0 0}
+#qbank{display:none}
+footer{border-top:1px solid var(--rule);font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mut)}
+@media(max-width:600px){body{font-size:16px}table{font-size:13px}th,td{padding:6px 5px}.lede{font-size:17px}.bar{gap:10px}.brand{display:none}}
+@media(prefers-reduced-motion:no-preference){.card{transition:box-shadow .2s}.card.flash{box-shadow:0 0 0 3px var(--pr)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="#top">6-DOF arm handbook</a>
+    <nav class="scroll" id="nav">{{NAV}}<a class="quiz" href="#quiz">Quiz me</a></nav>
+  </div>
+</header>
+
+<div class="hero band" id="top">
+  <div class="wrap">
+    <h1>Jibs's 6-DOF arm, explained to the last screw</h1>
+    <p class="lede">Everything an interviewer can ask about the arm: the kinematics and its derivations, both firmwares line by line, the PC software and stream mode, the electronics and the carrier PCB, the mechanics, and the mistakes made along the way. Every claim points back to a file in the repo.</p>
+    <div class="figs">
+      <div><b>6 joints</b><span>3 CAN steppers, 3 bus servos</span></div>
+      <div><b>{{NB_Q}}</b><span>interview questions with answers</span></div>
+      <div><b>{{NB_MOTS}}</b><span>words of theory</span></div>
+      <div><b>2 boards</b><span>ESP32 + Waveshare, coordinated by the PC</span></div>
+    </div>
+    <div class="plate">{{FIGURE}}</div>
+    <p class="cap">Side view, schematic. Prussian: stepper joints J1 to J3 (MKS SERVO on CAN, AS5600 encoders on the joints). Carmine: ST3215 bus servos J4 to J6 (J4 = ID 4, J5 = ID 6, J6 = ID 5).</p>
+    <div class="btns" style="margin-top:18px">
+      <a class="btn main" href="#s01">Start reading</a>
+      <a class="btn" href="#quiz">Quiz me</a>
+    </div>
+    <div id="msearch"><input id="q2" type="search" placeholder="Search the handbook (CAN, Jacobian, Kp, PETG…)" aria-label="Search"><div id="hits2"></div></div>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="toc ui" id="toc">
+    <input id="q" type="search" placeholder="Search…" aria-label="Search the handbook">
+    <div id="hits"></div>
+    <div id="tocl"></div>
+  </aside>
+  <main id="main">
+{{SECTIONS}}
+  </main>
+</div>
+
+<section id="quiz">
+  <div class="qgrid">
+    <div>
+      <div class="qhead">
+        <h1>Mock interview</h1>
+        <p>Answer out loud first, then reveal. Grade yourself honestly: missed questions come back more often. Progress stays in this browser only.</p>
+      </div>
+      <div class="filters" id="fsec" aria-label="Sections"></div>
+      <div class="filters" id="flvl" aria-label="Levels"></div>
+      <div class="filters" id="fmode">
+        <button class="chip" id="mNext" aria-pressed="true">Weighted random</button>
+        <button class="chip" id="mMock" aria-pressed="false">Mock interview, 12 questions</button>
+        <button class="chip" id="mList" aria-pressed="false">List all</button>
+      </div>
+      <div id="stage"></div>
+    </div>
+    <div class="side">
+      <h2>Your progress</h2>
+      <div id="progress"></div>
+      <button id="reset" class="chip">Reset progress</button>
+    </div>
+  </div>
+</section>
+
+<div id="qbank">{{QUESTIONS}}</div>
+
+<footer class="band"><div class="wrap">Built from the project repo by <code>interview/build.py</code>. Sources: <code>interview/sections/*.md</code> and <code>interview/questions/*.md</code>. Interactive questioning with Claude: <code>interview/QUESTIONS_ENTRETIEN.md</code>.</div></footer>
+
+<script>
+{
+const NOMS = {{NOMS}};
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* tables in scroll wrappers */
+for (const t of $$('main table')) { const w = document.createElement('div'); w.className = 'tw'; t.before(w); w.append(t); }
+
+/* contents */
+const secs = $$('.sec');
+$('#tocl').innerHTML = secs.map(s => {
+  const h1 = $('h1', s);
+  const h2s = $$('h2', s).map(h => `<a href="#${h.id}">${esc(h.textContent)}</a>`).join('');
+  return `<details data-s="${s.id}"><summary><a href="#${s.id}" style="color:inherit;text-decoration:none">${esc(h1 ? h1.textContent : s.id)}</a></summary>${h2s}</details>`;
+}).join('');
+let curSec = null;
+const secObs = new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) {
+    const id = e.target.closest('.sec').id;
+    if (id !== curSec) {
+      curSec = id;
+      for (const d of $$('#tocl details')) d.open = d.dataset.s === id;
+      for (const a of $$('#nav a')) a.classList.toggle('on', a.getAttribute('href') === '#' + id);
+    }
+    for (const a of $$('#tocl details a')) a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id);
+  }
+}, {rootMargin: '-80px 0px -70% 0px'});
+for (const h of $$('.sec h1, .sec h2')) secObs.observe(h);
+
+/* search */
+const idx = [];
+for (const s of secs) {
+  let anchor = null;
+  for (const el of $$('h1,h2,h3,p,li,td,pre', s)) {
+    if (/^H[123]$/.test(el.tagName)) anchor = el;
+    if (anchor) idx.push({t: el.textContent.toLowerCase(), raw: el.textContent, a: anchor, s});
+  }
+}
+function search(v, out) {
+  v = v.trim().toLowerCase();
+  if (v.length < 3) { out.innerHTML = ''; return; }
+  const seen = new Set(), res = [];
+  for (const r of idx) {
+    if (!r.t.includes(v) || seen.has(r.a)) continue;
+    seen.add(r.a);
+    const i = r.t.indexOf(v), sn = r.raw.slice(Math.max(0, i - 50), i + 70);
+    res.push(`<a href="#${r.a.id}">${esc(r.a.textContent)}<small>${esc(NOMS[r.s.dataset.num] || '')} · …${esc(sn)}…</small></a>`);
+    if (res.length >= 25) break;
+  }
+  out.innerHTML = res.length ? res.join('') : '<small>No match.</small>';
+}
+$('#q').addEventListener('input', e => search(e.target.value, $('#hits')));
+$('#q2').addEventListener('input', e => search(e.target.value, $('#hits2')));
+
+/* views */
+function route() {
+  const qz = location.hash === '#quiz';
+  document.body.classList.toggle('qz', qz);
+  if (qz) { window.scrollTo(0, 0); renderQuiz(); }
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- quiz ---------- */
+const QS = $$('#qbank .q').map(el => ({
+  id: el.id, sec: el.dataset.sec, lvl: el.dataset.level, typ: el.dataset.type, topic: el.dataset.topic || '',
+  q: $('.qq', el)?.innerHTML || '', a: $('.qa', el)?.innerHTML || '', f: $('.qf', el)?.innerHTML || '', tr: $('.qt', el)?.innerHTML || ''
+}));
+const KEY = 'arm-interview-v1';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const LV = ['basic', 'intermediate', 'deep'];
+const secsQ = [...new Set(QS.map(q => q.sec))].sort();
+const sel = {sec: new Set(secsQ), lvl: new Set(LV)};
+let mode = 'next', cur = null, mock = null, t0 = 0;
+
+function chips() {
+  $('#fsec').innerHTML = secsQ.map(s => `<button class="chip" data-sec="${s}" aria-pressed="${sel.sec.has(s)}">${esc((NOMS[s] || s).split(/[:—(]/)[0].trim())}</button>`).join('');
+  $('#flvl').innerHTML = LV.map(l => `<button class="chip" data-lvl="${l}" aria-pressed="${sel.lvl.has(l)}">${l}</button>`).join('');
+  for (const [m, id] of [['next', 'mNext'], ['mock', 'mMock'], ['list', 'mList']]) $('#' + id).setAttribute('aria-pressed', mode === m);
+}
+const pool = () => QS.filter(q => sel.sec.has(q.sec) && sel.lvl.has(q.lvl));
+function weight(q) {
+  const r = st[q.id];
+  if (!r) return 3;
+  const w = 1 + r.miss * 3 + r.mid * 1.5;
+  return w / (1 + r.ok) * (r.last === 'ok' ? 0.5 : 1);
+}
+function pick(list) {
+  const c = list.filter(q => !cur || q.id !== cur.id);
+  const L = c.length ? c : list;
+  let tot = L.reduce((s, q) => s + weight(q), 0), r = Math.random() * tot;
+  for (const q of L) { r -= weight(q); if (r <= 0) return q; }
+  return L[L.length - 1];
+}
+function metaHTML(q) {
+  return `<div class="meta"><b>${esc(q.id)}</b><span>${esc(NOMS[q.sec] || q.sec)}</span><span class="lv-${esc(q.lvl)}">${esc(q.lvl)}</span><span>${esc(q.typ)}</span><span>${esc(q.topic)}</span></div>`;
+}
+function ansHTML(q) {
+  return `<div class="ans"><h3>Expected answer</h3>${q.a}${q.f ? '<h3>Follow-ups the interviewer may chain</h3>' + q.f : ''}${q.tr ? '<h3>Traps</h3><div class="qt">' + q.tr + '</div>' : ''}</div>`;
+}
+function showCard(q) {
+  cur = q; t0 = Date.now();
+  const head = mock ? `<div class="meta"><b>Question ${mock.i + 1} of ${mock.list.length}</b><span id="tmr">0 s</span></div>` : '';
+  $('#stage').innerHTML = `<div class="card" id="card">${head}${metaHTML(q)}<div class="qtext">${q.q}</div>
+    <div class="btns"><button class="main" id="reveal">Show the answer</button><button id="skip">Skip</button></div>
+    ${ansHTML(q)}
+    <div class="grade" id="grade" hidden><button class="ok" data-g="ok">I knew it</button><button class="mid" data-g="mid">Partly</button><button class="ko" data-g="miss">Missed it</button></div>
+    <p class="keys">Keys: space shows the answer, 1 2 3 grade, n skips.</p></div>`;
+}
+function reveal() {
+  const c = $('#card'); if (!c || c.classList.contains('open')) return;
+  c.classList.add('open'); $('#grade').hidden = false; $('#reveal').hidden = true;
+}
+function grade(g) {
+  if (!cur) return;
+  const r = st[cur.id] || {ok: 0, mid: 0, miss: 0};
+  r[g]++; r.last = g; st[cur.id] = r; save();
+  if (mock) { mock.res.push([cur, g]); mock.i++; }
+  next(); progress();
+}
+function next() {
+  if (mode === 'mock') {
+    if (mock.i >= mock.list.length) return endMock();
+    return showCard(mock.list[mock.i]);
+  }
+  const p = pool();
+  if (!p.length) { $('#stage').innerHTML = '<div class="card"><p>No question matches these filters.</p></div>'; cur = null; return; }
+  showCard(pick(p));
+}
+function startMock() {
+  const p = pool(), out = [];
+  const plan = {basic: 4, intermediate: 5, deep: 3};
+  for (const l of LV) {
+    const c = p.filter(q => q.lvl === l).sort(() => Math.random() - .5);
+    out.push(...c.slice(0, plan[l]));
+  }
+  mock = {list: out, i: 0, res: []};
+  next();
+}
+function endMock() {
+  const n = mock.res.length, ok = mock.res.filter(r => r[1] === 'ok').length, mid = mock.res.filter(r => r[1] === 'mid').length;
+  const miss = mock.res.filter(r => r[1] !== 'ok');
+  $('#stage').innerHTML = `<div class="card"><div class="qtext">Mock interview done: ${ok} solid, ${mid} partial, ${n - ok - mid} missed out of ${n}.</div>
+    ${miss.length ? '<p>Reread these before the real one:</p><ul>' + miss.map(([q]) => `<li><b>${esc(q.id)}</b> ${esc(q.topic)}</li>`).join('') + '</ul>' : '<p>Nothing missed. Raise the level filter to deep.</p>'}
+    <div class="btns"><button class="main" id="again">Another mock interview</button></div></div>`;
+  cur = null;
+}
+function renderList() {
+  const p = pool();
+  $('#stage').innerHTML = `<div class="list">${p.map(q => `<details><summary>${esc(q.id)} · ${q.q.replace(/<[^>]+>/g, '').slice(0, 140)}</summary>${metaHTML(q)}<div class="card open" style="margin-top:10px">${ansHTML(q)}</div></details>`).join('')}</div>`;
+  cur = null;
+}
+function progress() {
+  const rows = secsQ.map(s => {
+    const qs = QS.filter(q => q.sec === s), n = qs.length;
+    const g = qs.filter(q => st[q.id]?.last === 'ok').length, y = qs.filter(q => st[q.id]?.last === 'mid').length, r = qs.filter(q => st[q.id]?.last === 'miss').length;
+    return `<div class="prog"><div class="row"><span>${esc((NOMS[s] || s).split(/[:—(]/)[0].trim())}</span><span>${g} / ${n}</span></div>
+      <div class="meter"><i class="g" style="width:${g / n * 100}%"></i><i class="y" style="width:${y / n * 100}%"></i><i class="r" style="width:${r / n * 100}%"></i></div></div>`;
+  }).join('');
+  $('#progress').innerHTML = rows;
+}
+function renderQuiz() {
+  chips(); progress();
+  if (mode === 'list') renderList();
+  else if (mode === 'mock') startMock();
+  else { mock = null; next(); }
+}
+$('#quiz').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.sec) { sel.sec.has(b.dataset.sec) ? sel.sec.delete(b.dataset.sec) : sel.sec.add(b.dataset.sec); if (!sel.sec.size) sel.sec.add(b.dataset.sec); renderQuiz(); }
+  else if (b.dataset.lvl) { sel.lvl.has(b.dataset.lvl) ? sel.lvl.delete(b.dataset.lvl) : sel.lvl.add(b.dataset.lvl); if (!sel.lvl.size) sel.lvl.add(b.dataset.lvl); renderQuiz(); }
+  else if (b.id === 'mNext') { mode = 'next'; renderQuiz(); }
+  else if (b.id === 'mMock' || b.id === 'again') { mode = 'mock'; renderQuiz(); }
+  else if (b.id === 'mList') { mode = 'list'; renderQuiz(); }
+  else if (b.id === 'reveal') reveal();
+  else if (b.id === 'skip') { if (mock) { mock.i++; } next(); }
+  else if (b.dataset.g) grade(b.dataset.g);
+  else if (b.id === 'reset') { st = {}; save(); progress(); }
+});
+document.addEventListener('keydown', e => {
+  if (!document.body.classList.contains('qz') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || !$('#card')) return;
+  if (e.key === ' ') { e.preventDefault(); reveal(); }
+  else if (e.key === 'n') { if (mock) mock.i++; next(); }
+  else if ($('#card').classList.contains('open') && ['1', '2', '3'].includes(e.key)) grade(['ok', 'mid', 'miss'][+e.key - 1]);
+});
+setInterval(() => { const t = $('#tmr'); if (t) t.textContent = Math.round((Date.now() - t0) / 1000) + ' s'; }, 1000);
+route();
+}
+</script>
+</body>
+</html>
