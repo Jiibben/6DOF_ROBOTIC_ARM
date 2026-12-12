@@ -96,7 +96,9 @@ class TestPlanif(unittest.TestCase):
         t = planif.planifier([0] * 6, etapes, LIMITES)
         v, a = derivees(t)
         self.assertLessEqual(a, 1.0)
-        self.assertLess(t.duree, 1.35 * (135 / reglages.VITESSE_MAX[0]))  # pas ralenti partout
+        # Pas ralenti partout : J1 parcourt 135 deg ; temps au palier plus deux rampes.
+        v1, a1 = reglages.VITESSE_MAX[0], reglages.ACCEL_MAX[0]
+        self.assertLess(t.duree, 1.35 * (135 / v1 + 2 * v1 / a1))
 
     def test_pause_immobilise(self):
         t = planif.planifier([0] * 6, [{"type": "J", "q": [20, 0, 0, 0, 0, 0]}, {"type": "pause", "duree": 1.0},

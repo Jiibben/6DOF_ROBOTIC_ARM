@@ -37,6 +37,7 @@ struct Axe {
   int8_t signeLecture;     // +1 ou -1 : lecture 31H par rapport aux ordres
   int8_t signeEncodeur;    // +1 ou -1 : AS5600 par rapport a un ordre positif
   float plafondDeg;        // course maximale absolue, de part et d'autre du zero
+  uint16_t vMaxTrMin;      // vitesse maximale de l'arbre moteur (bouge et flux), tr/min
 };
 
 static const Axe AXES[] = {
@@ -53,9 +54,9 @@ static const Axe AXES[] = {
     //   J2 : 50 x 53 / 30  = 88,33  (FIRMWARE_PLAN.md section 12 ; la mesure
     //        donne 87 a 89. Le guide de montage dit 42 dents, soit 70 : ancien)
     //   J3 : 10 x 72 / 20  = 36     (mechanics/ASSEMBLY_GUIDE.md, confirme par Jibs)
-    {"J1", 1, 2, 5, 36.25f, +1, -1, 180.0f},
-    {"J2", 2, 4, 6, 88.33f, +1, +1, 95.0f},
-    {"J3", 3, 4, 7, 36.0f, -1, -1, 130.0f},
+    {"J1", 1, 2, 5, 36.25f, +1, -1, 180.0f, 120},
+    {"J2", 2, 4, 6, 88.33f, +1, +1, 95.0f, 75},
+    {"J3", 3, 4, 7, 36.0f, -1, -1, 130.0f, 150},
 };
 static const size_t NB_AXES = sizeof(AXES) / sizeof(AXES[0]);
 
@@ -120,9 +121,16 @@ static const uint32_t BLOCAGE_MS = 1500;          // sans avancer -> butee
 static const uint32_t SUIVI_PERIODE_MS = 50;
 
 // --- Mouvement coordonne (commande "bouge") ---
-// Vitesse maximale de l'arbre moteur. 60 tr/min est la vitesse a laquelle
-// J2 tient dans toutes les positions essayees ; 150 ne tenait pas.
-static const uint16_t MVT_VITESSE_MAX_TR_MIN = 60;
+// Vitesse maximale de l'arbre moteur : par axe, champ vMaxTrMin de AXES.
+// Jusqu'au 2026-12-12, 60 tr/min pour les trois axes : la vitesse a laquelle
+// J2 tient dans toutes les positions essayees (150 ne tenait pas, le
+// 2026-11-18). Depuis, a la demande de Jibs : J1 et J3 a 120 (2 fois plus vite,
+// environ 20 deg/s ; ils n'avaient jamais pose de probleme), J2 a 75 (5 deg/s,
+// JAMAIS ESSAYE sous charge : premier essai bras soutenu). Essayes le meme soir :
+// J1, J2 et J3 passent (erreur de suivi max 1,0 / 0,14 / 0,35 deg). J3 passe
+// ensuite a 150 (25 deg/s, demande de Jibs, pas encore essaye). Le pas a pas (jog)
+// reste a 60. Changer aussi VITESSE_MAX dans webapp/serveur/reglages.py et la
+// vitesse des axes de webapp/serveur/faux_bras.py.
 static const uint8_t MVT_ACCELERATION = 2;
 // Rampe correspondant a MVT_ACCELERATION, en tr/min par seconde. Manuel
 // Makerbase : la vitesse change de 1 tr/min toutes les (256 - acc) x 50 us,
@@ -164,8 +172,7 @@ static const size_t FLUX_TAMPON = 24;             // consignes gardees en memoir
 // ecart de position du moteur (1/s). Le moteur ne rattrape donc jamais sa
 // cible en cours de route : pas d'a-coups.
 static const float FLUX_GAIN_SUIVI = 6.0f;
-// Plafond de la vitesse envoyee : celle a laquelle J2 tient partout.
-static const uint16_t FLUX_VITESSE_MAX_TR_MIN = MVT_VITESSE_MAX_TR_MIN;
+// Plafond de la vitesse envoyee : vMaxTrMin de chaque axe (AXES).
 // Variation maximale de la vitesse envoyee d'un cycle au suivant.
 static const float FLUX_PAS_VITESSE_TR_MIN = 3.0f;
 // Rampe de la carte pendant le flux : 236 = 1000 tr/min/s. La douceur vient

@@ -3,6 +3,7 @@
 #include "encodeurs.h"
 #include "jog.h"
 #include "mks_can.h"
+#include "reglages.h"
 #include "zero.h"
 
 namespace principal {
@@ -45,6 +46,24 @@ static void reference(double t, float sortie[NB_AXES]) {
   for (size_t i = 0; i < NB_AXES; i++) sortie[i] = avant->a[i];
 }
 
+// Consigne faconnee contre une resonance (commande "reglage filtre <axe> <Hz>",
+// 2026-12-12) : pour un axe dont le filtre est regle a f Hz, la consigne est
+// la moyenne de la consigne a t et de celle a t - 1/(2f) (faconneur "ZV" a deux
+// impulsions egales). La vibration lancee par la premiere moitie du mouvement
+// est annulee par la seconde, une demi-periode plus tard. Prix : un retard
+// de 1/(4f) en moyenne (36 ms a 7 Hz). Le tampon des consignes (24 x 20 ms)
+// couvre largement ce retard. Filtre a 0 : consigne inchangee.
+static void referenceFaconnee(double t, float sortie[NB_AXES]) {
+  reference(t, sortie);
+  for (size_t i = 0; i < NB_AXES; i++) {
+    float f = reglageFiltre(i);
+    if (f <= 0) continue;
+    float avant[NB_AXES];
+    reference(t - 500.0 / f, avant);
+    sortie[i] = 0.5f * (sortie[i] + avant[i]);
+  }
+}
+
 // Angle de l'articulation lu sur l'encodeur. false si illisible.
 static bool angle(size_t i, float &deg) {
   LectureEncodeur l;
@@ -55,8 +74,8 @@ static bool angle(size_t i, float &deg) {
 // Points du moteur par degre d'articulation.
 static double pointsParDegre(size_t i) { return AXES[i].reduction * 16384.0 / 360.0; }
 
-// Vitesse d'articulation maximale, en deg/s, a FLUX_VITESSE_MAX_TR_MIN.
-static float vitesseMaxDeg(size_t i) { return FLUX_VITESSE_MAX_TR_MIN * 6.0f / AXES[i].reduction; }
+// Vitesse d'articulation maximale, en deg/s, a la vitesse moteur maximale de l'axe.
+static float vitesseMaxDeg(size_t i) { return AXES[i].vMaxTrMin * 6.0f / AXES[i].reduction; }
 
 static void rep(bool ok, const float angles[NB_AXES], const String &detail) {
   String s;
@@ -182,9 +201,9 @@ void fluxExecuter(bool diagOk) {
     double t = (double)debutCycle - decalage - (double)FLUX_RETARD_MS;
     if (t > (double)consigne(nombre - 1).t) retards++;
     float ref[NB_AXES], suite[NB_AXES], avance[NB_AXES];
-    reference(t, ref);
-    reference(t + FLUX_PERIODE_MS, suite);
-    reference(t + FLUX_AVANCE_MS, avance);
+    referenceFaconnee(t, ref);
+    referenceFaconnee(t + FLUX_PERIODE_MS, suite);
+    referenceFaconnee(t + FLUX_AVANCE_MS, avance);
     const float dt = FLUX_PERIODE_MS / 1000.0f;
     bool cycleComplet = true;
     // Diagnostic (ligne "D;") : par axe, ce qui a ete lu et envoye pendant ce cycle.
@@ -218,7 +237,7 @@ void fluxExecuter(bool diagOk) {
         break;
       }
       // Rattrapage continu d'apres l'encodeur de l'articulation.
-      if (fabsf(ecart) > FLUX_BANDE_CORRECTION_DEG) correction[i] += FLUX_GAIN_CORRECTION * ecart * dt;
+      if (fabsf(ecart) > FLUX_BANDE_CORRECTION_DEG) correction[i] += reglageCorrection(i) * ecart * dt;
       if (fabsf(correction[i]) > FLUX_CORRECTION_MAX_DEG) {
         raison = String(a.nom) + " : moteur et encodeur divergent de " + String(correction[i], 1) + " deg";
         break;
@@ -226,12 +245,12 @@ void fluxExecuter(bool diagOk) {
       // Position voulue du moteur, en degres d'articulation cote moteur.
       double decale = baseMoteur[i] - baseMesure[i] + correction[i];
       float ecartMoteur = (float)(ref[i] + decale - moteur);
-      float v = (suite[i] - ref[i]) / dt + FLUX_GAIN_SUIVI * ecartMoteur;   // deg/s
+      float v = (suite[i] - ref[i]) / dt + reglageSuivi(i) * ecartMoteur;   // deg/s
       double cible = avance[i] + decale;
       if ((cible - moteur) * v <= 0) v = 0;   // cible de l'autre cote : vitesse minimale
       float trMin = fabsf(v) * a.reduction / 6.0f;
       trMin = constrain(trMin, vitesse[i] - FLUX_PAS_VITESSE_TR_MIN, vitesse[i] + FLUX_PAS_VITESSE_TR_MIN);
-      trMin = constrain(trMin, 0.0f, (float)FLUX_VITESSE_MAX_TR_MIN);
+      trMin = constrain(trMin, 0.0f, (float)a.vMaxTrMin);
       vitesse[i] = trMin;
       double ciblePoints = cible * pointsParDegre(i);
       if (fabs(ciblePoints) > 8000000.0) {
@@ -249,7 +268,7 @@ void fluxExecuter(bool diagOk) {
         continue;  // en place : la carte tient seule, rien a envoyer
       }
       uint16_t ordre = (uint16_t)max(1L, lroundf(trMin));
-      int accuse = mksAllerAbsolu(a.idCan, points, ordre, FLUX_ACCELERATION, FLUX_ATTENTE_CAN_MS);
+      int accuse = mksAllerAbsolu(a.idCan, points, ordre, reglageAcceleration(), FLUX_ATTENTE_CAN_MS);
       dVit[i] = ordre;
       if (accuse <= 0) dEch[i] = accuse < 0 ? 4 : 5;        // 4 sans accuse, 5 refuse par la carte
       enRoute[i] = true;

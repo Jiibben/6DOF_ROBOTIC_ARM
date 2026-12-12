@@ -3,6 +3,7 @@
 #include "config.h"
 #include "encodeurs.h"
 #include "mks_can.h"
+#include "reglages.h"
 #include "zero.h"
 
 namespace principal {
@@ -143,6 +144,10 @@ BilanDiag autodiagnostic() {
   // La coherence encodeur / moteur est surveillee au repos par main.cpp.
   // Non fait : coherence absolue (elle demande des reductions et des
   // encodeurs justes sur toute la course, voir FIRMWARE_PLAN.md section 32).
+  // Reglages du flux changes par la commande "reglage" : rappel a chaque diagnostic.
+  String modifies = reglagesModifies();
+  if (modifies.length()) ligne("reglages du flux", "AVERT", "differents du defaut : " + modifies + " (reglage defaut pour revenir)");
+
   ligne("coherence encodeur-moteur", "OK",
         "surveillee au repos, seuil " + String(COHERENCE_ECART_MAX_DEG, 1) + " deg");
 

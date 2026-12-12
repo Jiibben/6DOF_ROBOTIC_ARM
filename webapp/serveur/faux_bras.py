@@ -313,13 +313,14 @@ def bras_simule(angles=(0.0,) * 6, limites=None, realiste=False, horloge=time.mo
     from .modele import cinematique
     lim = limites or cinematique.LIMITES
     reductions = (36.25, 88.33, 36.0)
+    vmax_tr_min = (120, 75, 150)      # firmware/include/config.h, vMaxTrMin
     defauts = [dict(jeu=0.2, faussete=1.0, bruit=0.03), dict(jeu=2.0, faussete=1.5, bruit=0.03),
                dict(jeu=0.3, faussete=3.0, bruit=0.03)] if realiste else [{}, {}, {}]
-    principal = [Axe(f"J{i + 1}", reductions[i] * 16384 / 360.0, 60 * reductions[i] ** -1 * 6.0,
+    principal = [Axe(f"J{i + 1}", reductions[i] * 16384 / 360.0, vmax_tr_min[i] * reductions[i] ** -1 * 6.0,
                      1000.0 * 6.0 / reductions[i], lim[i], (180, 95, 130)[i], angles[i],
                      pas_encodeur=360 / 4096 if realiste else 0.0, quantum=16384 / 60.0,
                      pas_vitesse=3 * 6.0 / reductions[i], **defauts[i]) for i in range(3)]
-    servos = [Axe(f"J{i + 1}", 4096 / 360.0, 400 * 360 / 4096.0, 2500.0, lim[i], (180, 93, 180)[i - 3],
+    servos = [Axe(f"J{i + 1}", 4096 / 360.0, 700 * 360 / 4096.0, 2500.0, lim[i], (180, 93, 180)[i - 3],
                   angles[i], pas_encodeur=360 / 4096 if realiste else 0.0, quantum=1.0,
                   pas_vitesse=3.5, collage=6.0 if realiste and i == 3 else 0.0) for i in range(3, 6)]
     return (FauxBras("principal", "bras6dof-principal simule", principal, True, horloge),

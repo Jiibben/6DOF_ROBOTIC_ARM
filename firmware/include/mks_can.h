@@ -41,6 +41,18 @@ bool mksActiver(uint8_t id, bool actif);
 // l'utiliser sans verifier diag et un petit deplacement.
 bool mksSubdivision(uint8_t id, uint8_t n);
 
+// Reglage interne de la boucle vFOC de la carte (commande 96H, manuel p.46-47) :
+// Kp, Ki, Kd, Kv, chacun de 0 a 1024. Defauts du manuel : Kp 220 (0xDC),
+// Ki 100 (0x64), Kd 270 (0x10E), Kv 320 (0x140). Le manuel deconseille d'y
+// toucher et ne dit pas si la carte les garde a la coupure. Deux trames :
+// quoi = 0 pour (Kp, Ki), 1 pour (Kd, Kv). true si la carte repond 1.
+bool mksEcrirePid(uint8_t id, uint8_t quoi, uint16_t a, uint16_t b);
+// Essai de relecture par 00H (le manuel ne dit pas si 96H se relit) : copie la
+// reponse brute dans octets (au plus 8), n = longueur ; false sans reponse.
+bool mksRelirePid(uint8_t id, uint8_t octets[8], uint8_t &n);
+// Defauts du manuel, dans l'ordre Kp, Ki, Kd, Kv.
+static const uint16_t PID_DEFAUT[4] = {220, 100, 270, 320};
+
 // --- Ordres de mouvement ---
 // Deplacement relatif en points du capteur de la carte (16384 par tour
 // moteur, signe = sens). true si la carte a accepte l'ordre.

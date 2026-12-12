@@ -44,6 +44,11 @@ class TestPilote(unittest.TestCase):
     def repos(self, delai=30):
         attendre(lambda: self.p.mouvement == "tenue", delai, "fin du mouvement")
         time.sleep(0.4)  # le temps que la mesure rejoigne la consigne
+        # Depuis les vitesses du 2026-12-12, un axe peut finir l'arret avec quelques dixiemes de degre de
+        # retard, rattrapes en moins d'une seconde par la correction (constante de temps 0,5 s).
+        fin = time.monotonic() + 2.5
+        while np.abs(self.p.ecart).max() >= 0.1 and time.monotonic() < fin:
+            time.sleep(0.05)
 
     def erreurs(self):
         return [m["texte"] for m in self.p.messages if m["niveau"] == "erreur"]
@@ -68,7 +73,8 @@ class TestPilote(unittest.TestCase):
         self.p.jog_articulaire(0, 0)
         self.repos()
         self.assertGreater(self.p.q_ref[0], depart + 3)
-        self.assertLess(self.p.q_ref[0], depart + 15)
+        # 1 s de jog a la vitesse maximale de J1, plus le freinage (15 deg quand elle valait 9,4 deg/s).
+        self.assertLess(self.p.q_ref[0], depart + 1.6 * reglages.VITESSE_MAX[0])
 
     def test_4_jog_cartesien_reste_sur_la_droite(self):
         pos0, R0 = modele.directe(self.p.q_ref)

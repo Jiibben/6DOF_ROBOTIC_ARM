@@ -18,6 +18,7 @@ static const uint8_t ACTIVER = 0xF3;
 static const uint8_t DEPLACER_RELATIF = 0xF4;
 static const uint8_t DEPLACER_ABSOLU = 0xF5;
 static const uint8_t ARRET_URGENCE = 0xF7;
+static const uint8_t REGLAGE_PID = 0x96;
 
 bool canDemarrer() {
   twai_general_config_t g = TWAI_GENERAL_CONFIG_DEFAULT(PIN_CAN_TX, PIN_CAN_RX, TWAI_MODE_NORMAL);
@@ -153,6 +154,22 @@ bool mksLireCourant(uint8_t id, uint16_t &mA) {
   if (!echanger(id, RELIRE_REGLAGE, &quoi, 1, REGLAGE_COURANT, r) || r.data_length_code != 4)
     return false;
   mA = ((uint16_t)r.data[1] << 8) | r.data[2];
+  return true;
+}
+
+bool mksEcrirePid(uint8_t id, uint8_t quoi, uint16_t a, uint16_t b) {
+  if (quoi > 1 || a > 1024 || b > 1024) return false;
+  twai_message_t r;
+  uint8_t d[5] = {quoi, (uint8_t)(a >> 8), (uint8_t)(a & 0xFF), (uint8_t)(b >> 8), (uint8_t)(b & 0xFF)};
+  return echanger(id, REGLAGE_PID, d, 5, REGLAGE_PID, r) && r.data_length_code >= 3 && r.data[1] == 1;
+}
+
+bool mksRelirePid(uint8_t id, uint8_t octets[8], uint8_t &n) {
+  twai_message_t r;
+  uint8_t quoi = REGLAGE_PID;
+  if (!echanger(id, RELIRE_REGLAGE, &quoi, 1, REGLAGE_PID, r)) return false;
+  n = r.data_length_code;
+  for (uint8_t i = 0; i < n && i < 8; i++) octets[i] = r.data[i];
   return true;
 }
 

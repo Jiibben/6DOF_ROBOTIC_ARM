@@ -47,7 +47,7 @@
 
 namespace servos {
 
-static const char *IDENTITE = "bras6dof-servos 0.3 (ST3215 J4-J6 par l'adaptateur Waveshare, ESP32 unique, prefixe s:)";
+static const char *IDENTITE = "bras6dof-servos 0.5 (ST3215 J4-J6 a 700 pas/s, adaptateur Waveshare, ESP32 unique, prefixe s:)";
 static bool diagOk = false;
 
 static int axeNomme(const String &nom) {

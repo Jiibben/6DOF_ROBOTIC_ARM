@@ -37,6 +37,10 @@
 //   va <degres>           va a cet angle d'articulation
 //   limite min|max        la position actuelle devient la limite
 //   fin                   fin de seance ; l'axe reste tenu sur place
+//   reglage               reglages du flux gardes en memoire (include/reglages.h) :
+//                         reglage acceleration <0-255>, reglage suivi <axe> <gain>,
+//                         reglage correction <axe> <gain>, reglage filtre <axe> <Hz>,
+//                         reglage defaut
 //   flux                  mode flux : consignes continues du PC (application
 //                         web, webapp/) ; protocole dans include/flux.h.
 //                         "stop" en sort. Les moteurs restent tenus.
@@ -53,11 +57,12 @@
 #include "jog.h"
 #include "mks_can.h"
 #include "mouvement.h"
+#include "reglages.h"
 #include "zero.h"
 
 namespace principal {
 
-static const char *IDENTITE = "bras6dof-principal 0.3 (CAN J1-J3 + encodeurs, flux ; ESP32 unique avec les servos)";
+static const char *IDENTITE = "bras6dof-principal 0.8 (CAN J1-J3 + encodeurs, flux, reglages, filtre, vitesse par axe 120/75/150, pid ; ESP32 unique)";
 
 // Vrai si le dernier autodiagnostic n'a trouve aucune erreur. Servira a
 // refuser les mouvements quand ils existeront.
@@ -267,6 +272,54 @@ static void commandeMicrostep(const String &ligne) {
   Serial.println("MICROSTEP;REFUS;axe inconnu (J1, J2 ou J3)");
 }
 
+// pid J1                     relit (essai par 00H) le reglage interne de la carte de J1
+// pid J1 <kp> <ki> <kd> <kv>  ecrit ces quatre gains (0 a 1024) dans la carte (96H)
+// pid J1 defaut              remet les defauts du manuel (220 100 270 320)
+// Les valeurs ecrites sont notees dans la memoire de l'ESP32 : diag les rappelle
+// tant qu'elles different des defauts (la carte ne dit pas toujours ce qu'elle a).
+static void commandePid(const String &ligne) {
+  char nom[8] = "", mot[12] = "";
+  long g[4] = {-1, -1, -1, -1};
+  int n = sscanf(ligne.c_str(), "pid %7s %11s %ld %ld %ld", nom, mot, &g[1], &g[2], &g[3]);
+  int i = -1;
+  for (size_t k = 0; k < NB_AXES; k++)
+    if (n >= 1 && strcasecmp(nom, AXES[k].nom) == 0) i = (int)k;
+  if (i < 0) {
+    Serial.println("PID;REFUS;syntaxe : pid J1 | pid J1 <kp> <ki> <kd> <kv> | pid J1 defaut");
+    Serial.println("PID;fin");
+    return;
+  }
+  const Axe &a = AXES[i];
+  if (n >= 2) {
+    bool defaut = strcmp(mot, "defaut") == 0;
+    if (defaut) for (int k = 0; k < 4; k++) g[k] = PID_DEFAUT[k];
+    else g[0] = strtol(mot, nullptr, 10);
+    bool valides = defaut || n == 5;
+    for (int k = 0; k < 4; k++) valides = valides && g[k] >= 0 && g[k] <= 1024;
+    if (!valides) {
+      Serial.println("PID;REFUS;quatre gains de 0 a 1024 : pid J1 <kp> <ki> <kd> <kv>, ou pid J1 defaut");
+    } else if (jogAxe() >= 0) {
+      Serial.println("PID;REFUS;seance pas a pas en cours : envoyer fin");
+    } else {
+      bool ok1 = mksEcrirePid(a.idCan, 0, (uint16_t)g[0], (uint16_t)g[1]);
+      bool ok2 = mksEcrirePid(a.idCan, 1, (uint16_t)g[2], (uint16_t)g[3]);
+      Serial.printf("PID;%s;ecrit Kp %ld Ki %ld Kd %ld Kv %ld;Kp/Ki %s;Kd/Kv %s\n", a.nom, g[0], g[1], g[2], g[3],
+                    ok1 ? "accepte" : "REFUSE ou sans reponse", ok2 ? "accepte" : "REFUSE ou sans reponse");
+      if (ok1 && ok2) pidNoter(i, g);
+    }
+  }
+  uint8_t o[8], lu = 0;
+  if (mksRelirePid(a.idCan, o, lu)) {
+    String s;
+    for (uint8_t k = 0; k < lu; k++) s += String(o[k], HEX) + " ";
+    Serial.printf("PID;%s;relecture brute (00H) : %s\n", a.nom, s.c_str());
+  } else {
+    Serial.printf("PID;%s;relecture : pas de reponse (la carte ne relit peut-etre pas 96H)\n", a.nom);
+  }
+  Serial.printf("PID;%s;dernier ecrit d'apres l'ESP32 : %s\n", a.nom, pidTexte(i).c_str());
+  Serial.println("PID;fin");
+}
+
 static void traiter(String ligne) {
   ligne.trim();
   if (ligne == "qui") {
@@ -313,6 +366,10 @@ static void traiter(String ligne) {
                     lu0 ? String(avant).c_str() : "?", mA, ok ? "accepte" : "REFUS ou pas de reponse",
                     lu1 ? String(apres).c_str() : "?");
     }
+  } else if (ligne.startsWith("pid ")) {
+    commandePid(ligne);
+  } else if (ligne == "reglage" || ligne.startsWith("reglage ")) {
+    reglageCommande(ligne);
   } else if (ligne.startsWith("microstep ")) {
     commandeMicrostep(ligne);
   } else if (ligne.startsWith("bouge ") || ligne.startsWith("duree ")) {
@@ -388,7 +445,7 @@ static void traiter(String ligne) {
   } else if (ligne == "zero" || ligne.startsWith("zero ")) {
     commandeZero(ligne);
   } else if (ligne.length() > 0) {
-    Serial.println("commandes : qui | diag | etat | libre <axe> | tiens [axe] | zeros | zero [axe [valeur]] | limites [axe min max] | bouge <j1> <j2> <j3> [t=s] | duree <j1> <j2> <j3> | jog <axe> | pas <deg> | va <deg> | limite min|max | fin | flux");
+    Serial.println("commandes : qui | diag | etat | libre <axe> | tiens [axe] | zeros | zero [axe [valeur]] | limites [axe min max] | bouge <j1> <j2> <j3> [t=s] | duree <j1> <j2> <j3> | jog <axe> | pas <deg> | va <deg> | limite min|max | fin | flux | reglage [acceleration <0-255> | suivi|correction <axe> <gain> | filtre <axe> <Hz> | defaut] | pid <axe> [kp ki kd kv | defaut]");
   }
 }
 
@@ -399,6 +456,7 @@ void setup() {
   Serial.printf("QUI;%s\n", IDENTITE);
   encodeursDemarrer();
   zerosCharger();
+  reglagesCharger();
   if (!canDemarrer()) Serial.println("EVT;bus CAN;le controleur CAN de l'ESP32 n'a pas demarre");
 
   // Aucun ordre aux moteurs ici : ils restent dans l'etat ou les cartes
@@ -408,7 +466,7 @@ void setup() {
     presente[i] = mksLireActive(AXES[i].idCan, active);
   }
   lancerDiag();
-  Serial.println("commandes : qui | diag | etat | libre <axe> | tiens [axe] | zeros | zero [axe [valeur]] | limites [axe min max] | bouge <j1> <j2> <j3> [t=s] | duree <j1> <j2> <j3> | jog <axe> | pas <deg> | va <deg> | limite min|max | fin | flux");
+  Serial.println("commandes : qui | diag | etat | libre <axe> | tiens [axe] | zeros | zero [axe [valeur]] | limites [axe min max] | bouge <j1> <j2> <j3> [t=s] | duree <j1> <j2> <j3> | jog <axe> | pas <deg> | va <deg> | limite min|max | fin | flux | reglage [acceleration <0-255> | suivi|correction <axe> <gain> | filtre <axe> <Hz> | defaut] | pid <axe> [kp ki kd kv | defaut]");
 }
 
 void loop() {

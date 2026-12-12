@@ -51,18 +51,21 @@ static uint16_t vitessePourDuree(float tours, float duree, uint16_t vMaxTrMin) {
 
 // Lance un deplacement relatif "delta" (degres) sur chaque axe actif, a
 // des vitesses telles que tous durent le meme temps (au moins "duree"
-// secondes, davantage si vitesseMax l'impose), puis suit jusqu'a l'arret.
+// secondes, davantage si la vitesse maximale l'impose), puis suit jusqu'a
+// l'arret. vitesseCommune : plafond en tr/min pour tous les axes (corrections),
+// ou 0 pour le plafond propre a chaque axe (AXES[i].vMaxTrMin).
 // Renvoie "" si tout est arrive, sinon la raison de l'arret (les moteurs
 // sont alors arretes et tenus).
-static String executer(const float delta[NB_AXES], const bool actif[NB_AXES], uint16_t vitesseMax,
+static String executer(const float delta[NB_AXES], const bool actif[NB_AXES], uint16_t vitesseCommune,
                        float duree = 0) {
+  auto vitesseMax = [&](size_t i) { return vitesseCommune ? vitesseCommune : AXES[i].vMaxTrMin; };
   Suivi s[NB_AXES] = {};
   float tours[NB_AXES] = {};
   bool unAxe = false;
   for (size_t i = 0; i < NB_AXES; i++) {
     if (!actif[i]) continue;
     tours[i] = fabsf(delta[i]) / 360.0f * AXES[i].reduction;
-    duree = max(duree, dureeTrajet(tours[i], vitesseMax));
+    duree = max(duree, dureeTrajet(tours[i], vitesseMax(i)));
     unAxe = unAxe || tours[i] > 0;
   }
   if (!unAxe) return "";
@@ -78,7 +81,7 @@ static String executer(const float delta[NB_AXES], const bool actif[NB_AXES], ui
       arreterTout(s);
       return String(a.nom) + " : carte muette au depart";
     }
-    uint16_t vitesse = vitessePourDuree(tours[i], duree, vitesseMax);
+    uint16_t vitesse = vitessePourDuree(tours[i], duree, vitesseMax(i));
     if (!mksDeplacerRelatif(a.idCan, points, vitesse, MVT_ACCELERATION)) {
       arreterTout(s);
       return String(a.nom) + " : ordre refuse par la carte";
@@ -168,12 +171,12 @@ void mouvementAller(const float cible[NB_AXES], const bool bouge[NB_AXES], bool 
     delta[i] = cible[i] - actuel;
     actif[i] = fabsf(delta[i]) >= 0.05f;
     if (actif[i])
-      dureeMin = max(dureeMin, dureeTrajet(fabsf(delta[i]) / 360.0f * a.reduction, MVT_VITESSE_MAX_TR_MIN));
+      dureeMin = max(dureeMin, dureeTrajet(fabsf(delta[i]) / 360.0f * a.reduction, a.vMaxTrMin));
   }
   if (seulementVerifier) return rep(true, "duree " + String(dureeMin, 2));
   if (dureeMin <= 0) return rep(true, "deja en place");
 
-  String raison = executer(delta, actif, MVT_VITESSE_MAX_TR_MIN, duree);
+  String raison = executer(delta, actif, 0, duree);
   if (raison.length()) return rep(false, "ARRET : " + raison);
 
   // Rattrapage du jeu, d'apres l'encodeur de chaque articulation.

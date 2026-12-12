@@ -180,7 +180,7 @@ static void jogDeplacer(float cibleDeg, const char *quoi) {
   float delta = cibleDeg - actuel;
   int sens = delta > 0 ? 1 : -1;
   if (sens == sensBloque) return repJog(false, "l'axe a force dans ce sens : repartir dans l'autre");
-  vitesse[axeJog] = MVT_VITESSE;
+  vitesse[axeJog] = JOG_VITESSE;
   actif[axeJog] = true;
   String raison = executer(brut, vitesse, actif, false);
   float apres = actuel;

@@ -36,12 +36,21 @@ PERIODE_INTERFACE_S = 0.04  # etat envoye au navigateur : 25 Hz
 PERIODE_ETAT_S = 0.5        # lecture "etat" des cartes hors flux
 
 # --- Vitesses et accelerations maximales, par axe (deg/s, deg/s2) ---
-# J1 a J3 : 60 tr/min a l'arbre moteur (firmware/include/config.h,
-# MVT_VITESSE_MAX_TR_MIN), soit 9,93 / 4,08 / 10,0 deg/s, avec 5 % de marge.
-# Acceleration : rampe de 78,7 tr/min/s deja utilisee par "bouge".
-# J4 a J6 : 400 pas/s = 35 deg/s (firmware/src/servos/config.h, MVT_VITESSE).
-VITESSE_MAX = (9.4, 3.85, 9.5, 33.0, 33.0, 33.0)
-ACCEL_MAX = (12.0, 5.0, 12.0, 90.0, 90.0, 90.0)
+# J1 a J3 : vitesse maximale de l'arbre moteur de chaque axe (firmware/include/
+# config.h, champ vMaxTrMin de AXES) : 120 / 75 / 150 tr/min depuis le
+# 2026-12-12 (60 pour tous avant ; J3 a 120 jusqu'au soir), soit 19,86 / 5,09 /
+# 25,0 deg/s, avec 5 % de marge. A garder en phase avec le firmware FLASHE : une
+# vitesse plus haute ici que sur la carte ferait prendre du retard a l'axe. Acceleration de J1 et J3 : 22 deg/s2 depuis le 2026-12-12 (12 avant,
+# d'apres la rampe de "bouge") : en mode flux, la vitesse envoyee varie d'au
+# plus 3 tr/min par cycle de 20 ms (FLUX_PAS_VITESSE_TR_MIN), soit 150 tr/min/s,
+# 24,8 deg/s2 a l'articulation ; sans cela, le lissage de 0,8 s gardait la
+# duree des trajets. J2 : 5 deg/s2, inchange (axe le plus charge).
+# J4 a J6 : 700 pas/s = 61,5 deg/s depuis le 2026-12-12 (400 avant ; 2000
+# essaye le meme soir : J4 ne suivait pas au-dela d'environ 850 pas/s,
+# firmware/src/servos/config.h, MVT_VITESSE), 5 % de marge ; acceleration
+# 300 deg/s2 (environ 3400 pas/s2, sous les 4000 du servo).
+VITESSE_MAX = (18.9, 4.85, 23.7, 58.0, 58.0, 58.0)
+ACCEL_MAX = (22.0, 5.0, 22.0, 300.0, 300.0, 300.0)
 
 # --- Lissage des trajectoires (double moyenne glissante) ---
 # LISSAGE_1_S fixe la duree des accelerations et le rayon des raccords

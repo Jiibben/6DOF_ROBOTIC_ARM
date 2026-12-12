@@ -72,10 +72,19 @@ static const long SERVO_BRUT_MIN = 20;
 static const long SERVO_BRUT_MAX = 4075;
 
 // --- Mouvements ---
-// Vitesse en pas par seconde (4096 pas par tour) : 400 = environ 35 deg/s.
-// Valeur de depart prudente, A AJUSTER apres essais.
-static const uint16_t MVT_VITESSE = 400;
-static const uint8_t MVT_ACCELERATION = 20;
+// Vitesse en pas par seconde (4096 pas par tour). 400 (environ 35 deg/s)
+// jusqu'au 2026-12-12 ; puis 2000 (environ 176 deg/s) a la demande de Jibs
+// (« presque la vitesse max ») : environ 65 % du maximum donne pour les ST
+// (~3070 pas/s a vide, software/research/st3215.md), pour garder du couple
+// sous charge. Acceleration passee de 20 a 40 (environ 4000 pas/s2). PAS
+// ENCORE ESSAYE a cette vitesse. Le pas a pas reste a JOG_VITESSE.
+// ESSAYE le meme soir, en flux : J4 ne depasse pas environ 850 pas/s en suivant
+// une cible renouvelee toutes les 20 ms (charge 20 a 27 %) ; demande a 1230, il
+// a pris 5 deg de retard et le flux s'est arrete (Kp 32 ou 64 : pareil). A
+// 600-800 pas/s il suivait avec 1 a 2 deg de retard. D'ou 700 (environ 61 deg/s).
+static const uint16_t MVT_VITESSE = 700;
+static const uint8_t MVT_ACCELERATION = 40;
+static const uint16_t JOG_VITESSE = 400;          // pas a pas (seance jog), prudent
 // Rampe correspondant a MVT_ACCELERATION, en pas/s2 : environ 100 pas/s2
 // par unite (software/research/st3215.md, valeur derivee, A CONFIRMER).
 // Sert a calculer la duree d'un trajet.
@@ -112,7 +121,7 @@ static const size_t FLUX_TAMPON = 24;             // consignes gardees en memoir
 // Vitesse envoyee au servo = vitesse de la consigne + FLUX_GAIN_SUIVI x
 // ecart de position (1/s).
 static const float FLUX_GAIN_SUIVI = 6.0f;
-static const float FLUX_PAS_VITESSE = 40.0f;      // variation maximale par cycle, pas/s
+static const float FLUX_PAS_VITESSE = 80.0f;      // variation maximale par cycle, pas/s (40 avant le 2026-12-12 : 2000 pas/s2, suit l'acceleration)
 // Acceleration du servo pendant le flux : 0 = maximale. La douceur vient
 // des consignes du PC ; une rampe lente ferait freiner le servo avant
 // chaque cible intermediaire.
