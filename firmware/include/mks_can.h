@@ -47,9 +47,10 @@ bool mksSubdivision(uint8_t id, uint8_t n);
 // toucher et ne dit pas si la carte les garde a la coupure. Deux trames :
 // quoi = 0 pour (Kp, Ki), 1 pour (Kd, Kv). true si la carte repond 1.
 bool mksEcrirePid(uint8_t id, uint8_t quoi, uint16_t a, uint16_t b);
-// Essai de relecture par 00H (le manuel ne dit pas si 96H se relit) : copie la
-// reponse brute dans octets (au plus 8), n = longueur ; false sans reponse.
-bool mksRelirePid(uint8_t id, uint8_t octets[8], uint8_t &n);
+// Relecture par 00H avec l'octet de choix (00 : Kp, Ki ; 01 : Kd, Kv), format
+// trouve dans l'issue #41 du depot Makerbase (2026-12-13) : reponse
+// 96 aHi aLo bHi bLo CRC. false sans reponse valide.
+bool mksRelirePid(uint8_t id, uint8_t quoi, uint16_t &a, uint16_t &b);
 // Defauts du manuel, dans l'ordre Kp, Ki, Kd, Kv.
 static const uint16_t PID_DEFAUT[4] = {220, 100, 270, 320};
 

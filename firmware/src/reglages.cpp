@@ -26,10 +26,10 @@ void reglagesCharger() {
   memoire.begin("bras6dof", true);
   acceleration = memoire.getUChar("rAcc", FLUX_ACCELERATION);
   for (size_t i = 0; i < NB_AXES; i++) {
-    suivi[i] = memoire.getFloat(cleSuivi(i).c_str(), FLUX_GAIN_SUIVI);
+    suivi[i] = memoire.getFloat(cleSuivi(i).c_str(), FLUX_GAIN_SUIVI_AXE[i]);
     correction[i] = memoire.getFloat(cleCorrection(i).c_str(), FLUX_GAIN_CORRECTION);
     filtre[i] = memoire.getFloat(cleFiltre(i).c_str(), 0.0f);
-    for (int k = 0; k < 4; k++) pid[i][k] = PID_DEFAUT[k];
+    for (int k = 0; k < 4; k++) pid[i][k] = PID_CARTE[i][k];
     if (memoire.isKey(clePid(i).c_str())) memoire.getBytes(clePid(i).c_str(), pid[i], sizeof(pid[i]));
   }
   memoire.end();
@@ -37,10 +37,19 @@ void reglagesCharger() {
 
 uint8_t reglageAcceleration() { return acceleration; }
 float reglageSuivi(size_t axe) { return axe < NB_AXES ? suivi[axe] : FLUX_GAIN_SUIVI; }
+
 float reglageCorrection(size_t axe) { return axe < NB_AXES ? correction[axe] : FLUX_GAIN_CORRECTION; }
 float reglageFiltre(size_t axe) { return axe < NB_AXES ? filtre[axe] : 0.0f; }
 
+// Vrai si les gains notes sont ceux du firmware (PID_CARTE de config.h).
 static bool pidDefaut(size_t i) {
+  for (int k = 0; k < 4; k++)
+    if (pid[i][k] != PID_CARTE[i][k]) return false;
+  return true;
+}
+
+// Vrai si les gains notes sont les defauts du manuel (rien a ecrire dans la carte).
+static bool pidManuel(size_t i) {
   for (int k = 0; k < 4; k++)
     if (pid[i][k] != PID_DEFAUT[k]) return false;
   return true;
@@ -55,10 +64,16 @@ void pidNoter(size_t axe, const long gains[4]) {
   memoire.end();
 }
 
+bool pidGains(size_t axe, long gains[4]) {
+  if (axe >= NB_AXES) return false;
+  for (int k = 0; k < 4; k++) gains[k] = pid[axe][k];
+  return !pidManuel(axe);
+}
+
 String pidTexte(size_t axe) {
-  if (axe >= NB_AXES || pidDefaut(axe)) return "defauts du manuel (220 100 270 320)";
+  if (axe >= NB_AXES || pidManuel(axe)) return "defauts du manuel (220 100 270 320)";
   return "Kp " + String(pid[axe][0]) + " Ki " + String(pid[axe][1]) + " Kd " + String(pid[axe][2]) + " Kv " +
-         String(pid[axe][3]);
+         String(pid[axe][3]) + (pidDefaut(axe) ? " (valeurs du firmware)" : "");
 }
 
 String reglagesModifies() {
@@ -66,7 +81,7 @@ String reglagesModifies() {
   auto ajouter = [&](const String &t) { s += (s.length() ? ", " : "") + t; };
   if (acceleration != FLUX_ACCELERATION) ajouter("acceleration " + String(acceleration));
   for (size_t i = 0; i < NB_AXES; i++) {
-    if (suivi[i] != FLUX_GAIN_SUIVI) ajouter(String("suivi ") + AXES[i].nom + " " + String(suivi[i], 2));
+    if (suivi[i] != FLUX_GAIN_SUIVI_AXE[i]) ajouter(String("suivi ") + AXES[i].nom + " " + String(suivi[i], 2));
     if (correction[i] != FLUX_GAIN_CORRECTION)
       ajouter(String("correction ") + AXES[i].nom + " " + String(correction[i], 2));
     if (filtre[i] != 0) ajouter(String("filtre ") + AXES[i].nom + " " + String(filtre[i], 2) + " Hz");
@@ -79,7 +94,7 @@ static void afficher() {
   Serial.printf("REGLAGE;acceleration;%u;defaut %u\n", acceleration, FLUX_ACCELERATION);
   for (size_t i = 0; i < NB_AXES; i++)
     Serial.printf("REGLAGE;%s;suivi %.2f (defaut %.2f);correction %.2f (defaut %.2f);filtre %.2f Hz (defaut 0 = coupe)\n",
-                  AXES[i].nom, suivi[i], FLUX_GAIN_SUIVI, correction[i], FLUX_GAIN_CORRECTION, filtre[i]);
+                  AXES[i].nom, suivi[i], FLUX_GAIN_SUIVI_AXE[i], correction[i], FLUX_GAIN_CORRECTION, filtre[i]);
   Serial.println("REGLAGE;fin");
 }
 

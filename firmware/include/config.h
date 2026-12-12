@@ -172,6 +172,24 @@ static const size_t FLUX_TAMPON = 24;             // consignes gardees en memoir
 // ecart de position du moteur (1/s). Le moteur ne rattrape donc jamais sa
 // cible en cours de route : pas d'a-coups.
 static const float FLUX_GAIN_SUIVI = 6.0f;
+// Gain de suivi par axe (J1, J2, J3). J1 a 3 depuis le 2026-12-13 : la
+// vibration de J1 bras tendu (7 Hz) passe par ce gain ; essais par la webapp,
+// J1 +/-25 deg bras tendu a 5,5 et 11 deg/s, avec Kd 750 dans la carte :
+// suivi 3 -> 0,020 / 0,025 deg, suivi 6 -> 0,018 / 0,038, suivi 1 (Kd 270)
+// pire. Modifiable a chaud par "reglage suivi <axe> <gain>".
+static const float FLUX_GAIN_SUIVI_AXE[3] = {3.0f, FLUX_GAIN_SUIVI, FLUX_GAIN_SUIVI};
+
+// Gains internes de la boucle vFOC de chaque carte MKS (commande 96H : Kp, Ki,
+// Kd, Kv, 0 a 1024), remis dans la carte a chaque demarrage de l'ESP32 et a
+// chaque retour du 24 V quand ils different des defauts du manuel (220 100
+// 270 320). J1 : Kd 750 depuis le 2026-12-13. C'est le reglage qui a vaincu la
+// vibration a 7 Hz de J1 bras tendu : ondulation a l'articulation 0,072 deg
+// (Kd 270) -> 0,038 (400) -> 0,026 (550) -> 0,020 (750) -> 0,016 (1000) a
+// 5,5 deg/s, et 0,072 -> 0,025 a 11 deg/s ; plateau au-dela de 750, et le
+// moteur tremble moins au repos (0,6 au lieu de 1,3 millidegre). Le manuel
+// deconseille de toucher a ces gains : n'en changer qu'un a la fois, avec
+// le meme essai (A_FAIRE.md). J2 et J3 : defauts du manuel, jamais ecrits.
+static const uint16_t PID_CARTE[3][4] = {{220, 100, 750, 320}, {220, 100, 270, 320}, {220, 100, 270, 320}};
 // Plafond de la vitesse envoyee : vMaxTrMin de chaque axe (AXES).
 // Variation maximale de la vitesse envoyee d'un cycle au suivant.
 static const float FLUX_PAS_VITESSE_TR_MIN = 3.0f;

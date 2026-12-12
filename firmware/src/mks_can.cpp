@@ -164,12 +164,12 @@ bool mksEcrirePid(uint8_t id, uint8_t quoi, uint16_t a, uint16_t b) {
   return echanger(id, REGLAGE_PID, d, 5, REGLAGE_PID, r) && r.data_length_code >= 3 && r.data[1] == 1;
 }
 
-bool mksRelirePid(uint8_t id, uint8_t octets[8], uint8_t &n) {
+bool mksRelirePid(uint8_t id, uint8_t quoi, uint16_t &a, uint16_t &b) {
   twai_message_t r;
-  uint8_t quoi = REGLAGE_PID;
-  if (!echanger(id, RELIRE_REGLAGE, &quoi, 1, REGLAGE_PID, r)) return false;
-  n = r.data_length_code;
-  for (uint8_t i = 0; i < n && i < 8; i++) octets[i] = r.data[i];
+  uint8_t d[2] = {REGLAGE_PID, quoi};
+  if (!echanger(id, RELIRE_REGLAGE, d, 2, REGLAGE_PID, r) || r.data_length_code != 6) return false;
+  a = ((uint16_t)r.data[1] << 8) | r.data[2];
+  b = ((uint16_t)r.data[3] << 8) | r.data[4];
   return true;
 }
 

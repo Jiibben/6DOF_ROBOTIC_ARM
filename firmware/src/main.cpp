@@ -62,7 +62,7 @@
 
 namespace principal {
 
-static const char *IDENTITE = "bras6dof-principal 0.8 (CAN J1-J3 + encodeurs, flux, reglages, filtre, vitesse par axe 120/75/150, pid ; ESP32 unique)";
+static const char *IDENTITE = "bras6dof-principal 1.0 (CAN J1-J3 + encodeurs, flux, vitesses 120/75/150, J1 Kd 750 et suivi 3 ; ESP32 unique)";
 
 // Vrai si le dernier autodiagnostic n'a trouve aucune erreur. Servira a
 // refuser les mouvements quand ils existeront.
@@ -112,6 +112,20 @@ static void coherenceVerifier() {
   }
 }
 
+// Remet dans les cartes les gains internes notes par la commande "pid" (la
+// carte les garde-t-elle a la coupure du 24 V ? le manuel ne le dit pas).
+// Appelee au demarrage et quand les cartes reapparaissent.
+static void reappliquerPid() {
+  for (size_t i = 0; i < NB_AXES; i++) {
+    long g[4];
+    if (!pidGains(i, g)) continue;  // defauts du manuel : rien a ecrire
+    bool ok = mksEcrirePid(AXES[i].idCan, 0, (uint16_t)g[0], (uint16_t)g[1]) &&
+              mksEcrirePid(AXES[i].idCan, 1, (uint16_t)g[2], (uint16_t)g[3]);
+    Serial.printf("EVT;%s;gains internes remis dans la carte (%s) : %s\n", AXES[i].nom, pidTexte(i).c_str(),
+                  ok ? "acceptes" : "REFUSES ou sans reponse");
+  }
+}
+
 static void lancerDiag() {
   BilanDiag b = autodiagnostic();
   diagOk = b.erreurs == 0;
@@ -145,7 +159,10 @@ static void surveiller() {
   if (retour) {
     bool toutes = true;
     for (size_t i = 0; i < NB_AXES; i++) toutes = toutes && presente[i];
-    if (toutes) lancerDiag();
+    if (toutes) {
+      reappliquerPid();
+      lancerDiag();
+    }
   }
 }
 
@@ -274,7 +291,7 @@ static void commandeMicrostep(const String &ligne) {
 
 // pid J1                     relit (essai par 00H) le reglage interne de la carte de J1
 // pid J1 <kp> <ki> <kd> <kv>  ecrit ces quatre gains (0 a 1024) dans la carte (96H)
-// pid J1 defaut              remet les defauts du manuel (220 100 270 320)
+// pid J1 defaut              remet les valeurs du firmware (PID_CARTE, config.h)
 // Les valeurs ecrites sont notees dans la memoire de l'ESP32 : diag les rappelle
 // tant qu'elles different des defauts (la carte ne dit pas toujours ce qu'elle a).
 static void commandePid(const String &ligne) {
@@ -292,7 +309,7 @@ static void commandePid(const String &ligne) {
   const Axe &a = AXES[i];
   if (n >= 2) {
     bool defaut = strcmp(mot, "defaut") == 0;
-    if (defaut) for (int k = 0; k < 4; k++) g[k] = PID_DEFAUT[k];
+    if (defaut) for (int k = 0; k < 4; k++) g[k] = PID_CARTE[i][k];
     else g[0] = strtol(mot, nullptr, 10);
     bool valides = defaut || n == 5;
     for (int k = 0; k < 4; k++) valides = valides && g[k] >= 0 && g[k] <= 1024;
@@ -308,14 +325,10 @@ static void commandePid(const String &ligne) {
       if (ok1 && ok2) pidNoter(i, g);
     }
   }
-  uint8_t o[8], lu = 0;
-  if (mksRelirePid(a.idCan, o, lu)) {
-    String s;
-    for (uint8_t k = 0; k < lu; k++) s += String(o[k], HEX) + " ";
-    Serial.printf("PID;%s;relecture brute (00H) : %s\n", a.nom, s.c_str());
-  } else {
-    Serial.printf("PID;%s;relecture : pas de reponse (la carte ne relit peut-etre pas 96H)\n", a.nom);
-  }
+  uint16_t kp = 0, ki = 0, kd = 0, kv = 0;
+  bool lu1 = mksRelirePid(a.idCan, 0, kp, ki), lu2 = mksRelirePid(a.idCan, 1, kd, kv);
+  Serial.printf("PID;%s;relu dans la carte : Kp %s Ki %s Kd %s Kv %s\n", a.nom, lu1 ? String(kp).c_str() : "?",
+                lu1 ? String(ki).c_str() : "?", lu2 ? String(kd).c_str() : "?", lu2 ? String(kv).c_str() : "?");
   Serial.printf("PID;%s;dernier ecrit d'apres l'ESP32 : %s\n", a.nom, pidTexte(i).c_str());
   Serial.println("PID;fin");
 }
@@ -465,6 +478,7 @@ void setup() {
     bool active;
     presente[i] = mksLireActive(AXES[i].idCan, active);
   }
+  reappliquerPid();
   lancerDiag();
   Serial.println("commandes : qui | diag | etat | libre <axe> | tiens [axe] | zeros | zero [axe [valeur]] | limites [axe min max] | bouge <j1> <j2> <j3> [t=s] | duree <j1> <j2> <j3> | jog <axe> | pas <deg> | va <deg> | limite min|max | fin | flux | reglage [acceleration <0-255> | suivi|correction <axe> <gain> | filtre <axe> <Hz> | defaut] | pid <axe> [kp ki kd kv | defaut]");
 }

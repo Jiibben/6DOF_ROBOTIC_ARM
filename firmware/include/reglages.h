@@ -28,6 +28,8 @@ float reglageFiltre(size_t axe);
 // notes ici pour que diag les rappelle (la carte ne les relit pas forcement).
 void pidNoter(size_t axe, const long gains[4]);
 String pidTexte(size_t axe);   // "defauts du manuel" ou "Kp .. Ki .. Kd .. Kv .."
+// Gains notes pour l'axe ; false s'ils valent les defauts du manuel.
+bool pidGains(size_t axe, long gains[4]);
 
 // Texte des reglages qui different de la valeur par defaut ("" si aucun).
 String reglagesModifies();
