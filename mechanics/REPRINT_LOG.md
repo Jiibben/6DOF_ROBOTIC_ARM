@@ -98,5 +98,7 @@ Tout est en M3. Inserts a chaud M3 selon la regle de `ASSEMBLY_GUIDE.md` : trou 
 | Chariot | `Tool_PenHolder_Carriage.stl` | 32 x 60 x 24, 2 LM8UU (D15,1), alesage D19 pour la bague du stylo, **2 inserts M3** (D4,0, 6,5 mm, debouchant) pour 2 vis M3x8 qui serrent la bague | [ ] |
 | Plaque d'extremite | `Tool_PenHolder_EndPlate.stl` | 32 x 64 x 8, bout des tiges, **2 inserts M3** (D4,0, 8 mm) pour 2 vis M3x8 de blocage, butee du chariot, passage D21 | [ ] |
 | Bague du stylo | `Tool_PenHolder_Sleeve_D10.stl` | D18,8 x 24, fendue, interieur = diametre du stylo (10 mm ici, parametre `dstylo`) | [ ] |
+| Ressort helicoidal (essai) | `Tool_PenHolder_Spring_Helix.stl` | D ext 14,8, D int 11,6, fil carre 1,6, 4 spires, 26 mm libre, anneau plat a chaque bout ; s'enfile sur la tige D8 (bossage D16 : il appuie sur le bossage, pas dedans) | [ ] |
+| Ressort a anneaux (essai) | `Tool_PenHolder_Spring_Rings.stl` | 13 anneaux D14,8/10,8 x 0,6 relies par des piliers 2 x 3 x 1,6 alternes a 90 deg, 27 mm libre ; imprimable sans supports, raideur reglee par l'epaisseur des anneaux | [ ] |
 
 Visserie : 4 + 2 + 2 + 2 = 10 vis M3x8 et 6 inserts M3. Tiges acier D8 de 74 mm. Ressorts sur les tiges, entre la base et le chariot : diametre interieur 8,5 a 9 mm, longueur libre environ 26 mm (20 mm au repos, course 8 mm). Stylo dans l'axe de J6.

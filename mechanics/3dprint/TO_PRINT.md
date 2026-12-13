@@ -59,6 +59,8 @@ Le 2026-11-23, Jibs a confirme que toutes les pieces demandees jusque-la sont im
 | Porte-stylo (outil) | `petg/Tool_PenHolder_Carriage.stl` | 1 | non | **oui** | Core One | debout comme exporte, logements d'ecrous ouverts vers le haut, sans supports | [ ] | [ ] | Prototype. 2 LM8UU emmanches (alesages D15,1), 2 inserts M3 + 2 vis M3x8 de serrage. |
 | Porte-stylo (outil) | `petg/Tool_PenHolder_EndPlate.stl` | 1 | non | **oui** | Core One | a plat, sans supports | [ ] | [ ] | Prototype. Butee du chariot, tient le bout des tiges : 2 inserts M3 + 2 vis M3x8 de blocage. |
 | Porte-stylo (outil) | `petg/Tool_PenHolder_Sleeve_D10.stl` | 1 | non | **oui** | Core One | debout, 100 % de remplissage | [ ] | [ ] | Prototype. Bague pour un stylo D10 ; une bague par diametre (parametre `dstylo` dans `porte_stylo.sc`). |
+| Porte-stylo (outil) | `petg/Tool_PenHolder_Spring_Helix.stl` | 2 | non | **oui** | Core One | debout, supports touchant le plateau probables (spires a 8 deg), 100 % de remplissage | [ ] | [ ] | Prototype, a essayer contre des ressorts du commerce. |
+| Porte-stylo (outil) | `petg/Tool_PenHolder_Spring_Rings.stl` | 2 | non | **oui** | Core One | debout, sans supports, 100 % de remplissage, couche 0,2 mm | [ ] | [ ] | Prototype. Trop dur : anneaux plus fins ; trop mou : plus epais (parametre a ajouter si on le garde). |
 
 ## Points connus a regler avant d'imprimer
 
