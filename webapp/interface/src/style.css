@@ -165,3 +165,7 @@ label.compact { display: flex; align-items: center; gap: 8px; flex: 1; color: va
 
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 4px; }
+
+.toile { width: 100%; aspect-ratio: 1; display: block; margin: 6px 0 10px; border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35); border: 1px solid var(--bord); touch-action: none; cursor: crosshair; }
+label.reglage { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; color: var(--muet); font-size: 12px; }

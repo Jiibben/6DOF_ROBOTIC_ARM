@@ -6,6 +6,8 @@ hauteur, vitesses) sont faites ici et dans les cartes.
 """
 import asyncio
 import json
+import re
+import types
 
 import numpy as np
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
@@ -17,6 +19,7 @@ from .pilote import Pilote, Refus
 from .planif import ErreurTrajet
 
 import bras as outils_bras  # tools/bras.py : poses enregistrees
+import dessin as outils_dessin  # tools/dessin.py : dessins traces en l'air
 
 app = FastAPI(title="Bras 6DOF")
 pilote = Pilote()
@@ -84,6 +87,38 @@ def _etapes_trajet(m):
     return etapes
 
 
+# Bornes d'un dessin recu du navigateur (onglet "Dessin").
+DESSIN_TRAITS_MAX = 300
+DESSIN_POINTS_MAX = 50000
+
+
+def _sequence_dessin(m):
+    """Texte de sequence pour un dessin envoye par le navigateur : traits en
+    pixels (y vers le bas), memes regles que tools/dessin.py."""
+    traits = [[(float(x), -float(y)) for x, y in t] for t in m["traits"] if len(t) >= 2]
+    if not traits:
+        raise Refus("dessin vide")
+    if len(traits) > DESSIN_TRAITS_MAX or sum(len(t) for t in traits) > DESSIN_POINTS_MAX:
+        raise Refus("dessin trop charge")
+    plan = m.get("plan", "vertical")
+    if plan not in ("vertical", "table"):
+        raise Refus("plan : vertical ou table")
+    taille = float(m.get("taille", 200))
+    if not 20 <= taille <= 300:
+        raise Refus("taille : 20 a 300 mm")
+    args = types.SimpleNamespace(plan=plan, v=min(max(float(m.get("vitesse", 40)), 5), reglages.VITESSE_OUTIL_MAX_MM_S),
+                                 recul=min(max(float(m.get("recul", 20)), 0), 60),
+                                 x=360.0 if plan == "vertical" else 330.0, z=225.0 if plan == "vertical" else 150.0)
+    traits = outils_dessin.mettre_a_l_echelle(traits, taille)
+    traits = [t for t in (outils_dessin.simplifier(t, 0.3) for t in traits) if len(t) >= 2]
+    traits = outils_dessin.ordonner(traits)
+    try:
+        texte, _ = outils_dessin.sequence(traits, args, "l'onglet Dessin de la webapp")
+    except outils_dessin.Erreur as e:
+        raise Refus(str(e))
+    return texte
+
+
 def _resultat(trajet):
     return {"duree": round(trajet.duree, 2), "trace": trajet.trace_outil(),
             "fin": [round(float(v), 3) for v in trajet.q[-1]]}
@@ -136,6 +171,17 @@ def traiter(m):
             raise Refus(f"sequence inconnue : {nom}")
         texte = (reglages.DOSSIER_SEQUENCES / f"{nom}.seq").read_text()
         return _lancer(sequences.analyser(texte, lire_poses()), m, f"sequence {nom}")
+    elif cmd == "dessin":
+        texte = _sequence_dessin(m)
+        nom = str(m.get("enregistrer") or "").strip()
+        if nom:
+            if not re.fullmatch(r"[A-Za-z0-9_]{1,40}", nom):
+                raise Refus("nom de sequence : lettres, chiffres et _ seulement")
+            sequences.analyser(texte, lire_poses())   # verifiee avant d'etre ecrite
+            (reglages.DOSSIER_SEQUENCES / f"{nom}.seq").write_text(texte)
+            pilote.note("ok", f"Dessin enregistre : sequences/{nom}.seq")
+            return {"sequences": liste_sequences()}
+        return _lancer(sequences.analyser(texte, lire_poses()), m, "dessin")
     elif cmd == "pose_aller":
         poses = lire_poses()
         if m["nom"] not in poses:

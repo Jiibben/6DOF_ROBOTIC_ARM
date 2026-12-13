@@ -241,6 +241,176 @@ function Poses({ e, modele, actif }: { e: Etat; modele: Modele; actif: boolean }
   );
 }
 
+// ------------------------------------------------------------ onglet Dessin
+
+type Point = [number, number];
+const TOILE = 320;   // cote de la zone de dessin, en pixels
+
+// Lit un SVG dans le navigateur : chaque forme (chemin, cercle, rectangle,
+// ligne, polyligne, polygone, ellipse) est echantillonnee le long de sa
+// longueur, transformations comprises ; un saut dans un chemin commence un
+// nouveau trait.
+function traitsDepuisSvg(texte: string): Point[][] {
+  const doc = new DOMParser().parseFromString(texte, "image/svg+xml");
+  const svg = doc.querySelector("svg");
+  if (!svg) throw new Error("fichier SVG illisible");
+  const hote = document.createElement("div");
+  hote.style.cssText = "position:absolute;left:-10000px;top:0;width:1px;height:1px;overflow:hidden";
+  hote.appendChild(document.importNode(svg, true));
+  document.body.appendChild(hote);
+  try {
+    const racine = hote.querySelector("svg") as SVGSVGElement;
+    const formes = Array.from(racine.querySelectorAll("path, circle, ellipse, rect, line, polyline, polygon")) as SVGGeometryElement[];
+    const longueurs = formes.map((f) => { try { return f.getTotalLength(); } catch { return 0; } });
+    const pas = Math.max(...longueurs, 1) / 600;
+    const traits: Point[][] = [];
+    formes.forEach((f, k) => {
+      const L = longueurs[k];
+      if (!(L > 0)) return;
+      const m = f.getCTM();
+      let trait: Point[] = [];
+      let avant: Point | null = null;
+      const n = Math.max(2, Math.ceil(L / pas));
+      for (let i = 0; i <= n; i++) {
+        let p = f.getPointAtLength((L * i) / n);
+        if (m) p = p.matrixTransform(m);
+        const q: Point = [p.x, p.y];
+        if (avant && Math.hypot(q[0] - avant[0], q[1] - avant[1]) > 4 * pas) {
+          if (trait.length > 1) traits.push(trait);
+          trait = [];
+        }
+        trait.push(q);
+        avant = q;
+      }
+      if (trait.length > 1) traits.push(trait);
+    });
+    return traits;
+  } finally {
+    hote.remove();
+  }
+}
+
+// Ramene des traits dans la zone de dessin (marge de 10 %), pour l'affichage.
+function cadrer(traits: Point[][]): Point[][] {
+  const xs = traits.flat().map((p) => p[0]), ys = traits.flat().map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const e = (TOILE * 0.8) / Math.max(x1 - x0, y1 - y0, 1e-9);
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  return traits.map((t) => t.map(([x, y]) => [TOILE / 2 + (x - cx) * e, TOILE / 2 + (y - cy) * e] as Point));
+}
+
+function exporterSvg(traits: Point[][]) {
+  const corps = traits.map((t) => `  <polyline fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${t.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")}"/>`).join("\n");
+  const texte = `<svg xmlns="http://www.w3.org/2000/svg" width="${TOILE}" height="${TOILE}" viewBox="0 0 ${TOILE} ${TOILE}">\n${corps}\n</svg>\n`;
+  const lien = document.createElement("a");
+  lien.href = URL.createObjectURL(new Blob([texte], { type: "image/svg+xml" }));
+  lien.download = `dessin_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.svg`;
+  lien.click();
+  URL.revokeObjectURL(lien.href);
+}
+
+function Dessin({ e, actif }: { e: Etat; actif: boolean }) {
+  const [traits, setTraits] = useState<Point[][]>([]);
+  const [plan, setPlan] = useState<"vertical" | "table">("vertical");
+  const [taille, setTaille] = useState(150);
+  const [vitesse, setVitesse] = useState(40);
+  const [recul, setRecul] = useState(20);
+  const [nom, setNom] = useState("");
+  const toile = useRef<HTMLCanvasElement>(null);
+  const enCours = useRef<Point[] | null>(null);
+  const fichier = useRef<HTMLInputElement>(null);
+  const immobile = actif && e.mouvement === "tenue";
+
+  const dessiner = (liste: Point[][]) => {
+    const c = toile.current;
+    if (!c) return;
+    const g = c.getContext("2d")!;
+    g.clearRect(0, 0, TOILE, TOILE);
+    g.strokeStyle = "rgba(255,255,255,0.06)";
+    for (let k = 40; k < TOILE; k += 40) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, TOILE); g.moveTo(0, k); g.lineTo(TOILE, k); g.stroke(); }
+    g.strokeStyle = "#ff7a1a"; g.lineWidth = 2.5; g.lineCap = "round"; g.lineJoin = "round";
+    for (const t of liste) {
+      g.beginPath();
+      t.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+      g.stroke();
+    }
+    if (liste.length) { const [x, y] = liste[0][0]; g.fillStyle = "#4cc9f0"; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); }
+  };
+  useEffect(() => dessiner(traits), [traits]);
+
+  const point = (ev: React.PointerEvent): Point => {
+    const r = toile.current!.getBoundingClientRect();
+    return [((ev.clientX - r.left) / r.width) * TOILE, ((ev.clientY - r.top) / r.height) * TOILE];
+  };
+  const envoyer = async (params: Record<string, any>) => {
+    const r = await ordre("dessin", { traits, plan, taille, vitesse, recul, ...params });
+    if (r.ok && !params.enregistrer) montrerApercu(params.apercu ? r : null);
+    return r;
+  };
+
+  return (
+    <div className="bloc">
+      <div className="sous-titre">Dessin <small className="aide">tracé en l'air, comme le cœur</small></div>
+      <canvas ref={toile} width={TOILE} height={TOILE} className="toile"
+        onPointerDown={(ev) => { (ev.target as HTMLElement).setPointerCapture(ev.pointerId); enCours.current = [point(ev)]; }}
+        onPointerMove={(ev) => {
+          const t = enCours.current;
+          if (!t) return;
+          const p = point(ev), d = t[t.length - 1];
+          if (Math.hypot(p[0] - d[0], p[1] - d[1]) < 1.5) return;
+          t.push(p);
+          dessiner([...traits, t]);
+        }}
+        onPointerUp={() => { const t = enCours.current; enCours.current = null; if (t && t.length > 1) setTraits([...traits, t]); }}
+        onPointerCancel={() => { enCours.current = null; dessiner(traits); }} />
+      <div className="rangee">
+        <button disabled={!traits.length} onClick={() => setTraits(traits.slice(0, -1))}>Annuler</button>
+        <button disabled={!traits.length} onClick={() => { setTraits([]); montrerApercu(null); }}>Effacer</button>
+        <button onClick={() => fichier.current?.click()}>Importer un SVG</button>
+        <button disabled={!traits.length} onClick={() => exporterSvg(traits)}>Exporter en SVG</button>
+        <input ref={fichier} type="file" accept=".svg,image/svg+xml" hidden onChange={async (ev) => {
+          const f = ev.target.files?.[0];
+          ev.target.value = "";
+          if (!f) return;
+          try {
+            const lus = traitsDepuisSvg(await f.text());
+            if (!lus.length) throw new Error("aucun trait trouvé dans le fichier");
+            setTraits(cadrer(lus));
+          } catch (err: any) { alert(`SVG : ${err.message ?? err}`); }
+        }} />
+      </div>
+      <p className="aide">{traits.length} trait(s), {traits.reduce((s, t) => s + t.length, 0)} points. Le point bleu marque le départ.</p>
+
+      <div className="sous-titre">Réglages</div>
+      <div className="rangee">
+        <span className="bascule">
+          <button className={plan === "vertical" ? "choisi" : ""} onClick={() => setPlan("vertical")}>Plan vertical</button>
+          <button className={plan === "table" ? "choisi" : ""} onClick={() => setPlan("table")}>Au-dessus de la table</button>
+        </span>
+      </div>
+      <label className="reglage">Taille {taille} mm
+        <input type="range" min={40} max={250} step={10} value={taille} onChange={(ev) => setTaille(Number(ev.target.value))} /></label>
+      <label className="reglage">Vitesse {vitesse} mm/s
+        <input type="range" min={10} max={80} step={5} value={vitesse} onChange={(ev) => setVitesse(Number(ev.target.value))} /></label>
+      <label className="reglage">Recul entre deux traits {recul} mm
+        <input type="range" min={0} max={40} step={5} value={recul} onChange={(ev) => setRecul(Number(ev.target.value))} /></label>
+      <p className="aide">{plan === "vertical"
+        ? "Plan vertical à 360 mm devant le bras, outil horizontal ; se lit de face."
+        : "Plan à 150 mm au-dessus de la base, outil vers le bas ; se lit depuis derrière le bras."}</p>
+
+      <div className="rangee">
+        <button disabled={!traits.length || e.etat === "deconnecte"} onClick={() => envoyer({ apercu: true })}>Aperçu</button>
+        <button className="principal" disabled={!traits.length || !immobile} onClick={() => envoyer({})}>Tracer</button>
+      </div>
+      <div className="rangee">
+        <input type="text" placeholder="nom_de_la_sequence" value={nom} onChange={(ev) => setNom(ev.target.value)} />
+        <button disabled={!traits.length || !nom} onClick={async () => { const r = await envoyer({ enregistrer: nom }); if (r.ok) setNom(""); }}>Enregistrer en séquence</button>
+      </div>
+      <p className="aide">« Aperçu » montre le trajet de l'outil dans la vue 3D sans bouger. Le dessin est vérifié par le planificateur (portée, limites, singularités) avant tout mouvement. Modèle non vérifié sur le bras : simulation d'abord, puis faible allure.</p>
+    </div>
+  );
+}
+
 function Barre({ e }: { e: Etat }) {
   const p = e.progres;
   const bouge = e.mouvement !== "tenue";
@@ -284,8 +454,8 @@ export default function App() {
   const [modele, setModele] = useState<Modele | null>(null);
   // L'onglet de depart peut etre donne dans l'adresse : /#outil, /#poses.
   const depart = location.hash.slice(1);
-  const [onglet, setOnglet] = useState<"articulations" | "outil" | "poses">(
-    depart === "outil" || depart === "poses" ? depart : "articulations");
+  const [onglet, setOnglet] = useState<"articulations" | "outil" | "poses" | "dessin">(
+    depart === "outil" || depart === "poses" || depart === "dessin" ? depart : "articulations");
   const d = useDirect();
   const e = d.etat;
   useEffect(() => { chargerModele().then(setModele); }, []);
@@ -308,11 +478,13 @@ export default function App() {
           <button className={onglet === "articulations" ? "choisi" : ""} onClick={() => setOnglet("articulations")}>Articulations</button>
           <button className={onglet === "outil" ? "choisi" : ""} onClick={() => setOnglet("outil")}>Outil</button>
           <button className={onglet === "poses" ? "choisi" : ""} onClick={() => setOnglet("poses")}>Séquences</button>
+          <button className={onglet === "dessin" ? "choisi" : ""} onClick={() => setOnglet("dessin")}>Dessin</button>
         </div>
         {!actif && <p className="aide bandeau">{e.etat === "deconnecte" ? "Connectez-vous pour commander le bras." : "Cliquez sur « Activer » pour commander le bras."}</p>}
         {onglet === "articulations" && <Articulations e={e} modele={modele} actif={actif} />}
         {onglet === "outil" && <Outil e={e} modele={modele} actif={actif} />}
         {onglet === "poses" && <Poses e={e} modele={modele} actif={actif} />}
+        {onglet === "dessin" && <Dessin e={e} actif={actif} />}
       </div>
       <Barre e={e} />
       <div className="legende">

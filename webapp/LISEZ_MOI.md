@@ -56,6 +56,16 @@ ligne X Y Z [v=MM_S]      ligne droite de l'outil jusqu'à ce point, orientation
 
 Différence de comportement : ici les étapes qui se suivent sont **raccordées sans arrêt**, et les angles entre deux étapes sont arrondis. Seul `attends S` immobilise le bras sur le point. `sequences/demo_lignes.seq` montre des lignes droites ; `tools/bras.py` ne sait pas la jouer.
 
+### Dessin (onglet « Dessin », 2026-12-13)
+
+Dessiner à la souris ou au doigt dans le carré, ou **importer un SVG** (chemins, cercles, ellipses, rectangles, lignes, polylignes, polygones ; lu par le navigateur, transformations comprises). « Exporter en SVG » garde le dessin. Réglages : plan vertical (360 mm devant le bras, outil horizontal, comme `coeur_z.seq`) ou au-dessus de la table (outil vers le bas), taille, vitesse sur le trait, recul de l'outil entre deux traits.
+
+- **Aperçu** : le trajet de l'outil s'affiche en pointillés dans la vue 3D, rien ne bouge.
+- **Tracer** : le bras le trace (bras actif et immobile).
+- **Enregistrer en séquence** : écrit `sequences/<nom>.seq`, à rejouer depuis l'onglet Séquences.
+
+Le serveur reprend `tools/dessin.py` (mise à l'échelle, traits ordonnés au plus court, découpage à 0,3 mm près) ; le planificateur refuse tout point hors d'atteinte, hors limites ou trop près d'une singularité. Pour un DXF : `tools/dessin.py` en ligne de commande. Essayé dans Chrome sans écran (dessin, import, aperçu en simulation) ; pas encore sur le vrai bras, ni au doigt sur un écran tactile.
+
 ## 3. Sur le vrai bras
 
 Règles du projet inchangées : Jibs présent, arrêt d'urgence à portée, premier mouvement de chaque axe validé par lui, 24 V et 12 V coupés et bras posé avant chaque flash.
