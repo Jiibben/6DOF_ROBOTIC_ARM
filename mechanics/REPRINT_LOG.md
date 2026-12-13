@@ -85,3 +85,16 @@ Valeurs choisies par Cowork a la demande de Jibs ("juge par toi-meme") ; ce sont
 | Cale entre plaque electronique et profile (x4) | `Base_Electronics_Spacer_Block_40x40x35_x4.stl` | hauteur 20 -> 35 mm (demande de Jibs). Lamage de la vis M4 centrale : diametre 8, profondeur 5 -> 21 mm, donc 14 mm de matiere entre la tete de vis et le profile (15 avant) : memes vis, 1 mm de prise en plus. 4 trous d'inserts M3 (4,0 x 6,7 mm) inchanges. | [ ] |
 
 Consequence : la plaque electronique est 15 mm plus bas par rapport au chassis, donc l'epaule et tout le bras sont 15 mm plus haut au-dessus de la table. 85 mm libres au-dessus des alims au lieu de 70. Imprimer a l'envers (face cote profile sur le plateau), sans supports. Modifie dans `electronics_plate_layout` (sauvegarde `electronics_plate_layout_backup_before_cales_35mm`) ; `arm_final_assembly` mis a jour, implantation descendue de 15 mm (sauvegarde `arm_final_assembly_backup_before_cales_35mm`). Ancien STL de 20 mm dans `_ancien_2026-10/petg/`.
+
+## 2026-12-13 : porte-stylo pour la bride de J6 (nouveau)
+
+Demande de Jibs : un porte-stylo monte sur ressorts pour dessiner. Dessine dans SolidCraft par Claude (`mechanics/porte_stylo/porte_stylo.sc` et `.step`), pas dans Fusion. Interface : face de la bride de sortie de J6 (`Wrist_J6_Tool_Output_Flange`), 4 trous D4,0 x 6 (inserts M3) sur un cercle D40 a 45 deg, mesures sur son STL.
+
+| Piece | Fichier | Description | Imprimee |
+|---|---|---|---|
+| Base | `Tool_PenHolder_Base.stl` | disque D56 x 8, 4 lamages M3 (vis M3x10 dans les inserts de la bride), trou central D20, 2 bossages D16 x 18 pour les tiges D8 (alesage D8,1, entraxe 40 mm), vis de blocage M3x6 laterale | [ ] |
+| Chariot | `Tool_PenHolder_Carriage.stl` | 32 x 60 x 24, 2 LM8UU (D15,1), alesage D19 pour la bague du stylo, 2 vis M3x10 + ecrous captifs de serrage | [ ] |
+| Plaque d'extremite | `Tool_PenHolder_EndPlate.stl` | 32 x 60 x 8, bout des tiges (vis M3x6 de blocage), butee du chariot, passage D21 | [ ] |
+| Bague du stylo | `Tool_PenHolder_Sleeve_D10.stl` | D18,8 x 24, fendue, interieur = diametre du stylo (10 mm ici) | [ ] |
+
+Tiges acier D8 de 74 mm (de la base a la plaque). Ressorts sur les tiges, entre la base et le chariot : diametre interieur 8,5 a 9 mm, longueur libre environ 26 mm (20 mm au repos, course 8 mm). Le stylo est dans l'axe de J6.
