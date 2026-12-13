@@ -199,6 +199,9 @@ static const float FLUX_GAIN_SUIVI_AXE[3] = {3.0f, FLUX_GAIN_SUIVI, FLUX_GAIN_SU
 // inversions 0,83 -> 0,29 deg ; 1,4 ne fait pas mieux).
 static const float JEU_FLUX_DEG[3] = {1.0f, 0.0f, 0.0f};
 static const float FLUX_JEU_DUREE_S = 0.2f;
+// Table de correction des encodeurs (include/table_encodeurs.h) : appliquee
+// par defaut ? Modifiable a chaud par "reglage table 0|1".
+static const bool TABLE_ENCODEURS_DEFAUT = false;
 static const float FLUX_JEU_SEUIL_DEG_S = 0.3f;   // vitesse de consigne qui fixe le sens (hysteresis)
 
 static const uint16_t PID_CARTE[3][4] = {{220, 100, 750, 320}, {220, 100, 270, 320}, {220, 100, 270, 320}};

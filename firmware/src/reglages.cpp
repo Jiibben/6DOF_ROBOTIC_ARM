@@ -16,6 +16,7 @@ static float suivi[NB_AXES];
 static float correction[NB_AXES];
 static float filtre[NB_AXES];
 static float jeu[NB_AXES];
+static bool table = TABLE_ENCODEURS_DEFAUT;
 static uint16_t pid[NB_AXES][4];
 
 static String cleSuivi(size_t i) { return String("rSuivi") + AXES[i].nom; }
@@ -27,6 +28,7 @@ static String clePid(size_t i) { return String("rPid") + AXES[i].nom; }
 void reglagesCharger() {
   memoire.begin("bras6dof", true);
   acceleration = memoire.getUChar("rAcc", FLUX_ACCELERATION);
+  table = memoire.getBool("rTable", TABLE_ENCODEURS_DEFAUT);
   for (size_t i = 0; i < NB_AXES; i++) {
     suivi[i] = memoire.getFloat(cleSuivi(i).c_str(), FLUX_GAIN_SUIVI_AXE[i]);
     correction[i] = memoire.getFloat(cleCorrection(i).c_str(), FLUX_GAIN_CORRECTION);
@@ -44,6 +46,7 @@ float reglageSuivi(size_t axe) { return axe < NB_AXES ? suivi[axe] : FLUX_GAIN_S
 float reglageCorrection(size_t axe) { return axe < NB_AXES ? correction[axe] : FLUX_GAIN_CORRECTION; }
 float reglageFiltre(size_t axe) { return axe < NB_AXES ? filtre[axe] : 0.0f; }
 float reglageJeu(size_t axe) { return axe < NB_AXES ? jeu[axe] : 0.0f; }
+bool reglageTable() { return table; }
 
 // Vrai si les gains notes sont ceux du firmware (PID_CARTE de config.h).
 static bool pidDefaut(size_t i) {
@@ -84,6 +87,7 @@ String reglagesModifies() {
   String s;
   auto ajouter = [&](const String &t) { s += (s.length() ? ", " : "") + t; };
   if (acceleration != FLUX_ACCELERATION) ajouter("acceleration " + String(acceleration));
+  if (table != TABLE_ENCODEURS_DEFAUT) ajouter(String("table des encodeurs ") + (table ? "active" : "coupee"));
   for (size_t i = 0; i < NB_AXES; i++) {
     if (suivi[i] != FLUX_GAIN_SUIVI_AXE[i]) ajouter(String("suivi ") + AXES[i].nom + " " + String(suivi[i], 2));
     if (correction[i] != FLUX_GAIN_CORRECTION)
@@ -97,6 +101,7 @@ String reglagesModifies() {
 
 static void afficher() {
   Serial.printf("REGLAGE;acceleration;%u;defaut %u\n", acceleration, FLUX_ACCELERATION);
+  Serial.printf("REGLAGE;table des encodeurs;%s;defaut %s\n", table ? "active" : "coupee", TABLE_ENCODEURS_DEFAUT ? "active" : "coupee");
   for (size_t i = 0; i < NB_AXES; i++)
     Serial.printf("REGLAGE;%s;suivi %.2f (defaut %.2f);correction %.2f (defaut %.2f);filtre %.2f Hz (defaut 0 = coupe);jeu %.2f deg\n",
                   AXES[i].nom, suivi[i], FLUX_GAIN_SUIVI_AXE[i], correction[i], FLUX_GAIN_CORRECTION, filtre[i], jeu[i]);
@@ -120,6 +125,7 @@ void reglageCommande(const String &ligne) {
   } else if (strcmp(quoi, "defaut") == 0) {
     memoire.begin("bras6dof", false);
     memoire.remove("rAcc");
+    memoire.remove("rTable");
     for (size_t i = 0; i < NB_AXES; i++) {
       memoire.remove(cleSuivi(i).c_str());
       memoire.remove(cleCorrection(i).c_str());
@@ -149,6 +155,15 @@ void reglageCommande(const String &ligne) {
       ok = memoire.putFloat(cle.c_str(), v) == sizeof(float);
       memoire.end();
       if (ok) (estSuivi ? suivi : correction)[i] = v;
+    }
+  } else if (strcmp(quoi, "table") == 0 && n >= 2) {
+    long a = strtol(nom, nullptr, 10);
+    if (a != 0 && a != 1) refus = "table : 0 (coupee) ou 1 (active)";
+    else {
+      memoire.begin("bras6dof", false);
+      ok = memoire.putBool("rTable", a == 1) == 1;
+      memoire.end();
+      if (ok) table = a == 1;
     }
   } else if (strcmp(quoi, "jeu") == 0 && n == 3) {
     int i = axeNomme(nom);

@@ -1,6 +1,8 @@
 #include "zero.h"
 #include <Preferences.h>
 #include "config.h"
+#include "reglages.h"
+#include "table_encodeurs.h"
 
 namespace principal {
 
@@ -50,6 +52,21 @@ bool angleArticulation(size_t axe, uint16_t brut, float &degres) {
   if (d > 2048) d -= 4096;
   if (d < -2048) d += 4096;
   degres = AXES[axe].signeEncodeur * d * 360.0f / 4096.0f;
+  // Table de correction de l'encodeur (tools/table_encodeurs.py), si activee
+  // ("reglage table 1") : interpolation lineaire, bornee aux extremites.
+  if (reglageTable() && axe < 3 && TAILLE_TABLE[axe] > 1) {
+    float x = (degres - DEBUT_TABLE_DEG[axe]) / PAS_TABLE_DEG;
+    size_t n = TAILLE_TABLE[axe];
+    float c;
+    if (x <= 0) c = TABLES[axe][0];
+    else if (x >= n - 1) c = TABLES[axe][n - 1];
+    else {
+      size_t k = (size_t)x;
+      float f = x - k;
+      c = TABLES[axe][k] + f * (TABLES[axe][k + 1] - TABLES[axe][k]);
+    }
+    degres -= c / 1000.0f;
+  }
   return true;
 }
 

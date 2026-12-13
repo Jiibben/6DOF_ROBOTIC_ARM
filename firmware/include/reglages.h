@@ -25,6 +25,8 @@ float reglageCorrection(size_t axe);
 float reglageFiltre(size_t axe);
 // Jeu compense a chaque changement de sens en mode flux (degres) ; 0 = aucun.
 float reglageJeu(size_t axe);
+// Table de correction des encodeurs appliquee (include/table_encodeurs.h).
+bool reglageTable();
 
 // Gains internes (96H) ecrits dans la carte d'un axe par la commande "pid" :
 // notes ici pour que diag les rappelle (la carte ne les relit pas forcement).
