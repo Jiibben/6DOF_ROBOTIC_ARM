@@ -55,10 +55,10 @@ Le 2026-11-23, Jibs a confirme que toutes les pieces demandees jusque-la sont im
 |---|---|---|---|---|---|---|
 | Cale d'aimant J1 +3 mm | document Fusion `J1_AS5600_Magnet_Spacer_variantes_plus3_plus5` |  |  | [ ] | [ ] | prevu MK4S, 0.20 SPEED, 2 perimetres, 10 % |
 | Cale d'aimant J1 +5 mm | meme document |  |  | [ ] | [ ] | idem |
-| Porte-stylo (outil) | `petg/Tool_PenHolder_Base.stl` | 1 | non | **oui** | Core One | tel quel, face Z=0 sur le plateau, sans supports | [ ] | [ ] | 2026-12-13, nouveau (SolidCraft, `mechanics/porte_stylo/`). Se visse sur la bride de J6 : 4 x M3x10 dans les inserts. |
-| Porte-stylo (outil) | `petg/Tool_PenHolder_Carriage.stl` | 1 | non | **oui** | Core One | debout comme exporte, logements d'ecrous ouverts vers le haut, sans supports | [ ] | [ ] | 2 LM8UU emmanches (alesages D15,1), 2 ecrous M3 + 2 vis M3x10 de serrage. |
-| Porte-stylo (outil) | `petg/Tool_PenHolder_EndPlate.stl` | 1 | non | **oui** | Core One | a plat, sans supports | [ ] | [ ] | Butee du chariot, tient le bout des tiges (2 vis M3x6 de blocage). |
-| Porte-stylo (outil) | `petg/Tool_PenHolder_Sleeve_D10.stl` | 1 | non | **oui** | Core One | debout, 100 % de remplissage | [ ] | [ ] | Bague pour un stylo D10 ; une bague par diametre (parametre `dstylo` dans `porte_stylo.sc`). |
+| Porte-stylo (outil) | `petg/Tool_PenHolder_Base.stl` | 1 | non | **oui** | Core One | tel quel, face Z=0 sur le plateau, sans supports | [ ] | [ ] | 2026-12-13, **prototype** (SolidCraft, `mechanics/porte_stylo/`). Se visse sur la bride de J6 : 4 x M3x8. 2 inserts M3 (blocage des tiges, M3x8). |
+| Porte-stylo (outil) | `petg/Tool_PenHolder_Carriage.stl` | 1 | non | **oui** | Core One | debout comme exporte, logements d'ecrous ouverts vers le haut, sans supports | [ ] | [ ] | Prototype. 2 LM8UU emmanches (alesages D15,1), 2 inserts M3 + 2 vis M3x8 de serrage. |
+| Porte-stylo (outil) | `petg/Tool_PenHolder_EndPlate.stl` | 1 | non | **oui** | Core One | a plat, sans supports | [ ] | [ ] | Prototype. Butee du chariot, tient le bout des tiges : 2 inserts M3 + 2 vis M3x8 de blocage. |
+| Porte-stylo (outil) | `petg/Tool_PenHolder_Sleeve_D10.stl` | 1 | non | **oui** | Core One | debout, 100 % de remplissage | [ ] | [ ] | Prototype. Bague pour un stylo D10 ; une bague par diametre (parametre `dstylo` dans `porte_stylo.sc`). |
 
 ## Points connus a regler avant d'imprimer
 
