@@ -22,7 +22,7 @@ static const int PIN_SCL = 22;                    // D22 vers SCL du TCA9548A
 // --- Bus ---
 #define CAN_TIMING TWAI_TIMING_CONFIG_500KBITS()  // = CanRate des cartes
 static const uint32_t CAN_ATTENTE_MS = 30;        // delai d'une reponse
-static const uint32_t I2C_HZ = 100000;
+static const uint32_t I2C_HZ = 400000;          // 100 kHz jusqu'au 2026-12-13 ; 400 = maximum du TCA9548A
 static const uint16_t I2C_DELAI_MS = 50;
 static const uint8_t ADR_MUX = 0x70;              // TCA9548A, A0 A1 A2 a GND
 static const uint8_t ADR_AS5600 = 0x36;
@@ -189,6 +189,18 @@ static const float FLUX_GAIN_SUIVI_AXE[3] = {3.0f, FLUX_GAIN_SUIVI, FLUX_GAIN_SU
 // moteur tremble moins au repos (0,6 au lieu de 1,3 millidegre). Le manuel
 // deconseille de toucher a ces gains : n'en changer qu'un a la fois, avec
 // le meme essai (A_FAIRE.md). J2 et J3 : defauts du manuel, jamais ecrits.
+// Compensation du jeu en mode flux (2026-12-13), en degres d'articulation : a
+// chaque changement de sens de la consigne, la cible du moteur est decalee du
+// jeu, etale sur FLUX_JEU_DUREE_S, au lieu d'attendre le rattrapage lent par
+// l'encodeur. 0 = sans compensation. Pas pour J2 et J3 : la pesanteur tient
+// deja leur jeu d'un cote (0,14 et 0,1 deg aux inversions). Modifiable a chaud
+// par "reglage jeu <axe> <deg>".
+// J1 : 1,0 deg (essais du 2026-12-13, J1 +/-25 deg bras tendu : pic d'erreur aux
+// inversions 0,83 -> 0,29 deg ; 1,4 ne fait pas mieux).
+static const float JEU_FLUX_DEG[3] = {1.0f, 0.0f, 0.0f};
+static const float FLUX_JEU_DUREE_S = 0.2f;
+static const float FLUX_JEU_SEUIL_DEG_S = 0.3f;   // vitesse de consigne qui fixe le sens (hysteresis)
+
 static const uint16_t PID_CARTE[3][4] = {{220, 100, 750, 320}, {220, 100, 270, 320}, {220, 100, 270, 320}};
 // Plafond de la vitesse envoyee : vMaxTrMin de chaque axe (AXES).
 // Variation maximale de la vitesse envoyee d'un cycle au suivant.

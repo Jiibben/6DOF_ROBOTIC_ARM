@@ -15,11 +15,13 @@ static uint8_t acceleration = FLUX_ACCELERATION;
 static float suivi[NB_AXES];
 static float correction[NB_AXES];
 static float filtre[NB_AXES];
+static float jeu[NB_AXES];
 static uint16_t pid[NB_AXES][4];
 
 static String cleSuivi(size_t i) { return String("rSuivi") + AXES[i].nom; }
 static String cleCorrection(size_t i) { return String("rCorr") + AXES[i].nom; }
 static String cleFiltre(size_t i) { return String("rFilt") + AXES[i].nom; }
+static String cleJeu(size_t i) { return String("rJeu") + AXES[i].nom; }
 static String clePid(size_t i) { return String("rPid") + AXES[i].nom; }
 
 void reglagesCharger() {
@@ -29,6 +31,7 @@ void reglagesCharger() {
     suivi[i] = memoire.getFloat(cleSuivi(i).c_str(), FLUX_GAIN_SUIVI_AXE[i]);
     correction[i] = memoire.getFloat(cleCorrection(i).c_str(), FLUX_GAIN_CORRECTION);
     filtre[i] = memoire.getFloat(cleFiltre(i).c_str(), 0.0f);
+    jeu[i] = memoire.getFloat(cleJeu(i).c_str(), JEU_FLUX_DEG[i]);
     for (int k = 0; k < 4; k++) pid[i][k] = PID_CARTE[i][k];
     if (memoire.isKey(clePid(i).c_str())) memoire.getBytes(clePid(i).c_str(), pid[i], sizeof(pid[i]));
   }
@@ -40,6 +43,7 @@ float reglageSuivi(size_t axe) { return axe < NB_AXES ? suivi[axe] : FLUX_GAIN_S
 
 float reglageCorrection(size_t axe) { return axe < NB_AXES ? correction[axe] : FLUX_GAIN_CORRECTION; }
 float reglageFiltre(size_t axe) { return axe < NB_AXES ? filtre[axe] : 0.0f; }
+float reglageJeu(size_t axe) { return axe < NB_AXES ? jeu[axe] : 0.0f; }
 
 // Vrai si les gains notes sont ceux du firmware (PID_CARTE de config.h).
 static bool pidDefaut(size_t i) {
@@ -85,6 +89,7 @@ String reglagesModifies() {
     if (correction[i] != FLUX_GAIN_CORRECTION)
       ajouter(String("correction ") + AXES[i].nom + " " + String(correction[i], 2));
     if (filtre[i] != 0) ajouter(String("filtre ") + AXES[i].nom + " " + String(filtre[i], 2) + " Hz");
+    if (jeu[i] != JEU_FLUX_DEG[i]) ajouter(String("jeu ") + AXES[i].nom + " " + String(jeu[i], 2) + " deg");
     if (!pidDefaut(i)) ajouter(String("pid ") + AXES[i].nom + " " + pidTexte(i) + " (pid " + AXES[i].nom + " defaut)");
   }
   return s;
@@ -93,8 +98,8 @@ String reglagesModifies() {
 static void afficher() {
   Serial.printf("REGLAGE;acceleration;%u;defaut %u\n", acceleration, FLUX_ACCELERATION);
   for (size_t i = 0; i < NB_AXES; i++)
-    Serial.printf("REGLAGE;%s;suivi %.2f (defaut %.2f);correction %.2f (defaut %.2f);filtre %.2f Hz (defaut 0 = coupe)\n",
-                  AXES[i].nom, suivi[i], FLUX_GAIN_SUIVI_AXE[i], correction[i], FLUX_GAIN_CORRECTION, filtre[i]);
+    Serial.printf("REGLAGE;%s;suivi %.2f (defaut %.2f);correction %.2f (defaut %.2f);filtre %.2f Hz (defaut 0 = coupe);jeu %.2f deg\n",
+                  AXES[i].nom, suivi[i], FLUX_GAIN_SUIVI_AXE[i], correction[i], FLUX_GAIN_CORRECTION, filtre[i], jeu[i]);
   Serial.println("REGLAGE;fin");
 }
 
@@ -119,6 +124,7 @@ void reglageCommande(const String &ligne) {
       memoire.remove(cleSuivi(i).c_str());
       memoire.remove(cleCorrection(i).c_str());
       memoire.remove(cleFiltre(i).c_str());
+      memoire.remove(cleJeu(i).c_str());
     }
     memoire.end();
     reglagesCharger();
@@ -143,6 +149,16 @@ void reglageCommande(const String &ligne) {
       ok = memoire.putFloat(cle.c_str(), v) == sizeof(float);
       memoire.end();
       if (ok) (estSuivi ? suivi : correction)[i] = v;
+    }
+  } else if (strcmp(quoi, "jeu") == 0 && n == 3) {
+    int i = axeNomme(nom);
+    if (i < 0) refus = "axe inconnu (J1, J2 ou J3)";
+    else if (v < 0 || v > 5) refus = "jeu : 0 a 5 deg";
+    else {
+      memoire.begin("bras6dof", false);
+      ok = memoire.putFloat(cleJeu(i).c_str(), v) == sizeof(float);
+      memoire.end();
+      if (ok) jeu[i] = v;
     }
   } else if (strcmp(quoi, "filtre") == 0 && n == 3) {
     int i = axeNomme(nom);

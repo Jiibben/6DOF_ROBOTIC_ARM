@@ -18,6 +18,9 @@ bool multiplexeurPresent();
 // false si le capteur ne repond pas. Une lecture avec Aimant::NonDetecte
 // repond mais son angle n'est pas utilisable.
 bool encodeurLire(uint8_t canal, LectureEncodeur &lecture);
+// Lecture rapide pour le mode flux : etat et angle en un seul echange I2C,
+// sans le gain (lecture.gain = 0).
+bool encodeurLireRapide(uint8_t canal, LectureEncodeur &lecture);
 const char *aimantTexte(Aimant a);
 // Compteurs depuis le demarrage, pour le journal.
 uint32_t encodeursNbLectures();

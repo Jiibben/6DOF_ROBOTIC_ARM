@@ -67,7 +67,7 @@ static void referenceFaconnee(double t, float sortie[NB_AXES]) {
 // Angle de l'articulation lu sur l'encodeur. false si illisible.
 static bool angle(size_t i, float &deg) {
   LectureEncodeur l;
-  return encodeurLire(AXES[i].canalEncodeur, l) && l.aimant != Aimant::NonDetecte &&
+  return encodeurLireRapide(AXES[i].canalEncodeur, l) && l.aimant != Aimant::NonDetecte &&
          angleArticulation(i, l.brut, deg);
 }
 
@@ -122,6 +122,8 @@ void fluxExecuter(bool diagOk) {
 
   premier = nombre = 0;
   float correction[NB_AXES] = {};    // rattrapage accumule, degres
+  int sensConsigne[NB_AXES] = {};    // sens de la consigne : +1, -1, 0 = pas encore connu
+  float decalageJeu[NB_AXES] = {};   // compensation du jeu en cours, degres (vers sens x jeu / 2)
   float vitesse[NB_AXES] = {};       // derniere vitesse envoyee, tr/min
   bool enRoute[NB_AXES] = {};        // un ordre a ete envoye et la cible n'est pas atteinte
   bool calee = false;                // horloge du PC connue
@@ -215,7 +217,21 @@ void fluxExecuter(bool diagOk) {
       int64_t lu;
       float deg;
       bool luOk = mksLirePosition(a.idCan, lu);
-      dLu[i] = (long)((micros() - debutUs) / 100);          // instant de la lecture, en 0,1 ms depuis le debut du cycle
+      uint32_t usLu = micros() - debutUs;
+      dLu[i] = (long)(usLu / 100);                          // instant de la lecture, en 0,1 ms depuis le debut du cycle
+      // Consigne a l'instant ou cet axe a ete lu, et non au debut du cycle : J3
+      // est lu environ 7 ms apres J1, soit 0,17 deg de retard a pleine vitesse
+      // (2026-12-13).
+      {
+        float r[NB_AXES], s[NB_AXES], av[NB_AXES];
+        double tLu = t + usLu / 1000.0;
+        referenceFaconnee(tLu, r);
+        referenceFaconnee(tLu + FLUX_PERIODE_MS, s);
+        referenceFaconnee(tLu + FLUX_AVANCE_MS, av);
+        ref[i] = r[i];
+        suite[i] = s[i];
+        avance[i] = av[i];
+      }
       if (luOk) dMot[i] = (long)(lu * a.signeLecture);
       bool encOk = luOk && angle(i, deg);
       if (!luOk || !encOk || fabsf(deg - mesure[i]) > FLUX_SAUT_ENCODEUR_DEG) {
@@ -243,7 +259,20 @@ void fluxExecuter(bool diagOk) {
         break;
       }
       // Position voulue du moteur, en degres d'articulation cote moteur.
-      double decale = baseMoteur[i] - baseMesure[i] + correction[i];
+      // Compensation du jeu : le sens de la consigne fixe de quel cote du jeu le
+      // moteur doit se trouver ; le decalage y va en FLUX_JEU_DUREE_S.
+      float jeuI = reglageJeu(i);
+      if (jeuI > 0) {
+        float vRef = (suite[i] - ref[i]) / dt;
+        if (vRef > FLUX_JEU_SEUIL_DEG_S) sensConsigne[i] = 1;
+        else if (vRef < -FLUX_JEU_SEUIL_DEG_S) sensConsigne[i] = -1;
+        float but = sensConsigne[i] * jeuI / 2;
+        float pas = jeuI / FLUX_JEU_DUREE_S * dt;
+        decalageJeu[i] += constrain(but - decalageJeu[i], -pas, pas);
+      } else {
+        decalageJeu[i] = 0;
+      }
+      double decale = baseMoteur[i] - baseMesure[i] + correction[i] + decalageJeu[i];
       float ecartMoteur = (float)(ref[i] + decale - moteur);
       float v = (suite[i] - ref[i]) / dt + reglageSuivi(i) * ecartMoteur;   // deg/s
       double cible = avance[i] + decale;

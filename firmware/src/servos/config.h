@@ -115,7 +115,7 @@ static const int BUTEE_ECART = 34;                // environ 3 deg
 // JAMAIS ESSAYE SUR LE BRAS au 2026-11-21 : valeurs de depart, A CONFIRMER.
 static const uint32_t FLUX_PERIODE_MS = 20;       // un cycle de suivi
 static const uint32_t FLUX_RETARD_MS = 100;       // retard de lecture des consignes (120 a l'origine ; 80 essaye le 2026-11-24 : quelques consignes en retard)
-static const uint32_t FLUX_AVANCE_MS = 60;        // cible du servo : la consigne dans 60 ms
+static const uint32_t FLUX_AVANCE_MS = 130;       // cible du servo : la consigne dans 130 ms (60 avant le 2026-12-13 : le servo se comporte comme une boucle de ~120 ms et prenait 67 ms de retard sur J4)
 static const uint32_t FLUX_SILENCE_MS = 400;      // sans consigne du PC : arret et tenue
 static const size_t FLUX_TAMPON = 24;             // consignes gardees en memoire
 // Vitesse envoyee au servo = vitesse de la consigne + FLUX_GAIN_SUIVI x

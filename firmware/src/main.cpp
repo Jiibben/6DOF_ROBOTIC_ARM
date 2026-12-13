@@ -62,7 +62,7 @@
 
 namespace principal {
 
-static const char *IDENTITE = "bras6dof-principal 1.0 (CAN J1-J3 + encodeurs, flux, vitesses 120/75/150, J1 Kd 750 et suivi 3 ; ESP32 unique)";
+static const char *IDENTITE = "bras6dof-principal 1.2 (CAN J1-J3, encodeurs I2C 400 kHz, flux, vitesses 120/75/150, J1 Kd 750 suivi 3 jeu 1.0 ; ESP32 unique)";
 
 // Vrai si le dernier autodiagnostic n'a trouve aucune erreur. Servira a
 // refuser les mouvements quand ils existeront.
@@ -458,7 +458,7 @@ static void traiter(String ligne) {
   } else if (ligne == "zero" || ligne.startsWith("zero ")) {
     commandeZero(ligne);
   } else if (ligne.length() > 0) {
-    Serial.println("commandes : qui | diag | etat | libre <axe> | tiens [axe] | zeros | zero [axe [valeur]] | limites [axe min max] | bouge <j1> <j2> <j3> [t=s] | duree <j1> <j2> <j3> | jog <axe> | pas <deg> | va <deg> | limite min|max | fin | flux | reglage [acceleration <0-255> | suivi|correction <axe> <gain> | filtre <axe> <Hz> | defaut] | pid <axe> [kp ki kd kv | defaut]");
+    Serial.println("commandes : qui | diag | etat | libre <axe> | tiens [axe] | zeros | zero [axe [valeur]] | limites [axe min max] | bouge <j1> <j2> <j3> [t=s] | duree <j1> <j2> <j3> | jog <axe> | pas <deg> | va <deg> | limite min|max | fin | flux | reglage [acceleration <0-255> | suivi|correction <axe> <gain> | filtre <axe> <Hz> | jeu <axe> <deg> | defaut] | pid <axe> [kp ki kd kv | defaut]");
   }
 }
 
@@ -480,7 +480,7 @@ void setup() {
   }
   reappliquerPid();
   lancerDiag();
-  Serial.println("commandes : qui | diag | etat | libre <axe> | tiens [axe] | zeros | zero [axe [valeur]] | limites [axe min max] | bouge <j1> <j2> <j3> [t=s] | duree <j1> <j2> <j3> | jog <axe> | pas <deg> | va <deg> | limite min|max | fin | flux | reglage [acceleration <0-255> | suivi|correction <axe> <gain> | filtre <axe> <Hz> | defaut] | pid <axe> [kp ki kd kv | defaut]");
+  Serial.println("commandes : qui | diag | etat | libre <axe> | tiens [axe] | zeros | zero [axe [valeur]] | limites [axe min max] | bouge <j1> <j2> <j3> [t=s] | duree <j1> <j2> <j3> | jog <axe> | pas <deg> | va <deg> | limite min|max | fin | flux | reglage [acceleration <0-255> | suivi|correction <axe> <gain> | filtre <axe> <Hz> | jeu <axe> <deg> | defaut] | pid <axe> [kp ki kd kv | defaut]");
 }
 
 void loop() {

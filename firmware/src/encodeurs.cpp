@@ -49,6 +49,33 @@ bool encodeurLire(uint8_t canal, LectureEncodeur &lecture) {
   return true;
 }
 
+bool encodeurLireRapide(uint8_t canal, LectureEncodeur &lecture) {
+  nbLectures++;
+  Wire.beginTransmission(ADR_MUX);
+  Wire.write((uint8_t)(1 << canal));
+  bool ok = Wire.endTransmission() == 0;
+  uint8_t o[3] = {};
+  if (ok) {
+    // 0x0B STATUS puis 0x0C-0x0D RAW ANGLE : trois registres qui se suivent.
+    Wire.beginTransmission(ADR_AS5600);
+    Wire.write(0x0B);
+    ok = Wire.endTransmission(false) == 0 && Wire.requestFrom(ADR_AS5600, (uint8_t)3) == 3;
+    for (int i = 0; ok && i < 3; i++) o[i] = Wire.read();
+  }
+  if (!ok) {
+    nbEchecs++;
+    return false;
+  }
+  uint8_t etat = o[0];
+  lecture.brut = ((uint16_t)o[1] << 8 | o[2]) & 0x0FFF;
+  lecture.gain = 0;
+  lecture.aimant = !(etat & 0x20)  ? Aimant::NonDetecte
+                   : (etat & 0x10) ? Aimant::TropLoin
+                   : (etat & 0x08) ? Aimant::TropPres
+                                   : Aimant::Ok;
+  return true;
+}
+
 const char *aimantTexte(Aimant a) {
   switch (a) {
     case Aimant::Ok: return "aimant OK";

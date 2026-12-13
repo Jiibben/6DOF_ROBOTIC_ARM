@@ -23,6 +23,8 @@ float reglageCorrection(size_t axe);
 // Frequence (Hz) de la resonance contre laquelle la consigne de l'axe est
 // faconnee en mode flux ; 0 = pas de filtre (defaut).
 float reglageFiltre(size_t axe);
+// Jeu compense a chaque changement de sens en mode flux (degres) ; 0 = aucun.
+float reglageJeu(size_t axe);
 
 // Gains internes (96H) ecrits dans la carte d'un axe par la commande "pid" :
 // notes ici pour que diag les rappelle (la carte ne les relit pas forcement).
