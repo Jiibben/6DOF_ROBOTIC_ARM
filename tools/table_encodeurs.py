@@ -35,15 +35,37 @@ AXES = ("J1", "J2", "J3")
 PAS_TABLE = 5.0          # degres entre deux points de la table
 
 
+# Reduction avec laquelle chaque balayage a ete fait, lue dans son rapport
+# ("reduction du firmware X") ; --reduction J2=85.06 recalcule l'ecart avec une
+# autre valeur : ecart = encodeur - moteur x (reduction du balayage / nouvelle).
+NOUVELLES_REDUCTIONS = {}
+
+
+def reductions_du_balayage(dossier):
+    import re
+    try:
+        texte = (Path(dossier) / "rapport.md").read_text()
+    except OSError:
+        return {}
+    res = {}
+    for axe, r in re.findall(r"### (J[123]) .*?reduction du firmware ([0-9.]+)", texte, re.S):
+        res[axe] = float(r)
+    return res
+
+
 def lire(dossier):
     """{axe: {cible: {sens: [ecart, ...]}}} d'un balayage (aller-retour)."""
     res = {}
+    anciennes = reductions_du_balayage(dossier)
     with open(Path(dossier) / "mesures.csv") as f:
         for l in csv.DictReader(f):
-            if l["sens"] not in ("1", "-1") or not l["ecart_deg"]:
+            if l["sens"] not in ("1", "-1") or not l["ecart_deg"] or l["ecart_deg"] == "nan":
                 continue
-            res.setdefault(l["axe"], {}).setdefault(float(l["cible_deg"]), {}).setdefault(int(l["sens"]), []).append(
-                float(l["ecart_deg"]))
+            ecart = float(l["ecart_deg"])
+            axe = l["axe"]
+            if axe in NOUVELLES_REDUCTIONS and axe in anciennes and l["moteur_deg"] not in ("", "nan"):
+                ecart = float(l["encodeur_deg"]) - float(l["moteur_deg"]) * anciennes[axe] / NOUVELLES_REDUCTIONS[axe]
+            res.setdefault(axe, {}).setdefault(float(l["cible_deg"]), {}).setdefault(int(l["sens"]), []).append(ecart)
     return res
 
 
@@ -163,6 +185,11 @@ def ecrire(tables, sources):
 
 
 def main():
+    for a in sys.argv[1:]:
+        if a.startswith("--reduction="):
+            for morceau in a[12:].split(","):
+                axe, valeur = morceau.split("=")
+                NOUVELLES_REDUCTIONS[axe] = float(valeur)
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if not args:
         sys.exit(__doc__)

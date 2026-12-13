@@ -51,8 +51,13 @@ static const Axe AXES[] = {
     // l'encodeur (37,2 / 87,2 / 37,8), dont l'ecart vient surtout de la
     // justesse des AS5600 (aimants trop loin).
     //   J1 : 10 x 145 / 40 = 36,25  (mechanics/ASSEMBLY_GUIDE.md)
-    //   J2 : 50 x 53 / 30  = 88,33  (FIRMWARE_PLAN.md section 12 ; la mesure
-    //        donne 87 a 89. Le guide de montage dit 42 dents, soit 70 : ancien)
+    //   J2 : 50 x 53 / 30  = 88,33  (FIRMWARE_PLAN.md section 12). Verifie le
+    //        2026-12-13 : a +/-45 deg le niveau du telephone confirme l'encodeur,
+    //        et l'ecart encodeur - moteur le long des balayages est un palier
+    //        (+/-1,8 deg des 30 deg) et non une pente : c'est le jeu de J2
+    //        (environ 3,5 deg au total), que la pesanteur tient d'un cote et
+    //        qui change de cote au passage de la verticale, pas une reduction
+    //        fausse (85,06 a ete envisage puis ecarte).
     //   J3 : 10 x 72 / 20  = 36     (mechanics/ASSEMBLY_GUIDE.md, confirme par Jibs)
     {"J1", 1, 2, 5, 36.25f, +1, -1, 180.0f, 120},
     {"J2", 2, 4, 6, 88.33f, +1, +1, 95.0f, 75},
