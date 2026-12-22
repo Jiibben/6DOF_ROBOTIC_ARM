@@ -31,7 +31,7 @@ Il faut Python avec `fastapi`, `uvicorn`, `numpy`, `scipy` pour la détection de
 3. **Commander**, par les trois onglets :
    - *Articulations* : un curseur par axe (le bras rejoint la valeur) et des boutons − / + à maintenir. Le rond bleu est la cible, le trait orange la position mesurée.
    - *Outil* : position de l'outil, jog cartésien à maintenir (repère du monde ou de l'outil), « aller à un point » en ligne droite ou en articulaire, avec aperçu, et trois figures en lignes droites enchaînées.
-   - *Séquences* : poses enregistrées (`poses/poses.json`, le même fichier que `tools/bras.py`) et séquences (`sequences/*.seq`).
+   - *Séquences* : poses enregistrées (`poses/poses.json`, le même fichier que `tools/bras.py`) et séquences (`sequences/*.seq`). « Boucle » (2026-12-18) rejoue une séquence sans fin : « Finir le tour », dans la barre du bas, l'arrête à la fin du tour en cours, « Arrêt doux » tout de suite. Refusé si la séquence ne revient pas à son point de départ.
 4. **Barre du bas** : allure (agit aussi pendant un trajet), pause et reprise, arrêt doux (le bras ralentit sur sa trajectoire), `STOP` (touche Échap : les cartes stoppent net et tiennent).
 
 Dans la vue 3D : le bras blanc est la position mesurée, le bras bleu translucide la cible, le trait orange le chemin parcouru par l'outil, les pointillés bleus le trajet prévu. Le cercle au sol est la portée maximale.
@@ -58,7 +58,7 @@ Différence de comportement : ici les étapes qui se suivent sont **raccordées 
 
 ### Dessin (onglet « Dessin », 2026-12-13)
 
-Dessiner à la souris ou au doigt dans le carré, ou **importer un SVG** (chemins, cercles, ellipses, rectangles, lignes, polylignes, polygones ; lu par le navigateur, transformations comprises). « Exporter en SVG » garde le dessin. Réglages : plan vertical (360 mm devant le bras, outil horizontal, comme `coeur_z.seq`) ou au-dessus de la table (outil vers le bas), taille, vitesse sur le trait, recul de l'outil entre deux traits.
+Dessiner à la souris ou au doigt dans le carré, ou **importer un SVG** (chemins, cercles, ellipses, rectangles, lignes, polylignes, polygones ; lu par le navigateur, transformations comprises). « Exporter en SVG » garde le dessin. Réglages : plan vertical (360 mm devant le bras, outil horizontal, comme `coeur_z.seq`) ou au-dessus de la table (outil vers le bas), taille, vitesse sur le trait, recul de l'outil entre deux traits. **Miroir** (2026-12-18) retourne le dessin gauche-droite : à cocher pour un tableau, qui se lit du côté du bras (sans lui, le plan vertical se lit de face, depuis l'autre côté).
 
 - **Aperçu** : le trajet de l'outil s'affiche en pointillés dans la vue 3D, rien ne bouge.
 - **Tracer** : le bras le trace (bras actif et immobile).

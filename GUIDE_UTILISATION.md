@@ -235,30 +235,32 @@ Zéros précédents de J1 à J3 : repris le 2026-11-23, après le rapprochement 
 | Axe | Zéro | Limite basse | Limite haute | Sens positif |
 |---|---|---|---|---|
 | J1 | 3046 | -97,48° | +106,09° | antihoraire, bras au nord et NEMA17 au sud |
-| J2 | 3722 | -94,49° | +94,58° | le bras descend |
+| J2 | 3477 | -94,49° | +94,58° | le bras descend |
 | J3 | 3734 | -121,56° | +117,87° | le bras descend |
-| J4 | 2048 | -180° | +180° | suit la vue 3D de la webapp (confirmé par Jibs le 2026-11-25 : firmware +1, modèle −1) |
+| J4 | 2048 | -178° | +178° | suit la vue 3D de la webapp (confirmé par Jibs le 2026-11-25 : firmware +1, modèle −1) |
 | J5 | 2048 | -90,36° | +91,86° | à l'envers du modèle : un J5 négatif plie l'outil vers l'avant (relevé le 2026-11-24) |
-| J6 | 2048 | -180° | +180° | pas encore relevé |
+| J6 | 2048 | -178° | +178° | pas encore relevé |
 
 Pour tout remettre, envoyer sur la carte concernée (`tools/commande.py principal "zero J1 3566"`, `tools/commande.py servos "zero J4 2048"`). **Au premier démarrage du firmware regroupé, les zéros et limites de J4 à J6 sont à remettre ainsi** : ils étaient dans la mémoire de l'ancien ESP32 Waveshare. Ceux de J1 à J3 restent dans l'ESP32 principal.
 
 ```
 zero J1 3046        limites J1 -97.48 106.09
-zero J2 3722        limites J2 -94.49 94.58
+zero J2 3477        limites J2 -94.49 94.58
 zero J3 3734        limites J3 -121.56 117.87
-zero J4 2048        limites J4 -180 180
+zero J4 2048        limites J4 -178 178
 zero J5 2048        limites J5 -90.36 91.86
-zero J6 2048        limites J6 -180 180
+zero J6 2048        limites J6 -178 178
 ```
 
 **Zéros de J1 à J3 repris le 2026-12-12**, après que Jibs a déplacé les aimants de J1 et J2 : 24 V coupé, bras mis droit à la main par Jibs. Puis le même soir, bras redressé par Jibs (J3 retouché à la main), J1 et J2 relus à +0,09° et +0,18° (gardés) et zéro de J3 refait : 3754 → 3734 (+1,76°). Anciens : 3566, 3861, 3711 ; dans la première pose ils donnaient J1 +45,70°, J2 −12,22°, J3 −3,78° (normal pour J1 et J2 : un aimant remonté change l'origine de son encodeur). Gains des aimants : J1 18, J2 7, J3 58 (Jibs les garde). Les limites sont gardées telles quelles (décision de Jibs) : elles sont enregistrées en degrés depuis le zéro, et le nouveau zéro est de nouveau le bras droit, donc elles désignent les mêmes butées. Toujours pas revérifiées en bout de course (celles de J2 datent d'un zéro faux de 25°).
+
+**Zéro de J2 repris le 2026-12-15**, après que Jibs a changé l'aimant de J2 (gain 7 → 36) : bras d'épaule remis droit par Jibs, `zero J2` : 3722 → 3477. Dans cette position, l'ancien zéro donnait J2 −21,53°. En le redressant, l'encodeur est passé de −5,9 à −21,5° sans que le moteur tourne d'un pas (INCOHERENT au diagnostic) : la transmission a cédé, probablement le collier de la poulie sur l'arbre (`A_FAIRE.md`, point 1). Limites de J2 gardées en degrés, pas revérifiées en bout de course. Le même jour, J1, J3, J5 et J6 ont été ramenés à 0° par la webapp à 5 % ; J4 lisait 176,4° (brut 4055, puis 4079) poignet droit après une coupure du 12 V : `libre J4` puis `centre J4`, poignet tenu droit par Jibs : décalage interne du servo −1333 → +699, zéro 2048 → 2047 ; limites de J4 remises à −178/+178° (la carte avait ±180°, qui avec le zéro à 2047 franchissait le passage 0/4095). J6 ensuite, outil remis droit par Jibs : `centre J6` deux fois, la première faussée par une rotation d'environ 60° du servo au démarrage (`A_FAIRE.md`, point 1c) ; décalage interne 1695 → −1065 → −354, zéro 2048, limites −178/+178°. Puis les six axes à 0° par la webapp. Ensuite J2 a glissé de nouveau (collier), jusqu'à 46,6°, pendant un mouvement de J2 par la webapp : remis droit à la main par Jibs. **J4 était en fait à un demi-tour de son orientation d'origine** : J5 pliait à l'envers de la vue 3D (un demi-tour de J4 inverse le sens de J5). J4 et J6 relâchés dans la même ouverture du port, J4 retourné à la main par Jibs, `centre J4` et `centre J6` : décalages J4 +699 → −1338 (retour à l'origine), J6 d'abord laissé à −354, puis retourné d'un demi-tour à la main par Jibs (mauvais sens) et recentré : décalage −354 → +1697, soit son décalage d'origine (+1695). Zéros J4 à J6 à 2048. `SIGNES` de `tools/cinematique.py` inchangés.
 
 **2026-12-12, passage à l'ESP32 unique** : zéros 2048 et limites ci-dessus remis sur le nouvel ESP32 ; `bouge 0 0 0` amène le poignet droit (contrôlé à l'œil par Jibs), les décalages internes des servos n'ont pas changé.
 
 Zéros de J4 à J6 repris le 2026-11-23, poignet droit d'après Jibs (anciens : 2660, 1216, 1116) ; limites inchangées, non revérifiées. Zéro de J6 retouché à la main par Jibs le 2026-11-24 : 553 → 577 (2,1°). **Zéros du poignet repris le 2026-11-24**, servos relâchés et poignet remis droit à la main par Jibs : J4 1672 → 631 (l'ancien zéro était faux de 91,5°), J5 361 → 360, J6 inchangé à 577. **Servo de J5 recentré le même jour** (`centre J5`, première utilisation, réussie) : le poignet droit est maintenant au milieu de l'échelle du servo, zéro de J5 = 2048, décalage interne du servo −1602. À vérifier après une coupure du 12 V : si J5 ne lit plus 0° poignet droit, refaire `centre J5`.
 
-**Les trois servos du poignet ont été recentrés le 2026-11-24** (`centre J5`, puis `centre J6` et `centre J4`) : poignet droit, chacun est au milieu de son échelle (zéro 2048) et dispose d'environ 178° de chaque côté. J6 a d'abord été tourné à la main par Jibs d'un quart de tour (lu 270,8°, soit −89,2°) : son zéro est là. Décalages internes des servos : J4 −1333, J5 −1602, J6 +1695. Ces zéros ne se remettent pas avec `zero Jx valeur` seul : ils supposent le décalage du servo. Si un servo ne lit plus 0° poignet droit après une coupure du 12 V, refaire `centre` sur cet axe. `LIMITES` dans `tools/cinematique.py` suit : J4 et J6 de −178° à +178°.
+**Les trois servos du poignet ont été recentrés le 2026-11-24** (`centre J5`, puis `centre J6` et `centre J4`) : poignet droit, chacun est au milieu de son échelle (zéro 2048) et dispose d'environ 178° de chaque côté. J6 a d'abord été tourné à la main par Jibs d'un quart de tour (lu 270,8°, soit −89,2°) : son zéro est là. Décalages internes des servos : J4 −1338 (depuis le 2026-12-15), J5 −1602, J6 +1697 (+1695 avant le 2026-12-15). Ces zéros ne se remettent pas avec `zero Jx valeur` seul : ils supposent le décalage du servo. Si un servo ne lit plus 0° poignet droit après une coupure du 12 V, refaire `centre` sur cet axe. `LIMITES` dans `tools/cinematique.py` suit : J4 et J6 de −178° à +178°.
 
 ## 7. Commandes des firmwares
 

@@ -30,7 +30,7 @@ export type Etat = {
   outil: { pos: number[]; angles: number[]; direction: number[] };
   outil_mes: number[];
   but: number[] | null;               // point vise par l'outil (mm), s'il y en a un
-  progres: { t: number; duree: number; nom: string; pause: boolean } | null;
+  progres: { t: number; duree: number; nom: string; pause: boolean; boucle?: boolean; tours?: number } | null;
   allure: number; singulier: boolean; ecart: number[]; limites: number[][];
   cartes: { nom: string; tampon: number | null; cycle: number | null }[];
 };

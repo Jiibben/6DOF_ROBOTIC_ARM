@@ -233,10 +233,12 @@ function Poses({ e, modele, actif }: { e: Etat; modele: Modele; actif: boolean }
             <div><b>{n}</b><small>sequences/{n}.seq</small></div>
             <button disabled={!immobile} onClick={() => lancer("sequence", { nom: n, apercu: true })}>Aperçu</button>
             <button className="principal" disabled={!immobile} onClick={() => lancer("sequence", { nom: n })}>Jouer</button>
+            <button disabled={!immobile} title="Rejouer sans fin ; « Finir le tour » ou « Arrêt doux » pour terminer"
+              onClick={() => lancer("sequence", { nom: n, boucle: true })}>Boucle</button>
           </div>
         ))}
       </div>
-      <p className="aide">Les étapes d'une séquence sont enchaînées sans arrêt ; seul « attends » immobilise le bras.</p>
+      <p className="aide">Les étapes d'une séquence sont enchaînées sans arrêt ; seul « attends » immobilise le bras. « Boucle » la rejoue jusqu'à « Finir le tour » (s'arrête à la fin du tour) ou « Arrêt doux » ; la séquence doit revenir à son point de départ.</p>
     </div>
   );
 }
@@ -315,6 +317,7 @@ function Dessin({ e, actif }: { e: Etat; actif: boolean }) {
   const [taille, setTaille] = useState(150);
   const [vitesse, setVitesse] = useState(40);
   const [recul, setRecul] = useState(20);
+  const [miroir, setMiroir] = useState(false);
   const [nom, setNom] = useState("");
   const toile = useRef<HTMLCanvasElement>(null);
   const enCours = useRef<Point[] | null>(null);
@@ -343,7 +346,7 @@ function Dessin({ e, actif }: { e: Etat; actif: boolean }) {
     return [((ev.clientX - r.left) / r.width) * TOILE, ((ev.clientY - r.top) / r.height) * TOILE];
   };
   const envoyer = async (params: Record<string, any>) => {
-    const r = await ordre("dessin", { traits, plan, taille, vitesse, recul, ...params });
+    const r = await ordre("dessin", { traits, plan, taille, vitesse, recul, miroir, ...params });
     if (r.ok && !params.enregistrer) montrerApercu(params.apercu ? r : null);
     return r;
   };
@@ -387,6 +390,8 @@ function Dessin({ e, actif }: { e: Etat; actif: boolean }) {
           <button className={plan === "vertical" ? "choisi" : ""} onClick={() => setPlan("vertical")}>Plan vertical</button>
           <button className={plan === "table" ? "choisi" : ""} onClick={() => setPlan("table")}>Au-dessus de la table</button>
         </span>
+        <button className={miroir ? "choisi" : ""} onClick={() => setMiroir(!miroir)}
+          title="Retourne le dessin gauche-droite, pour qu'il se lise à l'endroit du côté du bras">Miroir</button>
       </div>
       <label className="reglage">Taille {taille} mm
         <input type="range" min={40} max={250} step={10} value={taille} onChange={(ev) => setTaille(Number(ev.target.value))} /></label>
@@ -395,7 +400,8 @@ function Dessin({ e, actif }: { e: Etat; actif: boolean }) {
       <label className="reglage">Recul entre deux traits {recul} mm
         <input type="range" min={0} max={40} step={5} value={recul} onChange={(ev) => setRecul(Number(ev.target.value))} /></label>
       <p className="aide">{plan === "vertical"
-        ? "Plan vertical à 360 mm devant le bras, outil horizontal ; se lit de face."
+        ? (miroir ? "Plan vertical à 360 mm devant le bras, outil horizontal ; miroir : se lit du côté du bras (tableau)."
+                  : "Plan vertical à 360 mm devant le bras, outil horizontal ; se lit de face.")
         : "Plan à 150 mm au-dessus de la base, outil vers le bas ; se lit depuis derrière le bras."}</p>
 
       <div className="rangee">
@@ -422,12 +428,13 @@ function Barre({ e }: { e: Etat }) {
       </label>
       <div className="progres">
         {p ? <>
-          <div className="progres-texte"><span>{p.nom}{p.pause ? " — en pause" : ""}</span><span>{fmt(p.t)} / {fmt(p.duree)} s</span></div>
+          <div className="progres-texte"><span>{p.nom}{p.tours && (p.boucle || p.tours > 1) ? ` — tour ${p.tours}${p.boucle ? "" : " (dernier)"}` : ""}{p.pause ? " — en pause" : ""}</span><span>{fmt(p.t)} / {fmt(p.duree)} s</span></div>
           <div className="jauge"><i style={{ width: `${(p.t / p.duree) * 100}%` }} /></div>
         </> : <div className="progres-texte muet"><span>{bouge ? "Mouvement manuel" : "Aucun trajet en cours"}</span>
           <span>écart max {fmt(Math.max(...e.ecart.map(Math.abs)), 2)}°</span></div>}
       </div>
       <button disabled={!p} onClick={() => signal("pause", { valeur: !p?.pause })}>{p?.pause ? "Reprendre" : "Pause"}</button>
+      {p?.boucle && <button onClick={() => signal("finir_boucle")} title="La boucle s'arrête à la fin du tour en cours">Finir le tour</button>}
       <button disabled={!bouge} onClick={() => signal("arreter")}>Arrêt doux</button>
       <button onClick={() => effacerTrace()}>Effacer la trace</button>
       <button className="stop" disabled={e.etat !== "actif"} onClick={() => signal("arret_immediat")} title="Échap">STOP</button>

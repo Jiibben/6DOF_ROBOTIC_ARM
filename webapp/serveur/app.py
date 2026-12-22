@@ -109,6 +109,9 @@ def _sequence_dessin(m):
     args = types.SimpleNamespace(plan=plan, v=min(max(float(m.get("vitesse", 40)), 5), reglages.VITESSE_OUTIL_MAX_MM_S),
                                  recul=min(max(float(m.get("recul", 20)), 0), 60),
                                  x=360.0 if plan == "vertical" else 330.0, z=225.0 if plan == "vertical" else 150.0)
+    if m.get("miroir"):
+        # Retourne le dessin gauche-droite : pour un tableau lu du cote du bras.
+        traits = [[(-x, y) for x, y in t] for t in traits]
     traits = outils_dessin.mettre_a_l_echelle(traits, taille)
     traits = [t for t in (outils_dessin.simplifier(t, 0.3) for t in traits) if len(t) >= 2]
     traits = outils_dessin.ordonner(traits)
@@ -127,7 +130,7 @@ def _resultat(trajet):
 def _lancer(etapes, m, nom):
     if m.get("apercu"):
         return _resultat(pilote.planifier(etapes))
-    return _resultat(pilote.executer(etapes, nom))
+    return _resultat(pilote.executer(etapes, nom, boucle=bool(m.get("boucle"))))
 
 
 def traiter(m):
@@ -147,6 +150,8 @@ def traiter(m):
         pilote.arret_immediat()
     elif cmd == "arreter":
         pilote.arreter()
+    elif cmd == "finir_boucle":
+        pilote.finir_boucle()
     elif cmd == "pause":
         pilote.pause(m.get("valeur", True))
     elif cmd == "effacer_trace":

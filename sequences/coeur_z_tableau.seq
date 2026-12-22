@@ -1,0 +1,98 @@
+# Coeur au tableau blanc : meme coeur que coeur_z.seq (plan vertical X = 360 mm,
+# outil horizontal vers l'avant), mais le bras ne descend jamais droit sur le tableau.
+# coeur_z.seq rejoint son depart par un mouvement articulaire qui passe par X = 387 mm,
+# donc a travers le tableau. Ici :
+#   1. mouvement articulaire vers une attente haute et reculee (X = 300, Z = 380) :
+#      le chemin depuis la pose droite ne depasse pas X = 310 mm ;
+#   2. ligne droite jusqu'a 40 mm devant le point de depart (X = 320) ;
+#   3. approche perpendiculaire au tableau, lente, puis arret au contact ;
+#   4. le coeur, en un trait, depart et arrivee en haut du lobe droit (Y = 51.7, Z = 328.8) ;
+#   5. recul perpendiculaire, retour a l'attente, puis pose droite (meme chemin qu'a l'aller).
+# Points en mm (X avant, Y lateral, Z haut), position de la bride comme coeur_z.seq.
+# MODELE NON VERIFIE SUR LE BRAS : a jouer d'abord en simulation, puis a faible allure.
+
+angles -3.69 -8.22 114.08 13.26 16.27 -12.75    # attente haute et reculee
+attends 0.5
+ligne 320.0 51.7 328.8 v=60    # 40 mm devant le depart
+attends 0.3
+ligne 360.0 51.7 328.8 v=20    # approche perpendiculaire, contact
+attends 0.3
+ligne 360.0 63.2 328.6 v=40
+ligne 360.0 74.7 326.0 v=40
+ligne 360.0 85.6 321.1 v=40
+ligne 360.0 95.4 314.0 v=40
+ligne 360.0 103.6 305.2 v=40
+ligne 360.0 109.8 295.0 v=40
+ligne 360.0 113.7 283.8 v=40
+ligne 360.0 115.0 272.1 v=40
+ligne 360.0 113.7 260.1 v=40
+ligne 360.0 109.8 248.2 v=40
+ligne 360.0 103.6 236.5 v=40
+ligne 360.0 95.4 225.2 v=40
+ligne 360.0 85.6 214.3 v=40
+ligne 360.0 74.7 203.8 v=40
+ligne 360.0 63.2 193.7 v=40
+ligne 360.0 51.7 183.8 v=40
+ligne 360.0 40.7 174.3 v=40
+ligne 360.0 30.5 165.1 v=40
+ligne 360.0 21.7 156.3 v=40
+ligne 360.0 14.4 148.0 v=40
+ligne 360.0 8.7 140.5 v=40
+ligne 360.0 4.6 133.9 v=40
+ligne 360.0 2.0 128.5 v=40
+ligne 360.0 0.6 124.5 v=40
+ligne 360.0 0.1 122.0 v=40
+ligne 360.0 0.0 121.2 v=40
+ligne 360.0 -0.1 122.0 v=40
+ligne 360.0 -0.6 124.5 v=40
+ligne 360.0 -2.0 128.5 v=40
+ligne 360.0 -4.6 133.9 v=40
+ligne 360.0 -8.7 140.5 v=40
+ligne 360.0 -14.4 148.0 v=40
+ligne 360.0 -21.7 156.3 v=40
+ligne 360.0 -30.5 165.1 v=40
+ligne 360.0 -40.7 174.3 v=40
+ligne 360.0 -51.7 183.8 v=40
+ligne 360.0 -63.2 193.7 v=40
+ligne 360.0 -74.7 203.8 v=40
+ligne 360.0 -85.6 214.3 v=40
+ligne 360.0 -95.4 225.2 v=40
+ligne 360.0 -103.6 236.5 v=40
+ligne 360.0 -109.8 248.2 v=40
+ligne 360.0 -113.7 260.1 v=40
+ligne 360.0 -115.0 272.1 v=40
+ligne 360.0 -113.7 283.8 v=40
+ligne 360.0 -109.8 295.0 v=40
+ligne 360.0 -103.6 305.2 v=40
+ligne 360.0 -95.4 314.0 v=40
+ligne 360.0 -85.6 321.1 v=40
+ligne 360.0 -74.7 326.0 v=40
+ligne 360.0 -63.2 328.6 v=40
+ligne 360.0 -51.7 328.8 v=40
+ligne 360.0 -40.7 326.8 v=40
+ligne 360.0 -30.5 322.6 v=40
+ligne 360.0 -21.7 316.8 v=40
+ligne 360.0 -14.4 309.9 v=40
+ligne 360.0 -8.7 302.5 v=40
+ligne 360.0 -4.6 295.2 v=40
+ligne 360.0 -2.0 288.7 v=40
+ligne 360.0 -0.6 283.6 v=40
+ligne 360.0 -0.1 280.4 v=40
+ligne 360.0 0.0 279.3 v=40
+ligne 360.0 0.1 280.4 v=40
+ligne 360.0 0.6 283.6 v=40
+ligne 360.0 2.0 288.7 v=40
+ligne 360.0 4.6 295.2 v=40
+ligne 360.0 8.7 302.5 v=40
+ligne 360.0 14.4 309.9 v=40
+ligne 360.0 21.7 316.8 v=40
+ligne 360.0 30.5 322.6 v=40
+ligne 360.0 40.7 326.8 v=40
+ligne 360.0 51.7 328.8 v=40
+attends 0.3
+ligne 320.0 51.7 328.8 v=20    # recul perpendiculaire
+attends 0.3
+ligne 300.0 0.0 380.0 v=60    # retour a l'attente
+attends 0.5
+
+pose droit

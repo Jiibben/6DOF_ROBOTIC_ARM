@@ -157,6 +157,21 @@ class TestPilote(unittest.TestCase):
         self.assertLess(np.abs(self.p.ecart).max(), 0.3)
         self.assertEqual(self.erreurs(), [])
 
+    def test_5c_boucle(self):
+        from serveur import sequences
+        aller_retour = sequences.analyser("angles = = = 15 = =\nangles = = = 0 = =", {})
+        self.p.executer(aller_retour, "boucle", boucle=True)
+        attendre(lambda: self.p.tours >= 2, 30, "deuxieme tour")
+        self.assertEqual(self.p.mouvement, "trajectoire")
+        self.p.finir_boucle()
+        self.repos()
+        self.assertTrue(any("tour 2" in m["texte"] for m in self.p.messages))
+        self.assertAlmostEqual(self.p.q_mes[3], 0.0, delta=0.1)
+        # Une sequence qui ne revient pas a son depart ne se boucle pas.
+        with self.assertRaises(Refus):
+            self.p.executer(sequences.analyser("angles = = = 10 = =", {}), "aller", boucle=True)
+        self.assertEqual(self.p.mouvement, "tenue")
+
     def test_6_refus(self):
         with self.assertRaises(Refus):
             self.p.executer([{"type": "L", "pos": [900, 0, 300]}])

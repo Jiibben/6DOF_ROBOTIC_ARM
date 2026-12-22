@@ -21,3 +21,5 @@ webapp/interface/node_modules/
 logs/telemetrie_*.csv
 logs/cycles_*.csv
 logs/webapp_*.log
+logs/diag_*.csv
+logs/journaux_*/

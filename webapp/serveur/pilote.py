@@ -350,8 +350,21 @@ class Pilote(threading.Thread):
         except ErreurTrajet as e:
             raise Refus(str(e))
 
-    def executer(self, etapes, nom="trajet"):
+    def executer(self, etapes, nom="trajet", boucle=False):
+        """Lance le trajet. Avec "boucle", il est rejoue jusqu'a "finir_boucle"
+        ou un arret : les tours suivants partent de la fin du premier, et la
+        sequence doit y revenir (sinon refus)."""
         trajet = self.planifier(etapes)
+        tour = None
+        if boucle:
+            with self.verrou:
+                limites = list(self.limites)
+            try:
+                tour = planif.planifier(trajet.q[-1].copy(), etapes, limites)
+            except ErreurTrajet as e:
+                raise Refus(f"boucle : {e}")
+            if tour.duree <= 0 or np.abs(tour.q[-1] - tour.q[0]).max() > 1e-6:
+                raise Refus("cette sequence ne revient pas a son point de depart : impossible de la boucler")
         with self.verrou:
             self._exiger_actif()
             if self.mouvement != "tenue":
@@ -363,12 +376,20 @@ class Pilote(threading.Thread):
             self.trajet, self.tau, self.taux = trajet, 0.0, 0.0
             self.taux_lisse, self.en_pause, self.annule = 0.0, False, False
             self.nom_trajet = nom
+            self.tour_boucle, self.tours = tour, 1
             self.cible = trajet.q[-1].copy()
             self.prevu = trajet.trace_outil()
             self.prevu_version += 1
             self.mouvement = "trajectoire"
             self.note("info", f"{nom} : depart, {trajet.duree:.1f} s a pleine allure.")
         return trajet
+
+    def finir_boucle(self):
+        """La boucle s'arrete a la fin du tour en cours."""
+        with self.verrou:
+            if self.tour_boucle is not None:
+                self.tour_boucle = None
+                self.note("info", f"{self.nom_trajet} : fin apres ce tour.")
 
     def pause(self, en_pause):
         with self.verrou:
@@ -403,7 +424,8 @@ class Pilote(threading.Thread):
             progres = None
             if self.mouvement == "trajectoire" and self.trajet is not None:
                 progres = {"t": round(self.tau, 2), "duree": round(self.trajet.duree, 2),
-                           "nom": self.nom_trajet, "pause": self.en_pause}
+                           "nom": self.nom_trajet, "pause": self.en_pause,
+                           "boucle": self.tour_boucle is not None, "tours": self.tours}
             return {
                 "liaison": self.liaison, "etat": self.etat, "mouvement": self.mouvement,
                 "q": [round(float(v), 3) for v in self.q_mes],
@@ -519,6 +541,7 @@ class Pilote(threading.Thread):
         self.tampon = deque([self.q_ref.copy()] * N_LISSAGE, maxlen=N_LISSAGE)
         self.trajet, self.tau, self.taux, self.taux_lisse = None, 0.0, 0.0, 0.0
         self.en_pause, self.annule, self.nom_trajet = False, False, ""
+        self.tour_boucle, self.tours = None, 0       # boucle : trajet d'un tour, compteur
         self.jog_axe, self.jog_vu = None, 0.0
         self.torseur, self.torseur_cible = np.zeros(6), np.zeros(6)
         self.jog_pos, self.jog_R, self.jog_repere = np.zeros(3), np.eye(3), "monde"
@@ -788,6 +811,13 @@ class Pilote(threading.Thread):
         self.q_ref = self.trajet.angles(self.tau)
         fini = self.tau >= self.trajet.duree
         annule = self.annule and self.taux_lisse == 0.0
+        if fini and not self.annule and self.tour_boucle is not None:
+            self.trajet, self.tau = self.tour_boucle, 0.0
+            self.tours += 1
+            self.prevu = self.trajet.trace_outil()
+            self.prevu_version += 1
+            self.note("info", f"{self.nom_trajet} : tour {self.tours}.")
+            return
         if fini or annule:
             self.note("ok" if fini else "avert", f"{self.nom_trajet} : " + ("termine." if fini else "arrete."))
             self._raz_mouvement()
